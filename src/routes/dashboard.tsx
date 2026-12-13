@@ -1212,7 +1212,7 @@ function DashboardPage() {
     >
       <div className="flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="min-w-0">
-          <h1 className="truncate font-headline text-headline-lg text-on-surface">
+          <h1 className="truncate font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
             {copy.greeting.replace("{name}", merchantName)}
           </h1>
           <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">

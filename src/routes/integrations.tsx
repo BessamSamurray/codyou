@@ -223,7 +223,7 @@ function IntegrationsPage() {
       renderDesktopHeader={({ liveBadge }) => (
         <div className="flex min-w-0 items-center justify-between gap-gutter-md">
           <div className="min-w-0">
-            <h1 className="font-headline text-headline-lg text-on-surface">
+            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               {t.integrations.designTitle}
             </h1>
             <p className="font-body text-body-md text-on-surface-variant">
@@ -723,9 +723,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
             <span
               data-testid="airtable-sync-status"
               role="status"
-              title={
-                lastSync.status === "error" ? (lastSync.message ?? undefined) : undefined
-              }
+              title={lastSync.status === "error" ? (lastSync.message ?? undefined) : undefined}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-headline text-label-sm ${
                 lastSync.status === "error"
                   ? "bg-error-container text-on-error-container"
