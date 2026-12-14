@@ -36,3 +36,4 @@ use the editor.
 - Keep a single filtered `onAuthStateChange` listener in `src/routes/__root.tsx` and use the 4-step sign-out teardown (`cancelQueries`, `clear`, `signOut`, `navigate(..., { replace: true })`).
 - External Supabase SMTP confirmation HTML lives in `supabase/templates/` with provider-native confirmation variables and inline email styles; hosted Auth template activation is separate from app deployment so publishing cannot silently change authentication delivery.
 - Manual stock adjustments use the existing three-argument `adjust_stock` RPC, which locks the product and writes the quantity, payload and movement atomically; callers must not insert a second movement, to avoid races and duplicate history.
+- Payout reconciliation uses `payouts` and nullable `shipments.payout_id` with ON DELETE SET NULL; preserve existing private store-role helpers so payout permissions match other financial records.

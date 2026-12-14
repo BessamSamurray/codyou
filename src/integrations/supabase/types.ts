@@ -634,6 +634,55 @@ export type Database = {
           },
         ]
       }
+      payouts: {
+        Row: {
+          amount: number
+          carrier: string
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          paid_at: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          carrier?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          paid_at?: string
+          store_id: string
+        }
+        Update: {
+          amount?: number
+          carrier?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          paid_at?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payouts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
@@ -732,6 +781,7 @@ export type Database = {
           last_error: string | null
           last_synced_at: string | null
           order_id: string
+          payout_id: string | null
           provider_id: string | null
           provider_status: string | null
           status: string
@@ -752,6 +802,7 @@ export type Database = {
           last_error?: string | null
           last_synced_at?: string | null
           order_id: string
+          payout_id?: string | null
           provider_id?: string | null
           provider_status?: string | null
           status?: string
@@ -771,6 +822,7 @@ export type Database = {
           last_error?: string | null
           last_synced_at?: string | null
           order_id?: string
+          payout_id?: string | null
           provider_id?: string | null
           provider_status?: string | null
           status?: string
@@ -784,6 +836,13 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipments_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "payouts"
             referencedColumns: ["id"]
           },
           {
