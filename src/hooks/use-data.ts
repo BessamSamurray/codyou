@@ -907,6 +907,96 @@ export function useUpdateShipment() {
   });
 }
 
+export function usePayouts() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["payouts", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("payouts")
+        .select("*")
+        .eq("store_id", storeId!)
+        .order("paid_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+/**
+ * Records a payout and links it to the shipments it covers (payout_id), so the
+ * covered COD moves out of "awaiting" and fees become computable.
+ */
+export function useRecordPayout() {
+  const { storeId, user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      carrier: string;
+      amount: number;
+      paidAt: string;
+      note?: string;
+      shipmentIds: string[];
+    }) => {
+      if (!storeId) throw new Error("No store");
+      if (!input.shipmentIds.length) throw new Error("No shipments selected");
+      const { data, error } = await (supabase as any)
+        .from("payouts")
+        .insert({
+          store_id: storeId,
+          carrier: input.carrier,
+          amount: input.amount,
+          paid_at: input.paidAt,
+          note: input.note?.trim() || null,
+          created_by: user?.id ?? null,
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      const payout = data as { id: string };
+      const { error: linkError } = await (supabase as any)
+        .from("shipments")
+        .update({ payout_id: payout.id })
+        .in("id", input.shipmentIds)
+        .eq("store_id", storeId);
+      if (linkError) throw linkError;
+      return payout;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payouts", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["shipments", storeId] });
+    },
+  });
+}
+
+/** Deletes a payout and unlinks its shipments (payout_id back to null). */
+export function useDeletePayout() {
+  const { storeId } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!storeId) throw new Error("No store");
+      // Unlink first so the delete works whether the FK is SET NULL or RESTRICT.
+      await (supabase as any)
+        .from("shipments")
+        .update({ payout_id: null })
+        .eq("payout_id", id)
+        .eq("store_id", storeId);
+      const { error } = await (supabase as any)
+        .from("payouts")
+        .delete()
+        .eq("id", id)
+        .eq("store_id", storeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payouts", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["shipments", storeId] });
+    },
+  });
+}
+
 export function useStockMovements() {
   const { storeId } = useAuth();
   return useQuery({
