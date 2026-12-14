@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { LanguageProvider } from "@/hooks/use-language";
+import { LanguageProvider } from "@/hooks/language-provider";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { BRAND_NAME, WILAYAS } from "@/lib/coddz";
 import { LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";

@@ -1,26 +1,20 @@
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/coddz";
-import {
-  getLoadedTranslation,
-  getStoredLang,
-  LANGUAGE_STORAGE_KEY,
-  loadTranslation,
-  type TranslationBundle,
-} from "@/lib/i18n";
+import { LANGUAGE_STORAGE_KEY, type TranslationBundle } from "@/lib/i18n";
 
-interface LanguageContextValue {
+export interface LanguageContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   t: TranslationBundle;
   dir: "rtl" | "ltr";
 }
 
-const LanguageContext = createContext<LanguageContextValue | null>(null);
+export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const listeners = new Set<() => void>();
 const storageListeners = new WeakMap<() => void, (event: StorageEvent) => void>();
 
-function subscribe(listener: () => void) {
+export function subscribe(listener: () => void) {
   listeners.add(listener);
 
   if (typeof window !== "undefined") {
@@ -41,18 +35,18 @@ function subscribe(listener: () => void) {
   };
 }
 
-function notify() {
+export function notify() {
   listeners.forEach((listener) => listener());
 }
 
 // The server cannot read localStorage, so every SSR render starts in Arabic.
 // useSyncExternalStore keeps that server snapshot for hydration and then swaps
 // in the stored language on the client without a hydration mismatch.
-function getServerSnapshot(): Lang {
+export function getServerSnapshot(): Lang {
   return "ar";
 }
 
-function setLang(next: Lang) {
+export function setLang(next: Lang) {
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
@@ -61,37 +55,6 @@ function setLang(next: Lang) {
     }
   }
   notify();
-}
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const lang = useSyncExternalStore(subscribe, getStoredLang, getServerSnapshot);
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  }, [lang]);
-
-  // Load the active non-Arabic bundle (code-split chunk), then re-render.
-  // Until it arrives getLoadedTranslation falls back to Arabic, matching SSR.
-  useEffect(() => {
-    let cancelled = false;
-    loadTranslation(lang).then(() => {
-      if (!cancelled) notify();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [lang]);
-
-  const value: LanguageContextValue = {
-    lang,
-    setLang,
-    t: getLoadedTranslation(lang),
-    dir: lang === "ar" ? "rtl" : "ltr",
-  };
-
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

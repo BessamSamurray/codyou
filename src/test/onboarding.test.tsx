@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
-import { LanguageProvider } from "@/hooks/use-language";
+import { LanguageProvider } from "@/hooks/language-provider";
 import { AuthContext } from "@/lib/auth-context";
 import type { AuthContextValue } from "@/lib/auth-context";
 

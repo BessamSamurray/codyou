@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import { LanguageProvider } from "@/hooks/use-language";
+import { LanguageProvider } from "@/hooks/language-provider";
 import { LandingPage } from "@/components/landing-page";
 import { LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";
 

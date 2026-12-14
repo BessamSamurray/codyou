@@ -18,7 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initSentry } from "../lib/sentry";
 import { supabase } from "../integrations/supabase/client";
 import { AuthContext, type AuthState } from "../lib/auth-context";
-import { LanguageProvider } from "../hooks/use-language";
+import { LanguageProvider } from "../hooks/language-provider";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Illustration } from "@/components/illustration";

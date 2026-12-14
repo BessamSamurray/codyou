@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { LanguageProvider } from "@/hooks/use-language";
+import { LanguageProvider } from "@/hooks/language-provider";
 import { Money } from "@/components/money";
 
 describe("Money", () => {

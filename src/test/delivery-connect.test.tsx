@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FunctionsFetchError, FunctionsHttpError } from "@supabase/supabase-js";
 import { AuthContext } from "@/lib/auth-context";
 import type { AuthContextValue } from "@/lib/auth-context";
-import { LanguageProvider } from "@/hooks/use-language";
+import { LanguageProvider } from "@/hooks/language-provider";
 
 const invokeMock = vi.fn();
 let connectionRow: { status: string } | null = null;

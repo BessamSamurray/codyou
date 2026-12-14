@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { LanguageProvider } from "@/hooks/use-language";
+import { LanguageProvider } from "@/hooks/language-provider";
 import type { Order } from "@/lib/domain";
 import { AttentionCard, PendingOrderCard, PeriodSelector } from "@/routes/dashboard";
 import { ChartRangeToggle } from "@/components/sales-chart-card";
