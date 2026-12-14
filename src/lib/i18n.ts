@@ -69,6 +69,7 @@ export interface TranslationBundle {
     payouts: string;
     inventory: string;
     analytics: string;
+    carriers: string;
     expenses: string;
     team: string;
     integrations: string;
@@ -594,6 +595,28 @@ export interface TranslationBundle {
     invalidAmount: string;
     setupTitle: string;
     setupDescription: string;
+    exportCSV: string;
+  };
+  scorecard: {
+    title: string;
+    subtitle: string;
+    periodLabel: string;
+    period7d: string;
+    period30d: string;
+    period90d: string;
+    periodAll: string;
+    byCarrier: string;
+    byWilaya: string;
+    orders: string;
+    deliveryRate: string;
+    returnRate: string;
+    avgDays: string;
+    rateHint: string;
+    stuckHint: string;
+    showingTop: string;
+    emptyTitle: string;
+    emptyHint: string;
+    noDataInPeriod: string;
     exportCSV: string;
   };
   checkout: {

@@ -19,6 +19,7 @@ type NavLabelKey =
   | "products"
   | "inventory"
   | "analytics"
+  | "carriers"
   | "expenses"
   | "team"
   | "integrations"
@@ -82,6 +83,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     labelKey: "sectionAnalysis",
     items: [
       { to: "/analytics", icon: "bar_chart", labelKey: "analytics" },
+      { to: "/carriers", icon: "leaderboard", labelKey: "carriers" },
       { to: "/expenses", icon: "receipt", labelKey: "expenses" },
     ],
   },

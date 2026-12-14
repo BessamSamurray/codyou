@@ -15,6 +15,7 @@ import { phoneKey, phoneVariants } from "@/lib/coddz";
 import { algeriaDateISO, algeriaRangeBounds } from "@/lib/utils";
 import { normalizeInviteEmail, type TeamInvite, type TeamInviteRole } from "@/lib/team";
 import { orderFilterKey, orderFilterOps, type OrderQueryParams } from "@/lib/order-filters";
+import type { TransitEvent } from "@/lib/carrier-scorecard";
 import { toast } from "sonner";
 
 const ownOrderIds = new Set<string>();
@@ -413,6 +414,40 @@ export function useOrdersByStatus(statuses: Order["status"][]) {
           .in("status", statuses)
           .order("created_at", { ascending: false }),
       ),
+  });
+}
+
+/**
+ * Hand-off and delivery timestamps for every order in the store, so the
+ * carrier scorecard can measure transit time and stuck parcels. Only the two
+ * status transitions that matter are read, paged like the other full-table
+ * queries so a busy store cannot truncate the metrics.
+ */
+export function useTransitEvents() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["order_events", storeId, "transit"],
+    enabled: !!storeId,
+    queryFn: async (): Promise<TransitEvent[]> => {
+      const all: TransitEvent[] = [];
+      let offset = 0;
+      const pageSize = 500;
+      for (;;) {
+        const { data, error } = await supabase
+          .from("order_events")
+          .select("order_id, to_status, created_at")
+          .eq("store_id", storeId!)
+          .in("to_status", ["shipped", "delivered"])
+          .order("created_at", { ascending: true })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const rows = data ?? [];
+        all.push(...(rows as unknown as TransitEvent[]));
+        if (rows.length < pageSize) break;
+        offset += rows.length;
+      }
+      return all;
+    },
   });
 }
 
