@@ -14,6 +14,7 @@ import { getStoredT } from "@/lib/i18n";
 import { phoneKey, phoneVariants } from "@/lib/coddz";
 import { algeriaDateISO, algeriaRangeBounds } from "@/lib/utils";
 import { normalizeInviteEmail, type TeamInvite, type TeamInviteRole } from "@/lib/team";
+import { orderFilterKey, orderFilterOps, type OrderQueryParams } from "@/lib/order-filters";
 import { toast } from "sonner";
 
 const ownOrderIds = new Set<string>();
@@ -29,10 +30,7 @@ function sanitizeSearchTerm(term: string): string {
     .trim();
 }
 
-export interface OrderQueryParams {
-  search?: string;
-  status?: string | "all";
-}
+export type { OrderQueryParams };
 
 export interface ProductQueryParams {
   search?: string;
@@ -43,7 +41,12 @@ export interface ProductQueryParams {
 
 function applyOrderFilters<T>(query: T, params: OrderQueryParams): T {
   const q: any = query;
-  if (params.status && params.status !== "all") q.eq("status", params.status);
+  for (const op of orderFilterOps(params)) {
+    if (op.kind === "eq") q.eq(op.column, op.value);
+    else if (op.kind === "in") q.in(op.column, op.value);
+    else if (op.kind === "gte") q.gte(op.column, op.value);
+    else q.lte(op.column, op.value);
+  }
   const term = sanitizeSearchTerm(params.search ?? "");
   if (term) {
     const pattern = `%${term}%`;
@@ -346,9 +349,9 @@ export function useProducts(params: ProductQueryParams = {}) {
 export function useOrders(params: OrderQueryParams = {}) {
   const { storeId } = useAuth();
   const search = params.search ?? "";
-  const status = params.status ?? "all";
+  const filterKey = orderFilterKey(params);
   return useInfiniteQuery({
-    queryKey: ["orders", storeId, search, status],
+    queryKey: ["orders", storeId, search, filterKey],
     enabled: !!storeId,
     initialPageParam: 0,
     queryFn: async ({ pageParam }): Promise<Order[]> => {
@@ -358,7 +361,7 @@ export function useOrders(params: OrderQueryParams = {}) {
           .select("*, order_items(name, quantity, price)")
           .eq("store_id", storeId!)
           .order("created_at", { ascending: false }),
-        { search, status },
+        params,
       );
       const { data, error } = await query.range(
         pageParam as number,
@@ -1198,6 +1201,32 @@ export function useUpdateOrderStatus() {
         user_id: user?.id ?? null,
       });
       if (evErr) toast.warning(evErr.message ?? t.common.eventLogError);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
+    },
+  });
+}
+
+/**
+ * Assigns one carrier to every selected order in a single UPDATE. Deliberately
+ * writes no `order_events` row: carrier assignment is routing bookkeeping, not
+ * a status transition, and the timeline should stay readable.
+ */
+export function useBulkSetOrderCarrier() {
+  const { storeId } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ ids, carrier }: { ids: string[]; carrier: string }) => {
+      if (!storeId) throw new Error("No store");
+      if (!ids.length) throw new Error("No orders selected");
+      const { error } = await (supabase as any)
+        .from("orders")
+        .update({ carrier })
+        .in("id", ids)
+        .eq("store_id", storeId);
+      if (error) throw error;
+      return ids.length;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders", storeId] });

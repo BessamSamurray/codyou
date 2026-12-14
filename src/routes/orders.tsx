@@ -12,8 +12,22 @@ import {
   fetchAllOrdersMatching,
   useSaveOrder,
   useUpdateOrderStatus,
+  useBulkSetOrderCarrier,
   useRecordReturn,
 } from "@/hooks/use-data";
+import {
+  DEFAULT_ORDER_FILTERS,
+  hasActiveFilters,
+  loadOrderFilterViews,
+  loadOrderFilters,
+  normalizeDateRange,
+  removeOrderFilterView,
+  saveOrderFilterViews,
+  saveOrderFilters,
+  upsertOrderFilterView,
+  type OrderFilterView,
+  type OrderFilters,
+} from "@/lib/order-filters";
 import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
@@ -55,6 +69,13 @@ export const Route = createFileRoute("/orders")({
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
 
+/** Compact control size for the filter toolbar, where labels sit above. */
+const filterFieldClass =
+  "rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
+
+const filterButtonClass =
+  "inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:opacity-50";
+
 const emptyForm = {
   name: "",
   phone: "",
@@ -70,18 +91,51 @@ function OrdersPage() {
   const { storeId, storeName, user } = useAuth();
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
+  // Filters are restored after mount so the server render and the first client
+  // render agree — reading localStorage during render would mismatch hydration.
+  const [filters, setFilters] = useState<OrderFilters>(DEFAULT_ORDER_FILTERS);
+  const [filtersReady, setFiltersReady] = useState(false);
+  const [views, setViews] = useState<OrderFilterView[]>([]);
+  const [viewName, setViewName] = useState("");
+  const [activeView, setActiveView] = useState("");
+  const [bulkCarrier, setBulkCarrier] = useState("");
+
+  useEffect(() => {
+    setFilters(loadOrderFilters());
+    setViews(loadOrderFilterViews());
+    setFiltersReady(true);
+  }, []);
+
+  // Only persist once the stored filters have been read back, otherwise the
+  // defaults would overwrite them on the very first effect pass.
+  useEffect(() => {
+    if (filtersReady) saveOrderFilters(filters);
+  }, [filters, filtersReady]);
+
+  const patchFilters = (patch: Partial<OrderFilters>) =>
+    setFilters((current) => normalizeDateRange({ ...current, ...patch }));
+
+  /** A hand edit invalidates the saved view that was last applied. */
+  const patchAndForgetView = (patch: Partial<OrderFilters>) => {
+    setActiveView("");
+    patchFilters(patch);
+  };
+
+  const statusFilter = filters.status;
+  const setStatusFilter = (status: OrderStatus | "all") => patchAndForgetView({ status });
+
   const {
     data: ordersData,
     isLoading,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useOrders({ search: deferredSearch, status: statusFilter });
+  } = useOrders({ search: deferredSearch, ...filters });
   const orders = ordersData?.pages.flat() ?? [];
   const { data: statusCounts } = useOrderStatusCounts();
   const saveOrder = useSaveOrder();
   const updateStatus = useUpdateOrderStatus();
+  const bulkSetCarrier = useBulkSetOrderCarrier();
   const recordReturn = useRecordReturn();
   const qc = useQueryClient();
 
@@ -97,7 +151,7 @@ function OrdersPage() {
     if (!storeId) return;
     const all = await fetchAllOrdersMatching(storeId, {
       search: deferredSearch,
-      status: statusFilter,
+      ...filters,
     });
     const rows = [
       [
@@ -139,6 +193,7 @@ function OrdersPage() {
     setBulkWhatsAppOpen(false),
   );
   const [bulkStatus, setBulkStatus] = useState<OrderStatus>("confirmed");
+  const [bulkCarrierChoice, setBulkCarrierChoice] = useState("");
 
   const selectedOrder = orders.find((o) => o.id === selectedId) ?? null;
   const sendOrder = orders.find((o) => o.id === sendOrderId) ?? null;
@@ -268,6 +323,50 @@ function OrdersPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
+  };
+
+  const applyBulkCarrier = async () => {
+    const ids = Array.from(selectedIds);
+    if (!ids.length || !bulkCarrierChoice) return;
+    try {
+      await bulkSetCarrier.mutateAsync({ ids, carrier: bulkCarrierChoice });
+      toast.success(`${ids.length} ${t.orders.bulkCarrierUpdated}`);
+      setBulkCarrierChoice("");
+      setSelectedIds(new Set());
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const applyView = (view: OrderFilterView) => {
+    setFilters(normalizeDateRange(view.filters));
+    setActiveView(view.name);
+  };
+
+  const saveCurrentView = () => {
+    const trimmed = viewName.trim();
+    if (!trimmed) return;
+    const next = upsertOrderFilterView(views, trimmed, filters);
+    setViews(next);
+    saveOrderFilterViews(next);
+    setActiveView(trimmed);
+    setViewName("");
+    toast.success(t.orders.viewSaved);
+  };
+
+  const deleteActiveView = () => {
+    if (!activeView) return;
+    const next = removeOrderFilterView(views, activeView);
+    setViews(next);
+    saveOrderFilterViews(next);
+    setActiveView("");
+  };
+
+  const clearAllFilters = () => {
+    setFilters(DEFAULT_ORDER_FILTERS);
+    setSearch("");
+    setActiveView("");
+    setViewName("");
   };
 
   const bulkExportCSV = () => {
@@ -445,6 +544,141 @@ function OrdersPage() {
           </div>
         </div>
 
+        <div
+          className="flex flex-wrap items-end gap-gutter-sm"
+          role="group"
+          aria-label={t.orders.filtersLabel}
+        >
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-sm text-on-surface-variant">
+              {t.orders.carrier}
+            </span>
+            <select
+              value={filters.carrier}
+              onChange={(event) => patchAndForgetView({ carrier: event.target.value })}
+              aria-label={t.orders.carrier}
+              className={filterFieldClass}
+            >
+              <option value="">{t.orders.allCarriers}</option>
+              {CARRIERS.map((carrier) => (
+                <option key={carrier} value={carrier}>
+                  {carrier}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-sm text-on-surface-variant">
+              {t.orders.wilaya}
+            </span>
+            <select
+              value={filters.wilaya}
+              onChange={(event) => patchAndForgetView({ wilaya: event.target.value })}
+              aria-label={t.orders.wilaya}
+              className={filterFieldClass}
+            >
+              <option value="">{t.orders.allWilayas}</option>
+              {WILAYAS.map((wilaya) => (
+                <option key={wilaya.code} value={wilaya.code}>
+                  {wilaya.code} - {lang === "ar" ? wilaya.ar : wilaya.latin}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-sm text-on-surface-variant">
+              {t.orders.dateFrom}
+            </span>
+            <input
+              type="date"
+              value={filters.from}
+              onChange={(event) => patchAndForgetView({ from: event.target.value })}
+              aria-label={t.orders.dateFrom}
+              className={filterFieldClass}
+            />
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-sm text-on-surface-variant">
+              {t.orders.dateTo}
+            </span>
+            <input
+              type="date"
+              value={filters.to}
+              onChange={(event) => patchAndForgetView({ to: event.target.value })}
+              aria-label={t.orders.dateTo}
+              className={filterFieldClass}
+            />
+          </label>
+
+          {(hasActiveFilters(filters) || Boolean(search)) && (
+            <button type="button" onClick={clearAllFilters} className={filterButtonClass}>
+              <span className="material-symbols-outlined text-[16px]">filter_alt_off</span>
+              {t.orders.clearFilters}
+            </button>
+          )}
+
+          <div className="flex items-end gap-2 sm:ml-auto">
+            <label className="flex flex-col gap-1">
+              <span className="sr-only">{t.orders.viewsLabel}</span>
+              <select
+                value={activeView}
+                onChange={(event) => {
+                  const view = views.find((item) => item.name === event.target.value);
+                  if (view) applyView(view);
+                }}
+                aria-label={t.orders.viewsLabel}
+                className={filterFieldClass}
+              >
+                <option value="">{t.orders.viewsLabel}</option>
+                {views.map((view) => (
+                  <option key={view.name} value={view.name}>
+                    {view.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <input
+              type="text"
+              value={viewName}
+              onChange={(event) => setViewName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  saveCurrentView();
+                }
+              }}
+              placeholder={t.orders.viewNamePlaceholder}
+              aria-label={t.orders.viewNamePlaceholder}
+              className={`${filterFieldClass} w-40`}
+            />
+
+            <button
+              type="button"
+              onClick={saveCurrentView}
+              disabled={!viewName.trim()}
+              className={filterButtonClass}
+            >
+              <span className="material-symbols-outlined text-[16px]">bookmark_add</span>
+              {t.orders.saveView}
+            </button>
+
+            <button
+              type="button"
+              onClick={deleteActiveView}
+              disabled={!activeView}
+              aria-label={t.orders.deleteView}
+              title={t.orders.deleteView}
+              className={`${filterButtonClass} px-2.5`}
+            >
+              <span className="material-symbols-outlined text-[16px]">delete</span>
+            </button>
+          </div>
+        </div>
+
         {isLoading ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
@@ -471,13 +705,14 @@ function OrdersPage() {
           <>
             {selectedCount > 0 && (
               <div className="flex items-center justify-between gap-gutter-md rounded-xl border border-accent bg-accent-container px-4 py-3">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="font-body text-body-md text-on-accent-container">
                     {selectedCount} {t.orders.selected}
                   </span>
                   <select
                     value={bulkStatus}
                     onChange={(e) => setBulkStatus(e.target.value as OrderStatus)}
+                    aria-label={t.orders.statusCol}
                     className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
                   >
                     <option value="confirmed">{t.status.confirmed}</option>
@@ -491,6 +726,28 @@ function OrdersPage() {
                   >
                     <span className="material-symbols-outlined text-[16px]">check_circle</span>
                     {t.orders.confirmAndSend}
+                  </button>
+                  <select
+                    value={bulkCarrierChoice}
+                    onChange={(e) => setBulkCarrierChoice(e.target.value)}
+                    aria-label={t.orders.bulkSetCarrier}
+                    className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
+                  >
+                    <option value="">{t.orders.allCarriers}</option>
+                    {CARRIERS.map((carrier) => (
+                      <option key={carrier} value={carrier}>
+                        {carrier}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={applyBulkCarrier}
+                    disabled={bulkSetCarrier.isPending || !bulkCarrierChoice}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                    {t.orders.bulkSetCarrier}
                   </button>
                   <button
                     type="button"
