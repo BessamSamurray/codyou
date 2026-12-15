@@ -33,14 +33,14 @@ export const LOGIN_SLIDE_IMAGES = [
   },
   {
     alt: "فريق تأكيد الطلبات في COD YOU",
-    src: "https://lh3.googleusercontent.com/aida/ALJJyrDNvsAitg1k2aV1wspSPP9RJ7aytCRk6JH4IdsiOdqnzhzny9ZPU3slQ0nXxI47ZWqNEqxVSHGwH-R-eIm7Wvyx6DgfX9lJbG8Lm7K928YUtD6efMIVZmrZuuIl5cRM0582jP0qIdbQ8aDY5TUsMl-Icjgdn-xywYfAR9mx8dVNzMQNcl4QEpw1KasMU5hXjdDXissbR8sw7H8tHpRPLAv40neUljxaVK3lWpyWRWb31wFqRGpU21GQspYFtN1_tFRksP7JVw",
+    src: "/images/stitch/login-hero-2.png",
   },
   {
     alt: "شبكة التوصيل عبر 58 ولاية جزائرية",
-    src: "https://lh3.googleusercontent.com/aida/ALJJyrDT0la6Lp1OE_soIJmB5KNHyvODp9nAmvY8_Mj304uETjgDtVRJp1qJtqJa0XAiwIB_4RaGllvXRcKRHR37ubp0nysRj7oxbk-xoYIVJa0DAvT9naosN8-RP-950fPza-VCixTuZKYSJx1qoJ_FGgEYu0rjQBmcUqGLlWh3MdbPxcCRBDIMkPS8_IX_clJQ9itK3uoO2BtmBNNhtS5resXJT0AQ9fcdY0ywedtHC4pOdSiTD9k2O31M4OMxBFb8EmTGWnU1FAo",
+    src: "/images/stitch/login-hero-3.png",
   },
   {
     alt: "حساب صافي الأرباح والتسويات",
-    src: "https://lh3.googleusercontent.com/aida/ALJJyrDJFuhxZeyWMsvzrguNQnk7JFYQrbHQolUC2pry7fkiQi-f0VLMbAqTnEnPchznGQcWe94D1OfqUDhQj3deqTfcsQ0c60PLS87xdHK3Jcj9MvRQcDi32XRKDK58LmakQ4mgCotqGbE5vfpFpEdQ6O5cccvG6F5Vhe_ZDgoY0AMAZ9G-0S2uPDN8wPnt24vLsUG0zL7PQL-D3CVJqXYjxldpiEPtxaJnEJCoV9nS6xCN-g8iwWcUWKOUcZdshhuiWQOuAKapiIg",
+    src: "/images/stitch/login-hero-4.png",
   },
 ] as const;
