@@ -95,7 +95,7 @@ describe("AuthPage Stitch design", () => {
     ).toBeInTheDocument();
 
     // Google + divider
-    expect(screen.getByRole("button", { name: /الدخول بواسطة Google/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /الدخول بحساب Google/i })).toBeInTheDocument();
     expect(screen.getByText("أو بالبريد")).toBeInTheDocument();
 
     // Form fields

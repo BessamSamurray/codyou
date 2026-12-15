@@ -265,7 +265,7 @@ function AuthPage() {
                 className="font-headline text-label-lg text-on-surface"
                 data-design-text-token="label-lg"
               >
-                {googleLoading ? t.auth.signingIn : "الدخول بواسطة Google"}
+                {googleLoading ? t.auth.signingIn : "الدخول بحساب Google"}
               </span>
             </button>
 
