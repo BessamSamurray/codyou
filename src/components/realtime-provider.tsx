@@ -37,17 +37,27 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     setStatus(attempt === 0 ? "connecting" : "reconnecting");
 
     // Stats and activity queries are scoped differently from the base data
-    // queries, so they need their own invalidation. Debounce bursts of events.
-    const invalidateDashboard = () => {
-      if (dashboardInvalidationTimer) return;
+    // queries, so they need their own invalidation. Debounce bursts of events,
+    // but always run once more when the window closes: dropping the trailing
+    // call would let the last change of a burst go unseen until a remount.
+    const runDashboardInvalidation = () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard_orders", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_stats", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard_daily_series", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_shipments", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_profiles", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_merchant_profile", storeId] });
+    };
+
+    const invalidateDashboard = () => {
+      // Within the window a trailing run is already scheduled, so skip this
+      // one; the scheduled run will pick up every event in the burst.
+      if (dashboardInvalidationTimer) return;
+      runDashboardInvalidation();
       dashboardInvalidationTimer = setTimeout(() => {
         dashboardInvalidationTimer = undefined;
+        runDashboardInvalidation();
       }, 1500);
     };
 
@@ -55,16 +65,22 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
       queryClient.invalidateQueries({ queryKey: ["products", storeId] });
       queryClient.invalidateQueries({ queryKey: ["shipments", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["store_shipments_count", storeId] });
       invalidateDashboard();
     };
 
     // Order storms can produce many events in a row; refresh customers at most
     // once every 2 seconds while still reacting immediately to the first event.
+    const runCustomersInvalidation = () => {
+      queryClient.invalidateQueries({ queryKey: ["customers", storeId] });
+    };
+
     const invalidateCustomers = () => {
       if (customerInvalidationTimer) return;
-      queryClient.invalidateQueries({ queryKey: ["customers", storeId] });
+      runCustomersInvalidation();
       customerInvalidationTimer = setTimeout(() => {
         customerInvalidationTimer = undefined;
+        runCustomersInvalidation();
       }, 2000);
     };
 

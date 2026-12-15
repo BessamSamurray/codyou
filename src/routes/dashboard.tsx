@@ -82,6 +82,11 @@ const FLOW_COLORS: Record<OrderStatus, string> = {
   canceled: "#8B9490",
 };
 
+// Realtime pushes keep these numbers live; the interval is only a safety net
+// so a missed event can never leave a home-screen stat frozen. React Query
+// pauses it while the tab is in the background.
+const STATS_REFETCH_MS = 60_000;
+
 function trendText(value: number): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
 }
@@ -315,6 +320,7 @@ export function WelcomeChecklist({
   const { data: shipments = [] } = useQuery({
     queryKey: ["store_shipments_count", storeId],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("shipments")
@@ -827,6 +833,7 @@ function DashboardPage() {
   } = useQuery({
     queryKey: ["dashboard_stats", storeId, "all"],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
         _store_id: storeId,
@@ -845,6 +852,7 @@ function DashboardPage() {
   const { data: currentStats, isError: currentStatsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "current", currentRange.from, currentRange.to],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
         _store_id: storeId,
@@ -875,6 +883,7 @@ function DashboardPage() {
   const { data: previousStats, isError: previousStatsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "previous", previousRange.from, previousRange.to],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
         _store_id: storeId,
@@ -889,6 +898,7 @@ function DashboardPage() {
   const { data: dailyRows = [], isError: dailySeriesError } = useQuery({
     queryKey: ["dashboard_daily_series", storeId, chartRange.from, chartRange.to],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("get_dashboard_daily_series", {
         _store_id: storeId,
@@ -903,6 +913,7 @@ function DashboardPage() {
   const { data: events = [], isError: eventsError } = useQuery({
     queryKey: ["dashboard_order_events", storeId],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("order_events")
@@ -918,6 +929,7 @@ function DashboardPage() {
   const { data: shipments = [], isError: shipmentsError } = useQuery({
     queryKey: ["dashboard_shipments", storeId],
     enabled: !!storeId,
+    refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
       const all: any[] = [];
       let offset = 0;

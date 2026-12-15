@@ -73,8 +73,10 @@ describe("RealtimeProvider customer invalidation", () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["customers", "s1"] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_orders", "s1"] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_stats", "s1"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_daily_series", "s1"] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_order_events", "s1"] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_shipments", "s1"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["store_shipments_count", "s1"] });
 
     handlers["UPDATE-orders"]!({ new: { id: "o1", store_id: "s1" } });
     handlers["INSERT-order_events"]!({ new: { id: "e1", order_id: "o1", store_id: "s1" } });
@@ -93,5 +95,33 @@ describe("RealtimeProvider customer invalidation", () => {
 
     // Orders and related queries are still refreshed for every event.
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["orders", "s1"] });
+  });
+
+  it("runs one more dashboard refresh when a burst ends, so the last change is not missed", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(qc, "invalidateQueries");
+
+    render(
+      <QueryClientProvider client={qc}>
+        <AuthContext.Provider value={makeAuth()}>
+          <RealtimeProvider>
+            <div>connected</div>
+          </RealtimeProvider>
+        </AuthContext.Provider>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(handlers["UPDATE-orders"]).toBeDefined());
+
+    const statsCalls = () =>
+      invalidate.mock.calls.filter((call) => call[0]?.queryKey?.[0] === "dashboard_stats").length;
+
+    // Two events inside the debounce window: the first refreshes immediately,
+    // the second is deferred instead of being dropped.
+    handlers["UPDATE-orders"]!({ new: { id: "o1", store_id: "s1" } });
+    handlers["UPDATE-orders"]!({ new: { id: "o1", store_id: "s1", status: "confirmed" } });
+    expect(statsCalls()).toBe(1);
+
+    await waitFor(() => expect(statsCalls()).toBeGreaterThanOrEqual(2), { timeout: 3000 });
   });
 });
