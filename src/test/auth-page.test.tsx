@@ -1,12 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "@/hooks/language-provider";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
-import { BRAND_NAME } from "@/lib/coddz";
-import { LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";
+import { LANGUAGE_STORAGE_KEY } from "@/lib/i18n";
 
 const navigateMock = vi.fn();
 
@@ -47,8 +44,6 @@ vi.mock("@/integrations/supabase/client", () => {
 
 import { Route as AuthRoute } from "@/routes/auth";
 
-const ARABIC = /[\u0600-\u06ff]/;
-
 function makeAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
     user: null,
@@ -85,72 +80,89 @@ beforeEach(() => {
 });
 
 describe("AuthPage Stitch design", () => {
-  it("keeps every designed section, field, and link", () => {
+  it("keeps every designed section, field, and link from the HTML", () => {
     renderAuth();
-    const t = TRANSLATIONS.ar.auth;
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t.welcomeTitle);
-    expect(screen.getByText(t.welcomeSubtitle)).toBeInTheDocument();
-    expect(screen.getByText(t.brandTagline)).toBeInTheDocument();
-    expect(screen.getByText(t.asideBadge)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(t.asideTitle);
-    expect(screen.getByText(t.asideSubtitle)).toBeInTheDocument();
+    // Header
+    expect(screen.getByRole("img", { name: "COD YOU" })).toBeInTheDocument();
+    expect(screen.getAllByText("COD YOU").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /الرئيسية/i })[0]).toHaveAttribute("href", "/");
 
-    expect(screen.getByRole("button", { name: t.continueWithGoogle })).toBeInTheDocument();
-    expect(screen.getByText(t.orEmail)).toBeInTheDocument();
-    expect(screen.getByLabelText(t.email)).toHaveAttribute("id", "auth-email");
-    expect(screen.getByLabelText(t.password)).toHaveAttribute("id", "auth-password");
-    expect(screen.getByRole("checkbox")).toBeChecked();
-    expect(screen.getByRole("button", { name: t.signInToDashboard })).toBeInTheDocument();
+    // Main copy
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("سجّل دخولك الآن");
+    expect(
+      screen.getByText("أدر طلباتك وشحناتك مع 8 شركات توصيل جزائرية من واجهة واحدة."),
+    ).toBeInTheDocument();
 
-    const forgot = screen.getByRole("link", { name: t.forgotLink });
-    expect(forgot).toHaveAttribute("href", "/reset-password");
-    const signup = screen.getByRole("link", { name: t.createStoreFree });
-    expect(signup).toHaveAttribute("href", "/signup");
-    expect(screen.getByText(t.noMerchantAccount)).toBeInTheDocument();
-    expect(screen.getByText(t.secureConnection)).toBeInTheDocument();
-    expect(screen.getByText(t.copyright)).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: new RegExp(t.backHome) })[0]).toHaveAttribute(
+    // Google + divider
+    expect(screen.getByRole("button", { name: /الدخول بواسطة Google/i })).toBeInTheDocument();
+    expect(screen.getByText("أو بالبريد")).toBeInTheDocument();
+
+    // Form fields
+    const email = screen.getByLabelText("البريد الإلكتروني");
+    expect(email).toHaveAttribute("type", "email");
+    expect(email).toHaveAttribute("dir", "ltr");
+    expect(screen.getByText("كلمة المرور")).toBeInTheDocument();
+    expect(screen.getByText("نسيت كلمة المرور؟").closest("a")).toHaveAttribute(
       "href",
-      "/",
+      "/reset-password",
+    );
+    const password = document.querySelector('input[type="password"]') as HTMLInputElement | null;
+    expect(password).not.toBeNull();
+    expect(password).toHaveAttribute("dir", "ltr");
+
+    // Submit
+    expect(screen.getByRole("button", { name: /تسجيل الدخول/i })).toBeInTheDocument();
+
+    // Signup prompt
+    expect(screen.getByText(/لا تملك حسابًا؟/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "أنشئ متجرك مجانًا" })).toHaveAttribute(
+      "href",
+      "/signup",
     );
 
-    for (const title of [t.valueFasterTitle, t.valueWilayasTitle, t.valueProfitsTitle]) {
-      expect(screen.getByText(title)).toBeInTheDocument();
+    // Footer
+    expect(screen.getByText("اتصال مشفر وآمن")).toBeInTheDocument();
+    expect(screen.getByText("COD YOU © 2026")).toBeInTheDocument();
+
+    // Carousel: 4 images, 4 dots, badge/title/desc, stat card
+    expect(
+      screen.getByRole("img", { name: "لوحة تحكم COD YOU ثلاثية الأبعاد" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "فريق تأكيد الطلبات في COD YOU" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "شبكة التوصيل عبر 58 ولاية جزائرية" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "حساب صافي الأرباح والتسويات" })).toBeInTheDocument();
+    for (let i = 1; i <= 4; i++) {
+      expect(screen.getByRole("button", { name: `الشريحة ${i}` })).toBeInTheDocument();
     }
-    for (const description of [t.valueFasterDesc, t.valueWilayasDesc, t.valueProfitsDesc]) {
-      expect(screen.getByText(description)).toBeInTheDocument();
-    }
-    expect(screen.getByRole("img", { name: t.asideIllustrationAlt })).toBeInTheDocument();
+    expect(screen.getByText("ربط فوري مع Meta CAPI و Google Sheets")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "تأكيد أسرع. مرتجعات أقل. أرباح أوضح.",
+    );
+    expect(
+      screen.getByText(
+        "كل ما يحتاجه التاجر الجزائري لإدارة التجارة الإلكترونية بالدفع عند الاستلام باحترافية.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("+4,200")).toBeInTheDocument();
+    expect(screen.getByText("متجر نشط في الجزائر")).toBeInTheDocument();
   });
 
-  it("uses the Stitch logo asset from public", () => {
+  it("switches carousel content when a slide dot is clicked", () => {
     renderAuth();
-    const logo = screen.getByRole("img", { name: `${BRAND_NAME} logo` });
-    const src = logo.getAttribute("src");
-    expect(src).toBe("/images/stitch/logo.svg");
-    expect(existsSync(resolve(process.cwd(), "public", "images/stitch/logo.svg"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "الشريحة 2" }));
+    expect(screen.getByText("تأكيد الطلبات بالذكاء التلقائي")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "فريق تأكيد متكامل في واجهة واحدة.",
+    );
   });
 
-  it.each([
-    ["fr", "ltr"],
-    ["en", "ltr"],
-  ] as const)("renders the %s copy without Arabic", (lang, dir) => {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-    renderAuth();
-    const t = TRANSLATIONS[lang].auth;
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t.welcomeTitle);
-    expect(screen.getByText(t.asideTitle)).toBeInTheDocument();
-    expect(screen.getByText(t.secureConnection)).toBeInTheDocument();
-    expect(document.documentElement.dir).toBe(dir);
-    expect(document.body.textContent ?? "").not.toMatch(ARABIC);
-  });
-
-  it("renders the Arabic page right-to-left", () => {
+  it("renders right-to-left for Arabic", () => {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar");
     renderAuth();
     expect(document.documentElement.lang).toBe("ar");
     expect(document.documentElement.dir).toBe("rtl");
-    expect(document.body.textContent ?? "").toMatch(ARABIC);
   });
 });

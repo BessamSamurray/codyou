@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
-import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
-import { AuthAsideBackdrop, AuthAsideIllustration } from "@/components/auth-illustration";
+import { BRAND_NAME } from "@/lib/coddz";
+import {
+  LOGIN_LOGO_DATA_URI,
+  LOGIN_SLIDES,
+  LOGIN_SLIDE_IMAGES,
+} from "@/components/login-stitch-data";
 
-const LOGO_SRC = "/images/stitch/logo.svg";
 const REMEMBER_EMAIL_KEY = "codyou.auth.rememberedEmail";
 const REMEMBER_AT_KEY = "codyou.auth.rememberedAt";
 const REMEMBER_DAYS = 30;
@@ -15,14 +18,6 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
   head: () => ({ meta: [{ title: `Sign in — ${BRAND_NAME}` }] }),
 });
-
-function MaterialIcon({ name, className = "" }: { name: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
-      {name}
-    </span>
-  );
-}
 
 function readRememberedEmail() {
   try {
@@ -57,22 +52,20 @@ function clearRememberedEmail() {
 }
 
 function AuthPage() {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const { user, onboardingCompleted, storeLoaded } = useAuth();
   const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [remember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
-  const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
-  const arrow = lang === "ar" ? "arrow_back" : "arrow_forward";
-  const currency = lang === "ar" ? "دج" : "DA";
+  const [slide, setSlide] = useState(0);
 
   useEffect(() => {
     setEmail(readRememberedEmail());
@@ -84,6 +77,13 @@ function AuthPage() {
       navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
     }
   }, [user, storeLoaded, onboardingCompleted, loading, navigate]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setSlide((s) => (s + 1) % LOGIN_SLIDES.length), 2000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const goToSlide = (index: number) => setSlide(index % LOGIN_SLIDES.length);
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
@@ -142,7 +142,6 @@ function AuthPage() {
       }
       if (remember) saveRememberedEmail(email.trim());
       else clearRememberedEmail();
-      // refresh store to get onboarding status
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData.user?.id;
       let completed = false;
@@ -165,273 +164,342 @@ function AuthPage() {
     }
   };
 
-  const values = [
-    {
-      icon: "support_agent",
-      title: t.auth.valueFasterTitle,
-      description: t.auth.valueFasterDesc,
-    },
-    {
-      icon: "local_shipping",
-      title: t.auth.valueWilayasTitle,
-      description: t.auth.valueWilayasDesc,
-    },
-    {
-      icon: "payments",
-      title: t.auth.valueProfitsTitle,
-      description: t.auth.valueProfitsDesc,
-    },
-  ];
+  const active = LOGIN_SLIDES[slide] ?? LOGIN_SLIDES[0]!;
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-surface font-body text-on-surface antialiased lg:grid-cols-2">
-      {/* Form column */}
-      <div className="flex min-w-0 flex-col justify-between gap-8 bg-linear-to-b from-primary-container/20 via-surface to-surface px-5 py-6 sm:px-10 lg:px-12 lg:py-8">
-        <header className="flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-gutter-md">
-            <img
-              src={LOGO_SRC}
-              alt={`${BRAND_NAME} logo`}
-              className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
-            />
-            <div className="flex flex-col">
-              <span className="font-headline text-headline-md leading-tight text-on-surface">
-                {brand}
+    <div className="bg-surface text-on-surface font-body antialiased">
+      <style>{`
+        .photo-overlay-grad {
+          background: linear-gradient(180deg, rgba(4, 47, 30, 0) 0%, rgba(4, 47, 30, 0) 50%, rgba(6, 78, 59, 0.68) 75%, rgba(4, 47, 30, 0.94) 100%);
+        }
+        .auth-panel-bg {
+          background: radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0) 42%),
+                      radial-gradient(circle at 10% 92%, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0) 36%),
+                      #ffffff;
+        }
+        .cta-emerald-grad {
+          background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+          box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.35);
+        }
+        .cta-emerald-grad:hover {
+          background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+          box-shadow: 0 12px 28px -6px rgba(5, 150, 105, 0.45);
+        }
+      `}</style>
+      <div
+        className="grid min-h-screen w-full grid-cols-1 overflow-hidden bg-surface lg:grid-cols-12"
+        data-stitch-vh="min-h-[1024px]===min-h-screen"
+      >
+        {/* Right Column (5 cols): Compact Auth Form */}
+        <div className="order-2 flex min-w-0 flex-col justify-between border-outline-variant auth-panel-bg px-6 py-8 sm:px-10 lg:order-1 lg:col-span-5 lg:border-l">
+          <header className="flex items-center justify-between">
+            <Link to="/" className="flex items-center gap-2.5">
+              <img
+                src={LOGIN_LOGO_DATA_URI}
+                alt="COD YOU"
+                className="h-10 w-10 shrink-0 object-contain"
+              />
+              <span
+                className="font-headline text-title-lg text-on-surface"
+                data-design-text-token="title-lg"
+              >
+                COD YOU
               </span>
-              <span className="font-body text-label-md leading-tight text-primary">
-                {t.auth.brandTagline}
-              </span>
+            </Link>
+            <Link
+              to="/"
+              className="font-headline text-label-md text-on-surface-variant hover:text-primary"
+              data-design-text-token="label-md"
+            >
+              الرئيسية
+            </Link>
+          </header>
+
+          <main className="mx-auto flex w-full max-w-[380px] flex-col gap-5 py-8">
+            <div className="flex flex-col gap-2">
+              <h1
+                className="font-display text-headline-lg text-on-surface"
+                data-design-text-token="headline-lg"
+              >
+                سجّل دخولك الآن
+              </h1>
+              <p
+                className="font-body text-body-md text-on-surface-variant"
+                data-design-text-token="body-md"
+              >
+                أدر طلباتك وشحناتك مع 8 شركات توصيل جزائرية من واجهة واحدة.
+              </p>
             </div>
-          </Link>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 font-headline text-label-md text-on-surface-variant transition-colors duration-state-change hover:text-primary"
-          >
-            <span>{t.auth.backHome}</span>
-            <MaterialIcon name="arrow_back" className="text-[16px]" />
-          </Link>
-        </header>
 
-        <main className="mx-auto flex w-full max-w-md flex-col gap-6 py-2 sm:py-8">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-headline-lg-mobile text-balance text-on-surface sm:text-headline-lg">
-              {t.auth.welcomeTitle}
-            </h1>
-            <p className="font-body text-body-lg text-pretty text-on-surface-variant">
-              {t.auth.welcomeSubtitle}
-            </p>
-          </div>
+            <button
+              type="button"
+              onClick={() => void handleGoogle()}
+              disabled={googleLoading}
+              className="flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3.5 shadow-sm transition-all hover:border-primary/50 hover:bg-primary-container/20 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                ></path>
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                ></path>
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                ></path>
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                ></path>
+              </svg>
+              <span
+                className="font-headline text-label-lg text-on-surface"
+                data-design-text-token="label-lg"
+              >
+                {googleLoading ? t.auth.signingIn : "الدخول بواسطة Google"}
+              </span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => void handleGoogle()}
-            disabled={googleLoading}
-            className="inline-flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest px-5 py-3.5 font-headline text-label-lg text-on-surface shadow-sm transition-colors duration-state-change hover:border-primary/40 hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-              />
-            </svg>
-            <span>{googleLoading ? t.auth.signingIn : t.auth.continueWithGoogle}</span>
-          </button>
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-outline-variant"></div>
+              <span
+                className="font-body text-label-sm text-on-surface-variant"
+                data-design-text-token="label-sm"
+              >
+                أو بالبريد
+              </span>
+              <div className="h-px flex-1 bg-outline-variant"></div>
+            </div>
 
-          <div className="flex items-center gap-gutter-md">
-            <div className="h-px flex-1 bg-outline-variant" />
-            <span className="font-body text-label-sm text-on-surface-variant">
-              {t.auth.orEmail}
-            </span>
-            <div className="h-px flex-1 bg-outline-variant" />
-          </div>
-
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void handleSignIn();
-            }}
-          >
-            <div className="flex w-full flex-col gap-1.5">
-              <label htmlFor="auth-email" className="font-headline text-label-md text-on-surface">
-                {t.auth.email}
-              </label>
-              <div className="relative flex items-center">
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSignIn();
+              }}
+            >
+              <label className="flex w-full flex-col gap-1.5">
                 <span
-                  className="pointer-events-none absolute start-3.5 flex items-center text-outline"
-                  aria-hidden="true"
+                  className="font-headline text-label-md text-on-surface"
+                  data-design-text-token="label-md"
                 >
-                  <MaterialIcon name="mail" className="text-[20px]" />
+                  البريد الإلكتروني
                 </span>
                 <input
-                  id="auth-email"
                   type="email"
                   autoComplete="email"
                   dir="ltr"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-3 ps-10 pe-4 font-mono text-mono-md text-end text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none"
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low/60 px-4 py-3 text-right font-mono text-mono-md text-on-surface transition-colors focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
-              </div>
-            </div>
+              </label>
 
-            <div className="flex w-full flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="auth-password"
-                  className="font-headline text-label-md text-on-surface"
+              <label className="flex w-full flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span
+                    className="font-headline text-label-md text-on-surface"
+                    data-design-text-token="label-md"
+                  >
+                    كلمة المرور
+                  </span>
+                  <Link
+                    to="/reset-password"
+                    className="font-headline text-label-sm text-primary hover:underline"
+                    data-design-text-token="label-sm"
+                  >
+                    نسيت كلمة المرور؟
+                  </Link>
+                </div>
+                <div className="relative flex items-center">
+                  <input
+                    type={showPw ? "text" : "password"}
+                    autoComplete="current-password"
+                    dir="ltr"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-lg border border-outline-variant bg-surface-container-low/60 px-4 py-3 pe-11 text-right font-mono text-mono-md text-on-surface transition-colors focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
+                    aria-pressed={showPw}
+                    className="absolute end-3 flex items-center text-on-surface-variant hover:text-primary"
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      {showPw ? "visibility_off" : "visibility"}
+                    </span>
+                  </button>
+                </div>
+              </label>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-md bg-error-container/40 p-2 text-sm text-error"
                 >
-                  {t.auth.password}
-                </label>
-                <Link
-                  to="/reset-password"
-                  className="font-headline text-label-sm text-primary hover:underline"
-                >
-                  {t.auth.forgotLink}
-                </Link>
-              </div>
-              <div className="relative flex items-center">
-                <span
-                  className="pointer-events-none absolute start-3.5 flex items-center text-outline"
-                  aria-hidden="true"
-                >
-                  <MaterialIcon name="lock" className="text-[20px]" />
-                </span>
-                <input
-                  id="auth-password"
-                  type={showPw ? "text" : "password"}
-                  autoComplete="current-password"
-                  dir="ltr"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-3 ps-10 pe-11 font-mono text-mono-md text-end text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none"
-                />
+                  {error}
+                </div>
+              )}
+              {resendMessage && (
+                <div className="rounded-md bg-accent-container/40 p-2 text-sm text-primary">
+                  {resendMessage}
+                </div>
+              )}
+              {needsConfirmation && (
                 <button
                   type="button"
-                  onClick={() => setShowPw((v) => !v)}
-                  aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
-                  aria-pressed={showPw}
-                  className="absolute end-3 flex items-center text-on-surface-variant hover:text-primary"
+                  onClick={() => void handleResendConfirmation()}
+                  disabled={resendLoading}
+                  className="w-full rounded-lg border border-outline-variant px-5 py-3 font-headline text-label-lg text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-70"
                 >
-                  <MaterialIcon
-                    name={showPw ? "visibility_off" : "visibility"}
-                    className="text-[20px]"
-                  />
+                  {resendLoading ? "..." : t.auth.resendConfirmation}
                 </button>
-              </div>
-            </div>
+              )}
 
-            <label className="inline-flex cursor-pointer select-none items-center gap-2">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="rounded border-outline-variant accent-primary focus:ring-accent"
-              />
-              <span className="font-body text-body-md text-on-surface-variant">
-                {t.auth.rememberMe}
-              </span>
-            </label>
-
-            {error && (
-              <div role="alert" className="rounded-md bg-error-container/40 p-2 text-sm text-error">
-                {error}
-              </div>
-            )}
-            {resendMessage && (
-              <div className="rounded-md bg-accent-container/40 p-2 text-sm text-primary">
-                {resendMessage}
-              </div>
-            )}
-            {needsConfirmation && (
               <button
-                type="button"
-                onClick={() => void handleResendConfirmation()}
-                disabled={resendLoading}
-                className="w-full rounded-md border border-outline-variant px-5 py-3 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:opacity-70"
+                type="submit"
+                disabled={loading}
+                className="cta-emerald-grad mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-headline text-label-lg text-on-primary transition-all disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {resendLoading ? "..." : t.auth.resendConfirmation}
-              </button>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3.5 font-headline text-label-lg text-on-primary shadow-sm transition-colors duration-state-change ease-state-change hover:bg-success disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <span>{loading ? t.auth.signingIn : t.auth.signInToDashboard}</span>
-              <MaterialIcon name={arrow} className="text-[18px]" />
-            </button>
-          </form>
-
-          <p className="text-center font-body text-body-md text-on-surface-variant">
-            {t.auth.noMerchantAccount}{" "}
-            <Link to="/signup" className="font-headline text-label-md text-primary hover:underline">
-              {t.auth.createStoreFree}
-            </Link>
-          </p>
-        </main>
-
-        <footer className="flex items-center justify-between gap-4 border-t border-outline-variant pt-4">
-          <div className="flex items-center gap-2 text-on-surface-variant">
-            <MaterialIcon name="verified_user" className="text-[18px] text-primary" />
-            <span className="font-body text-label-sm">{t.auth.secureConnection}</span>
-          </div>
-          <span className="font-body text-label-sm text-on-surface-variant">
-            {t.auth.copyright}
-          </span>
-        </footer>
-      </div>
-
-      {/* Illustration column */}
-      <aside className="relative flex min-w-0 flex-col justify-between gap-6 overflow-hidden border-outline-variant bg-linear-to-br from-primary-container via-accent-container/45 to-surface-container-low px-5 py-8 sm:px-10 lg:border-s lg:px-12 lg:py-10">
-        <AuthAsideBackdrop />
-
-        <div className="relative z-10 flex flex-col gap-3">
-          <div className="inline-flex items-center gap-2 self-start rounded-full bg-primary px-3.5 py-1.5 text-on-primary shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-accent" />
-            <span className="font-headline text-label-sm">{t.auth.asideBadge}</span>
-          </div>
-          <h2 className="text-balance font-headline text-headline-lg-mobile text-on-surface sm:text-headline-lg">
-            {t.auth.asideTitle}
-          </h2>
-          <p className="text-pretty font-body text-body-lg text-on-surface-variant">
-            {t.auth.asideSubtitle}
-          </p>
-        </div>
-
-        <div className="relative z-10 flex items-center justify-center py-2">
-          <AuthAsideIllustration ariaLabel={t.auth.asideIllustrationAlt} currency={currency} />
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 divide-y divide-on-primary/15 rounded-2xl bg-primary p-5 text-on-primary shadow-md sm:grid-cols-3 sm:divide-x sm:divide-x-reverse sm:divide-y-0">
-          {values.map((value) => (
-            <div key={value.title} className="flex flex-col gap-2 px-0 py-3 sm:px-4 sm:py-0">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-on-primary/15 text-accent">
-                  <MaterialIcon name={value.icon} className="text-[18px]" />
+                <span data-design-text-token="label-lg">
+                  {loading ? t.auth.signingIn : "تسجيل الدخول"}
                 </span>
-                <span className="font-headline text-title-md">{value.title}</span>
-              </div>
-              <span className="font-body text-label-sm text-primary-container">
-                {value.description}
-              </span>
-            </div>
-          ))}
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  arrow_back
+                </span>
+              </button>
+            </form>
+
+            <p
+              className="text-center font-body text-body-md text-on-surface-variant"
+              data-design-text-token="body-md"
+            >
+              لا تملك حسابًا؟{" "}
+              <Link
+                to="/signup"
+                className="font-headline text-label-md text-primary hover:underline"
+                data-design-text-token="label-md"
+              >
+                أنشئ متجرك مجانًا
+              </Link>
+            </p>
+          </main>
+
+          <footer className="flex items-center justify-between border-t border-outline-variant pt-4 text-on-surface-variant">
+            <span className="font-body text-label-sm" data-design-text-token="label-sm">
+              اتصال مشفر وآمن
+            </span>
+            <span className="font-mono text-label-sm tabular-nums" dir="ltr">
+              COD YOU © 2026
+            </span>
+          </footer>
         </div>
-      </aside>
+
+        {/* Left Column (7 cols): 4-Slide 2-Second 3D Hero Showcase */}
+        <aside className="order-1 flex min-w-0 items-stretch bg-surface p-4 sm:p-6 lg:order-2 lg:col-span-7">
+          <div
+            id="hero-carousel"
+            className="relative min-h-[420px] w-full overflow-hidden rounded-xl border border-outline-variant shadow-lg lg:min-h-0"
+          >
+            {LOGIN_SLIDE_IMAGES.map((img, idx) => (
+              <img
+                key={img.alt}
+                src={img.src}
+                alt={img.alt}
+                data-slide-img={idx}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${idx === slide ? "scale-100 opacity-100" : "scale-105 opacity-0"}`}
+              />
+            ))}
+
+            <div className="photo-overlay-grad pointer-events-none absolute inset-0"></div>
+
+            {/* Top Bar: Floating Badge + 4 Slide Indicators */}
+            <div className="absolute inset-x-6 top-6 flex items-center justify-between gap-4">
+              <div className="inline-flex items-center gap-2 rounded-full bg-surface-container-lowest/95 px-4 py-2 shadow-md">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-primary"></span>
+                <span
+                  id="hero-slide-badge"
+                  className="font-headline text-label-md text-on-surface transition-opacity duration-300"
+                  data-design-text-token="label-md"
+                >
+                  {active.badge}
+                </span>
+              </div>
+
+              <div
+                className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/90 px-3 py-2 shadow-md"
+                role="tablist"
+                aria-label="شرائح العرض"
+              >
+                {LOGIN_SLIDES.map((_, idx) => {
+                  const activeDot = idx === slide;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      data-slide-dot={idx}
+                      aria-label={`الشريحة ${idx + 1}`}
+                      onClick={() => goToSlide(idx)}
+                      className={`h-2 rounded-full transition-all duration-300 ${activeDot ? "w-6 bg-primary" : "w-2 bg-outline-variant hover:bg-primary/50"}`}
+                    ></button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Overlay Story Card */}
+            <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
+              <div
+                className="flex max-w-lg flex-col gap-2 transition-opacity duration-300"
+                id="hero-slide-copy"
+              >
+                <h2
+                  id="hero-slide-title"
+                  className="font-headline text-headline-lg text-on-primary"
+                  data-design-text-token="headline-lg"
+                >
+                  {active.title}
+                </h2>
+                <p
+                  id="hero-slide-desc"
+                  className="font-body text-body-md text-primary-container"
+                  data-design-text-token="body-md"
+                >
+                  {active.desc}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-xl">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
+                  <span className="material-symbols-outlined text-[20px]">verified</span>
+                </span>
+                <div className="flex flex-col">
+                  <span
+                    className="font-headline text-title-md tabular-nums text-on-surface"
+                    dir="ltr"
+                  >
+                    +4,200
+                  </span>
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    متجر نشط في الجزائر
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
