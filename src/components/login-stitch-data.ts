@@ -38,14 +38,14 @@ export const LOGIN_SLIDE_IMAGES = [
   },
   {
     alt: "فريق تأكيد الطلبات في COD YOU",
-    src: "/images/stitch/login-hero-1.png",
+    src: "/images/stitch/login-hero-2.jpeg",
   },
   {
     alt: "شبكة التوصيل عبر 58 ولاية جزائرية",
-    src: "/images/stitch/login-hero-1.png",
+    src: "/images/stitch/login-hero-3.jpeg",
   },
   {
     alt: "حساب صافي الأرباح والتسويات",
-    src: "/images/stitch/login-hero-1.png",
+    src: "/images/stitch/login-hero-4.jpeg",
   },
 ] as const;
