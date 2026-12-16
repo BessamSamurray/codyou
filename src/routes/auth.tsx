@@ -418,6 +418,12 @@ function AuthPage() {
                 src={img.src}
                 alt={img.alt}
                 data-slide-img={idx}
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (el.dataset['fallbackApplied']) return;
+                  el.dataset['fallbackApplied'] = "1";
+                  el.src = LOGIN_SLIDE_IMAGES[0]?.src ?? img.src;
+                }}
                 className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${idx === slide ? "scale-100 opacity-100" : "scale-105 opacity-0"}`}
               />
             ))}
