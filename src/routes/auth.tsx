@@ -191,8 +191,8 @@ function AuthPage() {
         data-stitch-vh="min-h-[1024px]===min-h-screen"
       >
         {/* Right Column (5 cols): Compact Auth Form */}
-        <div className="order-2 flex min-w-0 flex-col justify-between border-outline-variant auth-panel-bg px-6 py-8 sm:px-10 lg:order-1 lg:col-span-5 lg:border-l">
-          <header className="flex items-center justify-between">
+        <div className="order-1 flex min-w-0 flex-col justify-between border-outline-variant auth-panel-bg px-4 py-6 sm:px-10 sm:py-8 lg:order-1 lg:col-span-5 lg:border-l">
+          <header className="flex items-center justify-between gap-4">
             <Link to="/" className="flex items-center gap-2.5">
               <img
                 src={LOGIN_LOGO_DATA_URI}
@@ -215,10 +215,10 @@ function AuthPage() {
             </Link>
           </header>
 
-          <main className="mx-auto flex w-full max-w-[380px] flex-col gap-5 py-8">
+          <main className="mx-auto flex w-full max-w-[380px] flex-col gap-5 py-6 sm:py-8">
             <div className="flex flex-col gap-2">
               <h1
-                className="font-display text-headline-lg text-on-surface"
+                className="font-display text-[34px] leading-[1.2] text-on-surface sm:text-headline-lg"
                 data-design-text-token="headline-lg"
               >
                 سجّل دخولك الآن
@@ -396,7 +396,7 @@ function AuthPage() {
             </p>
           </main>
 
-          <footer className="flex items-center justify-between border-t border-outline-variant pt-4 text-on-surface-variant">
+          <footer className="flex flex-col items-start gap-2 border-t border-outline-variant pt-4 text-on-surface-variant sm:flex-row sm:items-center sm:justify-between">
             <span className="font-body text-label-sm" data-design-text-token="label-sm">
               اتصال مشفر وآمن
             </span>
@@ -407,10 +407,10 @@ function AuthPage() {
         </div>
 
         {/* Left Column (7 cols): 4-Slide 2-Second 3D Hero Showcase */}
-        <aside className="order-1 flex min-w-0 items-stretch bg-surface p-4 sm:p-6 lg:order-2 lg:col-span-7">
+        <aside className="order-2 flex min-w-0 items-stretch bg-surface p-3 sm:p-6 lg:order-2 lg:col-span-7">
           <div
             id="hero-carousel"
-            className="relative min-h-[420px] w-full overflow-hidden rounded-xl border border-outline-variant shadow-lg lg:min-h-0"
+            className="relative min-h-[430px] w-full overflow-hidden rounded-xl border border-outline-variant shadow-lg sm:min-h-[440px] lg:min-h-0"
           >
             {LOGIN_SLIDE_IMAGES.map((img, idx) => (
               <img
@@ -420,8 +420,8 @@ function AuthPage() {
                 data-slide-img={idx}
                 onError={(e) => {
                   const el = e.currentTarget;
-                  if (el.dataset['fallbackApplied']) return;
-                  el.dataset['fallbackApplied'] = "1";
+                  if (el.dataset["fallbackApplied"]) return;
+                  el.dataset["fallbackApplied"] = "1";
                   el.src = LOGIN_SLIDE_IMAGES[0]?.src ?? img.src;
                 }}
                 className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${idx === slide ? "scale-100 opacity-100" : "scale-105 opacity-0"}`}
@@ -431,12 +431,12 @@ function AuthPage() {
             <div className="photo-overlay-grad pointer-events-none absolute inset-0"></div>
 
             {/* Top Bar: Floating Badge + 4 Slide Indicators */}
-            <div className="absolute inset-x-6 top-6 flex items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-surface-container-lowest/95 px-4 py-2 shadow-md">
+            <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-6 sm:flex-nowrap sm:items-center sm:gap-4">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-surface-container-lowest/95 px-3 py-2 shadow-md sm:px-4">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-primary"></span>
                 <span
                   id="hero-slide-badge"
-                  className="font-headline text-label-md text-on-surface transition-opacity duration-300"
+                  className="font-headline text-[12px] leading-5 text-on-surface transition-opacity duration-300 sm:text-label-md"
                   data-design-text-token="label-md"
                 >
                   {active.badge}
@@ -444,7 +444,7 @@ function AuthPage() {
               </div>
 
               <div
-                className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/90 px-3 py-2 shadow-md"
+                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-surface-container-lowest/90 px-3 py-2 shadow-md"
                 role="tablist"
                 aria-label="شرائح العرض"
               >
@@ -465,28 +465,28 @@ function AuthPage() {
             </div>
 
             {/* Bottom Overlay Story Card */}
-            <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
+            <div className="absolute inset-x-3 bottom-3 flex flex-col items-stretch gap-3 sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
               <div
-                className="flex max-w-lg flex-col gap-2 transition-opacity duration-300"
+                className="flex max-w-lg flex-col gap-1.5 transition-opacity duration-300 sm:gap-2"
                 id="hero-slide-copy"
               >
                 <h2
                   id="hero-slide-title"
-                  className="font-headline text-headline-lg text-on-primary"
+                  className="font-headline text-[28px] leading-[1.2] text-on-primary sm:text-headline-lg"
                   data-design-text-token="headline-lg"
                 >
                   {active.title}
                 </h2>
                 <p
                   id="hero-slide-desc"
-                  className="font-body text-body-md text-primary-container"
+                  className="font-body text-[14px] leading-6 text-primary-container sm:text-body-md"
                   data-design-text-token="body-md"
                 >
                   {active.desc}
                 </p>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-xl">
+              <div className="flex w-fit shrink-0 items-center gap-3 self-start rounded-xl bg-surface-container-lowest p-3 shadow-xl sm:self-auto sm:p-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
                   <span className="material-symbols-outlined text-[20px]">verified</span>
                 </span>
