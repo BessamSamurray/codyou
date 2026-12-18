@@ -13,6 +13,7 @@ import {
 const REMEMBER_EMAIL_KEY = "codyou.auth.rememberedEmail";
 const REMEMBER_AT_KEY = "codyou.auth.rememberedAt";
 const REMEMBER_DAYS = 30;
+const CAROUSEL_AUTOPLAY_MS = 2000;
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -66,6 +67,7 @@ function AuthPage() {
   const [resendMessage, setResendMessage] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [autoplayPaused, setAutoplayPaused] = useState(false);
 
   useEffect(() => {
     setEmail(readRememberedEmail());
@@ -79,11 +81,18 @@ function AuthPage() {
   }, [user, storeLoaded, onboardingCompleted, loading, navigate]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setSlide((s) => (s + 1) % LOGIN_SLIDES.length), 2000);
+    if (autoplayPaused) return;
+    const timer = window.setInterval(
+      () => setSlide((s) => (s + 1) % LOGIN_SLIDES.length),
+      CAROUSEL_AUTOPLAY_MS,
+    );
     return () => window.clearInterval(timer);
-  }, []);
+  }, [autoplayPaused]);
 
-  const goToSlide = (index: number) => setSlide(index % LOGIN_SLIDES.length);
+  const goToSlide = (index: number) => {
+    setAutoplayPaused(true);
+    setSlide(index % LOGIN_SLIDES.length);
+  };
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
@@ -184,6 +193,36 @@ function AuthPage() {
         .cta-emerald-grad:hover {
           background: linear-gradient(135deg, #047857 0%, #10b981 100%);
           box-shadow: 0 12px 28px -6px rgba(5, 150, 105, 0.45);
+        }
+        @keyframes login-progress {
+          from { width: 0; }
+          to { width: 100%; }
+        }
+        .login-slide-progress {
+          animation-name: login-progress;
+          animation-timing-function: linear;
+          animation-fill-mode: forwards;
+        }
+        @keyframes login-route-flow {
+          to { stroke-dashoffset: -44; }
+        }
+        .login-route-flow {
+          stroke-dasharray: 6 16;
+          animation: login-route-flow 2.4s linear infinite;
+        }
+        @keyframes login-card-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-4px); }
+        }
+        .login-float-card {
+          animation: login-card-float 4.5s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .login-slide-progress,
+          .login-route-flow,
+          .login-float-card {
+            animation: none;
+          }
         }
       `}</style>
       <div
@@ -428,10 +467,42 @@ function AuthPage() {
               />
             ))}
 
-            <div className="photo-overlay-grad pointer-events-none absolute inset-0"></div>
+            <div className="photo-overlay-grad pointer-events-none absolute inset-0 z-[1]"></div>
+
+            <svg
+              data-login-route-lines
+              className="pointer-events-none absolute inset-0 z-[2] h-full w-full"
+              viewBox="0 0 600 600"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M38 365 C 150 320, 160 220, 285 248 S 430 320, 558 210"
+                fill="none"
+                stroke="rgba(255,255,255,0.5)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="login-route-flow"
+              />
+              <path
+                d="M60 250 C 175 185, 235 305, 355 265 S 475 170, 566 188"
+                fill="none"
+                stroke="rgba(16,185,129,0.45)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="login-route-flow"
+                style={{ animationDelay: "-1.2s" }}
+              />
+              <circle cx="38" cy="365" r="4" fill="#10b981" fillOpacity="0.9" />
+              <circle cx="285" cy="248" r="4" fill="#fbbf24" fillOpacity="0.9" />
+              <circle cx="558" cy="210" r="4" fill="#ffffff" fillOpacity="0.85" />
+            </svg>
 
             {/* Top Bar: Floating Badge + 4 Slide Indicators */}
-            <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-6 sm:flex-nowrap sm:items-center sm:gap-4">
+            <div className="absolute inset-x-3 top-3 z-[3] flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-6 sm:flex-nowrap sm:items-center sm:gap-4">
               <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-surface-container-lowest/95 px-3 py-2 shadow-md sm:px-4">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-primary"></span>
                 <span
@@ -447,6 +518,7 @@ function AuthPage() {
                 className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-surface-container-lowest/90 px-3 py-2 shadow-md"
                 role="tablist"
                 aria-label="شرائح العرض"
+                title={autoplayPaused ? "تم إيقاف التبديل التلقائي" : undefined}
               >
                 {LOGIN_SLIDES.map((_, idx) => {
                   const activeDot = idx === slide;
@@ -456,16 +528,80 @@ function AuthPage() {
                       type="button"
                       data-slide-dot={idx}
                       aria-label={`الشريحة ${idx + 1}`}
+                      aria-pressed={activeDot}
                       onClick={() => goToSlide(idx)}
-                      className={`h-2 rounded-full transition-all duration-300 ${activeDot ? "w-6 bg-primary" : "w-2 bg-outline-variant hover:bg-primary/50"}`}
-                    ></button>
+                      className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
+                        activeDot
+                          ? `w-7 ${autoplayPaused ? "bg-primary" : "bg-primary/25"}`
+                          : "w-2 bg-outline-variant hover:bg-primary/50"
+                      }`}
+                    >
+                      {activeDot && !autoplayPaused && (
+                        <span
+                          key={slide}
+                          className="login-slide-progress absolute inset-y-0 start-0 rounded-full bg-primary"
+                          style={{ animationDuration: `${CAROUSEL_AUTOPLAY_MS}ms` }}
+                        />
+                      )}
+                    </button>
                   );
                 })}
               </div>
             </div>
 
+            {/* Floating logistics status cards */}
+            <div
+              className="absolute inset-x-3 top-[96px] z-[3] flex items-start justify-between gap-1.5 sm:inset-x-6 sm:gap-3"
+              aria-label="حالة الطلب"
+            >
+              <div
+                data-login-status-card
+                className="login-float-card flex min-w-0 flex-1 items-center gap-1.5 rounded-xl bg-surface-container-lowest/90 px-2 py-2 shadow-lg backdrop-blur-sm sm:flex-col sm:items-start sm:gap-1 sm:px-3 sm:py-2.5"
+                style={{ animationDelay: "-0.4s" }}
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 sm:h-7 sm:w-7">
+                  <span className="material-symbols-outlined text-[15px] sm:text-[17px]">
+                    receipt_long
+                  </span>
+                </span>
+                <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
+                  طلب جديد
+                </span>
+              </div>
+
+              <div
+                data-login-status-card
+                className="login-float-card flex min-w-0 flex-1 items-center gap-1.5 rounded-xl bg-surface-container-lowest/90 px-2 py-2 shadow-lg backdrop-blur-sm sm:flex-col sm:items-start sm:gap-1 sm:px-3 sm:py-2.5"
+                style={{ animationDelay: "-1.7s" }}
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 sm:h-7 sm:w-7">
+                  <span className="material-symbols-outlined text-[15px] sm:text-[17px]">
+                    check_circle
+                  </span>
+                </span>
+                <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
+                  تم التأكيد
+                </span>
+              </div>
+
+              <div
+                data-login-status-card
+                className="login-float-card flex min-w-0 flex-1 items-center gap-1.5 rounded-xl bg-surface-container-lowest/90 px-2 py-2 shadow-lg backdrop-blur-sm sm:flex-col sm:items-start sm:gap-1 sm:px-3 sm:py-2.5"
+                style={{ animationDelay: "-3s" }}
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 sm:h-7 sm:w-7">
+                  <span className="material-symbols-outlined text-[15px] sm:text-[17px]">
+                    local_shipping
+                  </span>
+                </span>
+                <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
+                  جاهز للشحن
+                </span>
+              </div>
+            </div>
+
             {/* Bottom Overlay Story Card */}
-            <div className="absolute inset-x-3 bottom-3 flex flex-col items-stretch gap-3 sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            <div className="absolute inset-x-3 bottom-3 z-[3] flex flex-col items-stretch gap-3 sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
               <div
                 className="flex max-w-lg flex-col gap-1.5 transition-opacity duration-300 sm:gap-2"
                 id="hero-slide-copy"

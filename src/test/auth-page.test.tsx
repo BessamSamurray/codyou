@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "@/hooks/language-provider";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { LANGUAGE_STORAGE_KEY } from "@/lib/i18n";
@@ -148,6 +148,15 @@ describe("AuthPage Stitch design", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("+4,200")).toBeInTheDocument();
     expect(screen.getByText("متجر نشط في الجزائر")).toBeInTheDocument();
+
+    // Logistics overlays added on top of the carousel image.
+    expect(screen.getByLabelText("حالة الطلب")).toBeInTheDocument();
+    expect(screen.getByText("طلب جديد")).toBeInTheDocument();
+    expect(screen.getByText("تم التأكيد")).toBeInTheDocument();
+    expect(screen.getByText("جاهز للشحن")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-login-status-card]")).toHaveLength(3);
+    expect(document.querySelector("[data-login-route-lines]")).not.toBeNull();
+    expect(document.querySelector('[data-slide-dot="0"] .login-slide-progress')).not.toBeNull();
   });
 
   it("switches carousel content when a slide dot is clicked", () => {
@@ -157,6 +166,29 @@ describe("AuthPage Stitch design", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
       "فريق تأكيد متكامل في واجهة واحدة.",
     );
+  });
+
+  it("pauses carousel autoplay after a dot is clicked", () => {
+    vi.useFakeTimers();
+    try {
+      renderAuth();
+
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(screen.getByText("تأكيد الطلبات بالذكاء التلقائي")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "الشريحة 3" }));
+      expect(screen.getByText("تغطية 58 ولاية مع 8 شركات توصيل")).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(8000);
+      });
+      expect(screen.getByText("تغطية 58 ولاية مع 8 شركات توصيل")).toBeInTheDocument();
+      expect(document.querySelector('[data-slide-dot="2"] .login-slide-progress')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("renders right-to-left for Arabic", () => {
