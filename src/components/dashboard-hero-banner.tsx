@@ -211,13 +211,13 @@ export function DashboardHeroBanner({
       aria-label={hero.ariaLabel}
       data-dashboard-hero
       data-hero-fixed-size
-      className="relative flex h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] dark:border-[#1F513E] dark:bg-[linear-gradient(120deg,#0D291F_0%,#11392B_52%,#0B251C_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_36px_-12px_rgba(0,0,0,0.55)] lg:h-[252px] lg:px-6 lg:py-6"
+      className="relative flex h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] lg:h-[252px] lg:px-6 lg:py-6"
     >
       {/* Ambient geometric accents from the design */}
-      <div className="pointer-events-none absolute -top-16 -start-12 h-72 w-72 rounded-full bg-white/50 blur-2xl dark:bg-emerald-400/10" />
-      <div className="pointer-events-none absolute -bottom-24 end-1/4 h-64 w-64 rounded-full bg-emerald-200/45 blur-2xl dark:bg-emerald-500/10" />
-      <div className="pointer-events-none absolute top-4 start-1/3 h-44 w-44 rounded-full border border-emerald-900/5 dark:border-white/5" />
-      <div className="pointer-events-none absolute -bottom-10 start-1/4 h-64 w-64 rounded-full border border-emerald-900/5 dark:border-white/5" />
+      <div className="pointer-events-none absolute -top-16 -start-12 h-72 w-72 rounded-full bg-white/50 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-24 end-1/4 h-64 w-64 rounded-full bg-emerald-200/45 blur-2xl" />
+      <div className="pointer-events-none absolute top-4 start-1/3 h-44 w-44 rounded-full border border-emerald-900/5" />
+      <div className="pointer-events-none absolute -bottom-10 start-1/4 h-64 w-64 rounded-full border border-emerald-900/5" />
 
       <div className="relative z-10 grid h-full w-full grid-cols-1 items-center gap-3 lg:grid-cols-12 lg:gap-4">
         {/* Right: rotating promo copy and CTAs */}
@@ -225,12 +225,9 @@ export function DashboardHeroBanner({
           data-hero-copy
           className="flex min-w-0 flex-col items-start gap-1.5 lg:col-span-5 lg:h-full lg:gap-2"
         >
-          <div className="inline-flex h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm dark:border-white/15 dark:bg-white/10">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none dark:bg-emerald-300" />
-            <span
-              data-hero-promo-badge
-              className="font-body text-label-sm text-[#1E5640] dark:text-emerald-100"
-            >
+          <div className="inline-flex h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
+            <span data-hero-promo-badge className="font-body text-label-sm text-[#1E5640]">
               {slide.badge}
             </span>
           </div>
@@ -238,7 +235,7 @@ export function DashboardHeroBanner({
           <h2
             data-hero-promo-title
             data-hero-title-slot
-            className="flex h-14 shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] dark:text-white lg:h-[68px] lg:text-headline-lg"
+            className="flex h-14 shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:h-[68px] lg:text-headline-lg"
           >
             {slide.title}
           </h2>
@@ -246,7 +243,7 @@ export function DashboardHeroBanner({
           <p
             data-hero-promo-desc
             data-hero-desc-slot
-            className="h-10 shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] dark:text-emerald-100/80 lg:h-[44px]"
+            className="h-10 shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] lg:h-[44px]"
           >
             {slide.desc}
           </p>
@@ -268,10 +265,10 @@ export function DashboardHeroBanner({
             {slide.secondary && (
               <Link
                 to={slide.secondary.to}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#0E5A3E]/15 bg-white/85 px-3 py-2 font-headline text-label-sm text-[#0B3B2B] transition-colors duration-state-change hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 lg:px-4 lg:py-2.5"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#0E5A3E]/15 bg-white/85 px-3 py-2 font-headline text-label-sm text-[#0B3B2B] transition-colors duration-state-change hover:bg-white lg:px-4 lg:py-2.5"
               >
                 <span
-                  className="material-symbols-outlined text-[16px] text-primary dark:text-emerald-300"
+                  className="material-symbols-outlined text-[16px] text-primary"
                   aria-hidden="true"
                 >
                   support_agent
@@ -322,9 +319,7 @@ export function DashboardHeroBanner({
                   data-hero-dot={index}
                   onClick={() => goToSlide(index)}
                   className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
-                    isActive
-                      ? "w-6 bg-[#0E5A3E] dark:bg-emerald-400"
-                      : "w-2 bg-[#0E5A3E]/25 hover:bg-[#0E5A3E]/50 dark:bg-white/25"
+                    isActive ? "w-6 bg-[#0E5A3E]" : "w-2 bg-[#0E5A3E]/25 hover:bg-[#0E5A3E]/50"
                   }`}
                 />
               );
@@ -339,39 +334,33 @@ export function DashboardHeroBanner({
         >
           <div
             data-hero-stat-card
-            className="flex h-[92px] w-full flex-col gap-1 overflow-hidden rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm dark:border-white/15 dark:bg-white/10 lg:h-[104px] lg:p-3"
+            className="flex h-[92px] w-full flex-col gap-1 overflow-hidden rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm lg:h-[104px] lg:p-3"
           >
             <div className="flex items-center justify-between gap-1">
               <span
                 data-hero-stat-icon
-                className="material-symbols-outlined text-[16px] text-primary dark:text-emerald-300"
+                className="material-symbols-outlined text-[16px] text-primary"
               >
                 {slide.stat.icon}
               </span>
               <span
                 data-hero-stat-delta
                 dir="ltr"
-                className="font-mono text-label-sm font-semibold text-primary dark:text-emerald-300"
+                className="font-mono text-label-sm font-semibold text-primary"
               >
                 {slide.stat.delta}
               </span>
             </div>
-            <span
-              data-hero-stat-label
-              className="font-body text-label-sm text-[#356250] dark:text-emerald-100/80"
-            >
+            <span data-hero-stat-label className="font-body text-label-sm text-[#356250]">
               {slide.stat.label}
             </span>
             <span
               data-hero-stat-value
-              className="font-headline text-title-md tabular-nums text-[#0B3B2B] dark:text-white"
+              className="font-headline text-title-md tabular-nums text-[#0B3B2B]"
             >
               {slide.stat.value}
             </span>
-            <span
-              data-hero-stat-sub
-              className="font-body text-[11px] text-[#4C7A68] dark:text-emerald-200/70"
-            >
+            <span data-hero-stat-sub className="font-body text-[11px] text-[#4C7A68]">
               {slide.stat.sub}
             </span>
           </div>
