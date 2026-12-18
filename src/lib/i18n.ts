@@ -1162,8 +1162,10 @@ export interface TranslationBundle {
     passwordUpdated: string;
     recoveryMissing: string;
     fillAllFields: string;
+    emailRequired: string;
     invalidEmail: string;
     passwordMinLength: string;
+    passwordRequired: string;
     passwordsMismatch: string;
     storeAndWilayaRequired: string;
     accountCreationFailed: string;
@@ -1194,10 +1196,15 @@ export interface TranslationBundle {
     welcomeSubtitle: string;
     orEmail: string;
     rememberMe: string;
+    rememberMeShort: string;
     signInToDashboard: string;
     noMerchantAccount: string;
     createStoreFree: string;
     secureConnection: string;
+    trustStripLabel: string;
+    trustSecure: string;
+    trustWilayas: string;
+    trustCarriers: string;
     copyright: string;
     asideBadge: string;
     asideTitle: string;

@@ -111,6 +111,21 @@ describe("AuthPage Stitch design", () => {
     expect(password).not.toBeNull();
     expect(password).toHaveAttribute("dir", "ltr");
 
+    // Field icons and remember-me checkbox
+    expect(document.querySelectorAll("[data-auth-input-icon]")).toHaveLength(2);
+    const remember = screen.getByRole("checkbox", {
+      name: "تذكرني على هذا الجهاز لمدة 30 يومًا",
+    });
+    expect(remember).toBeChecked();
+    expect(screen.getByText("تذكرني")).toBeInTheDocument();
+
+    // Trust strip under the form
+    expect(screen.getByLabelText("شواهد الثقة")).toBeInTheDocument();
+    expect(screen.getByText("تشفير آمن")).toBeInTheDocument();
+    expect(screen.getByText("58 ولاية")).toBeInTheDocument();
+    expect(screen.getByText("8 شركات توصيل")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-auth-trust-item]")).toHaveLength(3);
+
     // Submit
     expect(screen.getByRole("button", { name: /تسجيل الدخول/i })).toBeInTheDocument();
 
@@ -189,6 +204,31 @@ describe("AuthPage Stitch design", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("shows inline validation and toggles remember me", () => {
+    renderAuth();
+
+    fireEvent.click(screen.getByRole("button", { name: /تسجيل الدخول/i }));
+
+    expect(screen.getByText("البريد الإلكتروني مطلوب")).toBeInTheDocument();
+    expect(screen.getByText("كلمة المرور مطلوبة")).toBeInTheDocument();
+    const email = screen.getByLabelText("البريد الإلكتروني");
+    expect(email).toHaveAttribute("aria-invalid", "true");
+    expect(email).toHaveAttribute("aria-describedby", "auth-email-error");
+
+    fireEvent.change(email, { target: { value: "not-an-email" } });
+    fireEvent.change(screen.getByLabelText("كلمة المرور"), { target: { value: "secret" } });
+    fireEvent.click(screen.getByRole("button", { name: /تسجيل الدخول/i }));
+
+    expect(screen.getByText("بريد إلكتروني غير صالح")).toBeInTheDocument();
+    expect(screen.queryByText("كلمة المرور مطلوبة")).toBeNull();
+
+    const remember = screen.getByRole("checkbox", {
+      name: "تذكرني على هذا الجهاز لمدة 30 يومًا",
+    });
+    fireEvent.click(remember);
+    expect(remember).not.toBeChecked();
   });
 
   it("renders right-to-left for Arabic", () => {

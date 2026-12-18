@@ -14,6 +14,10 @@ const REMEMBER_EMAIL_KEY = "codyou.auth.rememberedEmail";
 const REMEMBER_AT_KEY = "codyou.auth.rememberedAt";
 const REMEMBER_DAYS = 30;
 const CAROUSEL_AUTOPLAY_MS = 2000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type FieldErrors = { email: string; password: string };
+const emptyFieldErrors: FieldErrors = { email: "", password: "" };
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -60,7 +64,8 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [remember] = useState(true);
+  const [remember, setRemember] = useState(true);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>(emptyFieldErrors);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
@@ -94,8 +99,32 @@ function AuthPage() {
     setSlide(index % LOGIN_SLIDES.length);
   };
 
+  const validateEmail = (value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) return t.auth.emailRequired;
+    if (!EMAIL_PATTERN.test(trimmed)) return t.auth.invalidEmail;
+    return "";
+  };
+
+  const validatePassword = (value: string) => (value ? "" : t.auth.passwordRequired);
+
+  const updateEmail = (value: string) => {
+    setEmail(value);
+    if (fieldErrors.email) {
+      setFieldErrors((prev) => ({ ...prev, email: validateEmail(value) }));
+    }
+  };
+
+  const updatePassword = (value: string) => {
+    setPassword(value);
+    if (fieldErrors.password) {
+      setFieldErrors((prev) => ({ ...prev, password: validatePassword(value) }));
+    }
+  };
+
   const handleGoogle = async () => {
     setGoogleLoading(true);
+    setFieldErrors(emptyFieldErrors);
     setError("");
     setResendMessage("");
     setNeedsConfirmation(false);
@@ -110,7 +139,12 @@ function AuthPage() {
   };
 
   const handleResendConfirmation = async () => {
-    if (!email.trim()) return;
+    const emailError = validateEmail(email);
+    if (emailError) {
+      setFieldErrors((prev) => ({ ...prev, email: emailError }));
+      return;
+    }
+    setFieldErrors((prev) => ({ ...prev, email: "" }));
     setResendLoading(true);
     setResendMessage("");
     const { error } = await supabase.auth.resend({
@@ -129,8 +163,15 @@ function AuthPage() {
   };
 
   const handleSignIn = async () => {
-    if (!email.trim() || !password) {
-      setError(t.auth.enterEmailAndPassword);
+    const nextErrors = {
+      email: validateEmail(email),
+      password: validatePassword(password),
+    };
+    setFieldErrors(nextErrors);
+    if (nextErrors.email || nextErrors.password) {
+      setError("");
+      setResendMessage("");
+      setNeedsConfirmation(false);
       return;
     }
     setLoading(true);
@@ -326,31 +367,67 @@ function AuthPage() {
                 void handleSignIn();
               }}
             >
-              <label className="flex w-full flex-col gap-1.5">
-                <span
+              <div className="flex w-full flex-col gap-1.5">
+                <label
+                  htmlFor="auth-email"
                   className="font-headline text-label-md text-on-surface"
                   data-design-text-token="label-md"
                 >
                   البريد الإلكتروني
-                </span>
-                <input
-                  type="email"
-                  autoComplete="email"
-                  dir="ltr"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low/60 px-4 py-3 text-right font-mono text-mono-md text-on-surface transition-colors focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    id="auth-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    dir="ltr"
+                    value={email}
+                    onChange={(e) => updateEmail(e.target.value)}
+                    onBlur={() =>
+                      setFieldErrors((prev) => ({ ...prev, email: validateEmail(email) }))
+                    }
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
+                    className={`w-full rounded-lg border bg-surface-container-low/60 py-3 ps-11 pe-4 text-right font-mono text-mono-md text-on-surface transition-colors focus:bg-surface-container-lowest focus:outline-none focus:ring-2 ${
+                      fieldErrors.email
+                        ? "border-error focus:border-error focus:ring-error/20"
+                        : "border-outline-variant focus:border-primary focus:ring-primary/20"
+                    }`}
+                  />
+                  <span className="pointer-events-none absolute start-3 flex items-center text-on-surface-variant">
+                    <span
+                      data-auth-input-icon
+                      className="material-symbols-outlined text-[20px]"
+                      aria-hidden="true"
+                    >
+                      mail
+                    </span>
+                  </span>
+                </div>
+                {fieldErrors.email && (
+                  <p
+                    id="auth-email-error"
+                    role="alert"
+                    className="flex items-center gap-1 text-label-sm text-error"
+                  >
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                      error
+                    </span>
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </div>
 
-              <label className="flex w-full flex-col gap-1.5">
+              <div className="flex w-full flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <span
+                  <label
+                    htmlFor="auth-password"
                     className="font-headline text-label-md text-on-surface"
                     data-design-text-token="label-md"
                   >
                     كلمة المرور
-                  </span>
+                  </label>
                   <Link
                     to="/reset-password"
                     className="font-headline text-label-sm text-primary hover:underline"
@@ -361,13 +438,33 @@ function AuthPage() {
                 </div>
                 <div className="relative flex items-center">
                   <input
+                    id="auth-password"
+                    name="password"
                     type={showPw ? "text" : "password"}
                     autoComplete="current-password"
                     dir="ltr"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-outline-variant bg-surface-container-low/60 px-4 py-3 pe-11 text-right font-mono text-mono-md text-on-surface transition-colors focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    onChange={(e) => updatePassword(e.target.value)}
+                    onBlur={() =>
+                      setFieldErrors((prev) => ({ ...prev, password: validatePassword(password) }))
+                    }
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? "auth-password-error" : undefined}
+                    className={`w-full rounded-lg border bg-surface-container-low/60 py-3 ps-11 pe-11 text-right font-mono text-mono-md text-on-surface transition-colors focus:bg-surface-container-lowest focus:outline-none focus:ring-2 ${
+                      fieldErrors.password
+                        ? "border-error focus:border-error focus:ring-error/20"
+                        : "border-outline-variant focus:border-primary focus:ring-primary/20"
+                    }`}
                   />
+                  <span className="pointer-events-none absolute start-3 flex items-center text-on-surface-variant">
+                    <span
+                      data-auth-input-icon
+                      className="material-symbols-outlined text-[20px]"
+                      aria-hidden="true"
+                    >
+                      lock
+                    </span>
+                  </span>
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
@@ -380,6 +477,33 @@ function AuthPage() {
                     </span>
                   </button>
                 </div>
+                {fieldErrors.password && (
+                  <p
+                    id="auth-password-error"
+                    role="alert"
+                    className="flex items-center gap-1 text-label-sm text-error"
+                  >
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                      error
+                    </span>
+                    {fieldErrors.password}
+                  </p>
+                )}
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2.5 self-start">
+                <input
+                  data-auth-remember
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  aria-label={t.auth.rememberMe}
+                  title={t.auth.rememberMe}
+                  className="h-4 w-4 shrink-0 rounded border-outline-variant accent-primary"
+                />
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.auth.rememberMeShort}
+                </span>
               </label>
 
               {error && (
@@ -419,6 +543,36 @@ function AuthPage() {
                 </span>
               </button>
             </form>
+
+            <div
+              data-auth-trust-strip
+              aria-label={t.auth.trustStripLabel}
+              role="list"
+              className="flex flex-wrap items-center justify-center gap-2"
+            >
+              {[
+                { key: "secure", icon: "verified_user", label: t.auth.trustSecure },
+                { key: "wilayas", icon: "location_on", label: t.auth.trustWilayas },
+                { key: "carriers", icon: "local_shipping", label: t.auth.trustCarriers },
+              ].map((item) => (
+                <div
+                  key={item.key}
+                  data-auth-trust-item
+                  role="listitem"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low/60 px-2.5 py-1.5"
+                >
+                  <span
+                    className="material-symbols-outlined text-[15px] text-primary"
+                    aria-hidden="true"
+                  >
+                    {item.icon}
+                  </span>
+                  <span className="font-headline text-label-sm text-on-surface-variant">
+                    {item.label}
+                  </span>
+                </div>
+              ))}
+            </div>
 
             <p
               className="text-center font-body text-body-md text-on-surface-variant"
