@@ -66,6 +66,7 @@ const arBase = {
   },
   search: {
     placeholder: "بحث في الطلبات، المنتجات، الزبائن...",
+    compactPlaceholder: "بحث سريع...",
     noResults: "لا توجد نتائج",
     orders: "الطلبات",
     products: "المنتجات",
@@ -90,6 +91,8 @@ const arBase = {
     startFree: "ابدأ مجاناً",
     landing: "الصفحة الرئيسية",
     home: "الرئيسية",
+    reports: "التقارير",
+    bottomNav: "التنقل السفلي",
     confirmation: "التأكيد",
     delivery: "التوصيل",
     shipments: "الشحنات",

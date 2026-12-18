@@ -66,6 +66,7 @@ const enBase = {
   },
   search: {
     placeholder: "Search orders, products, customers...",
+    compactPlaceholder: "Quick search...",
     noResults: "No results",
     orders: "Orders",
     products: "Products",
@@ -90,6 +91,8 @@ const enBase = {
     startFree: "Start free",
     landing: "Home",
     home: "Home",
+    reports: "Reports",
+    bottomNav: "Bottom navigation",
     confirmation: "Confirmation",
     delivery: "Delivery",
     shipments: "Shipments",

@@ -4,7 +4,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useOrders, useProducts, useCustomers } from "@/hooks/use-data";
 import { Money } from "@/components/money";
 
-export function GlobalSearch() {
+export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -43,7 +43,11 @@ export function GlobalSearch() {
   const hasResults = orderResults.length || productResults.length || customerResults.length;
 
   return (
-    <div ref={ref} className="relative w-full max-w-md">
+    <div
+      ref={ref}
+      className={`relative w-full ${compact ? "max-w-full" : "max-w-md"}`}
+      data-global-search={compact ? "compact" : "full"}
+    >
       <div className="relative">
         <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">
           search
@@ -56,8 +60,13 @@ export function GlobalSearch() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder={t.search.placeholder}
-          className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2 pl-3 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary"
+          data-mobile-search={compact ? "" : undefined}
+          placeholder={compact ? t.search.compactPlaceholder : t.search.placeholder}
+          className={`w-full border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary ${
+            compact
+              ? "rounded-full py-2 pl-3 pr-9 font-body text-label-md"
+              : "rounded-md py-2 pl-3 pr-10 font-body text-body-md"
+          }`}
         />
       </div>
       {open && q && (

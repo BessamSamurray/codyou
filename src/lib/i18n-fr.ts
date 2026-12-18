@@ -66,6 +66,7 @@ const frBase = {
   },
   search: {
     placeholder: "Rechercher commandes, produits, clients...",
+    compactPlaceholder: "Recherche rapide...",
     noResults: "Aucun résultat",
     orders: "Commandes",
     products: "Produits",
@@ -90,6 +91,8 @@ const frBase = {
     startFree: "Commencer gratuitement",
     landing: "Accueil",
     home: "Accueil",
+    reports: "Rapports",
+    bottomNav: "Navigation basse",
     confirmation: "Confirmation",
     delivery: "Livraison",
     shipments: "Expéditions",

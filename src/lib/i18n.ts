@@ -39,6 +39,7 @@ export interface TranslationBundle {
   };
   search: {
     placeholder: string;
+    compactPlaceholder: string;
     noResults: string;
     orders: string;
     products: string;
@@ -63,6 +64,8 @@ export interface TranslationBundle {
     startFree: string;
     landing: string;
     home: string;
+    reports: string;
+    bottomNav: string;
     confirmation: string;
     delivery: string;
     shipments: string;

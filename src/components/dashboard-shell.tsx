@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { useRealtime } from "@/components/realtime-provider";
@@ -10,6 +10,7 @@ import { BrandMark } from "@/components/brand-logo";
 
 type NavLabelKey =
   | "home"
+  | "reports"
   | "orders"
   | "confirmation"
   | "customers"
@@ -37,6 +38,8 @@ interface NavItem {
   icon: string;
   labelKey: NavLabelKey;
   mobile?: boolean;
+  /** Short label used only in the phone tab bar. */
+  mobileLabelKey?: NavLabelKey;
 }
 
 interface NavGroup {
@@ -57,7 +60,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { to: "/dashboard", icon: "dashboard", labelKey: "home", mobile: true },
       { to: "/orders", icon: "receipt_long", labelKey: "orders", mobile: true },
-      { to: "/confirmation", icon: "support_agent", labelKey: "confirmation", mobile: true },
+      { to: "/confirmation", icon: "support_agent", labelKey: "confirmation" },
       { to: "/customers", icon: "people", labelKey: "customers" },
     ],
   },
@@ -74,15 +77,21 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     key: "products",
     labelKey: "sectionProducts",
     items: [
-      { to: "/products", icon: "shopping_bag", labelKey: "products" },
-      { to: "/inventory", icon: "inventory_2", labelKey: "inventory", mobile: true },
+      { to: "/products", icon: "shopping_bag", labelKey: "products", mobile: true },
+      { to: "/inventory", icon: "inventory_2", labelKey: "inventory" },
     ],
   },
   {
     key: "analysis",
     labelKey: "sectionAnalysis",
     items: [
-      { to: "/analytics", icon: "bar_chart", labelKey: "analytics" },
+      {
+        to: "/analytics",
+        icon: "bar_chart",
+        labelKey: "analytics",
+        mobileLabelKey: "reports",
+        mobile: true,
+      },
       { to: "/carriers", icon: "leaderboard", labelKey: "carriers" },
       { to: "/expenses", icon: "receipt", labelKey: "expenses" },
     ],
@@ -127,6 +136,7 @@ export function DashboardShell({
   const { user, signOut, storeName, storeWilaya } = useAuth();
   const { status } = useRealtime();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -137,6 +147,30 @@ export function DashboardShell({
   const displayWilaya = storeWilaya || brand;
 
   const labelFor = (item: NavItem) => t.nav[item.labelKey];
+  const mobileLabelFor = (item: NavItem) => t.nav[item.mobileLabelKey ?? item.labelKey];
+
+  // The orders page owns the create-order dialog. Tag its button so the
+  // shell's floating action can open it without changing that page.
+  useEffect(() => {
+    if (pathname !== "/orders") return;
+    const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
+      (button) => button.textContent?.trim() === t.orders.newOrder,
+    );
+    if (!trigger) return;
+    trigger.setAttribute("data-create-order-trigger", "1");
+    return () => trigger.removeAttribute("data-create-order-trigger");
+  }, [pathname, t.orders.newOrder]);
+
+  const handleNewOrder = () => {
+    if (pathname === "/orders") {
+      const trigger = document.querySelector<HTMLButtonElement>('[data-create-order-trigger="1"]');
+      if (trigger) {
+        trigger.click();
+        return;
+      }
+    }
+    navigate({ to: "/orders" });
+  };
 
   const liveLabel =
     status === "live" ? t.nav.live : status === "reconnecting" ? t.nav.reconnecting : t.nav.offline;
@@ -334,53 +368,61 @@ export function DashboardShell({
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          {/* Mobile header */}
-          <header className="sticky top-0 z-30 flex items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-page-margin py-3 lg:hidden">
-            <div className="flex items-center gap-gutter-sm">
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label={t.nav.more}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]">menu</span>
-              </button>
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-headline text-title-md text-on-surface">
-                  {displayName}
-                </span>
-                {!storeLabel && (
-                  <span className="truncate font-body text-label-sm text-on-surface-variant">
-                    {brand} • {displayWilaya}
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-gutter-sm">
-              {onNotificationsOpen && (
+          {/* Mobile header: title row + compact search, both sticky */}
+          <header
+            data-mobile-header
+            className="sticky top-0 z-30 border-b border-outline-variant bg-surface px-page-margin pb-2.5 pt-3 lg:hidden"
+          >
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <div className="flex items-center gap-gutter-sm">
                 <button
                   type="button"
-                  onClick={onNotificationsOpen}
-                  aria-label={t.dashboard.morning.notifications}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                  onClick={() => setMenuOpen(true)}
+                  aria-label={t.nav.more}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
                 >
-                  <span className="material-symbols-outlined text-[20px]">notifications</span>
-                  {notificationCount > 0 && (
-                    <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
-                      {notificationCount}
+                  <span className="material-symbols-outlined text-[20px]">menu</span>
+                </button>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate font-headline text-title-md text-on-surface">
+                    {displayName}
+                  </span>
+                  {!storeLabel && (
+                    <span className="truncate font-body text-label-sm text-on-surface-variant">
+                      {brand} • {displayWilaya}
                     </span>
                   )}
+                </div>
+              </div>
+              <div className="flex items-center gap-gutter-sm">
+                {onNotificationsOpen && (
+                  <button
+                    type="button"
+                    onClick={onNotificationsOpen}
+                    aria-label={t.dashboard.morning.notifications}
+                    className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">notifications</span>
+                    {notificationCount > 0 && (
+                      <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
+                        {notificationCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+                <LiveBadge compact />
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  aria-label={t.nav.signOut}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[20px]">logout</span>
                 </button>
-              )}
-              <LiveBadge compact />
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                aria-label={t.nav.signOut}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]">logout</span>
-              </button>
+              </div>
+            </div>
+            <div className="mt-2.5">
+              <GlobalSearch compact />
             </div>
           </header>
 
@@ -421,35 +463,61 @@ export function DashboardShell({
             </header>
           )}
 
-          <main className="flex-1 px-page-margin py-5 pb-24 lg:px-6 lg:py-6 lg:pb-6">
+          <main className="flex-1 px-page-margin py-5 pb-32 lg:px-6 lg:py-6 lg:pb-6">
             {children}
           </main>
         </div>
       </div>
 
-      {/* Mobile bottom tab bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 mx-auto grid max-w-md grid-cols-5 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 py-2 lg:hidden">
-        {NAV.filter((item) => item.mobile).map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className="flex flex-col items-center justify-center gap-1 rounded-md py-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
-            activeProps={{ className: "bg-accent-container text-on-accent-container" }}
-          >
-            <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
-            <span className="font-headline text-label-sm">{labelFor(item)}</span>
-          </Link>
-        ))}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          aria-label={t.nav.more}
-          aria-expanded={moreOpen}
-          className="flex flex-col items-center justify-center gap-1 rounded-md py-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
-        >
-          <span className="material-symbols-outlined text-[22px]">more_horiz</span>
-          <span className="font-headline text-label-sm">{t.nav.more}</span>
-        </button>
+      {/* Floating new-order action, just above the tab bar */}
+      <button
+        type="button"
+        data-mobile-new-order
+        onClick={handleNewOrder}
+        aria-label={t.orders.newOrder}
+        className="fixed bottom-[84px] end-4 z-30 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 font-headline text-label-md text-on-primary shadow-lg transition-transform duration-state-change hover:scale-[1.02] active:scale-95 lg:hidden"
+      >
+        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+          add
+        </span>
+        <span>{t.orders.newOrder}</span>
+      </button>
+
+      {/* Mobile bottom tab bar: four primary destinations */}
+      <nav
+        data-mobile-bottom-nav
+        aria-label={t.nav.bottomNav}
+        className="fixed bottom-0 inset-x-0 z-30 mx-auto grid max-w-md grid-cols-4 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+      >
+        {NAV.filter((item) => item.mobile).map((item) => {
+          const active = pathname === item.to;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              data-mobile-tab
+              data-active={active ? "true" : undefined}
+              aria-current={active ? "page" : undefined}
+              className="relative flex flex-col items-center justify-center gap-1 rounded-md py-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+            >
+              {active && (
+                <span
+                  data-mobile-tab-indicator
+                  className="absolute inset-x-3 -top-2 h-0.5 rounded-full bg-primary"
+                />
+              )}
+              <span
+                className={`material-symbols-outlined text-[22px] ${active ? "text-primary" : ""}`}
+                style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+              >
+                {item.icon}
+              </span>
+              <span className={`font-headline text-label-sm ${active ? "text-primary" : ""}`}>
+                {mobileLabelFor(item)}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
 
       {/* Mobile navigation drawer */}
