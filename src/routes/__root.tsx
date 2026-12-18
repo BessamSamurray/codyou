@@ -259,10 +259,8 @@ function RootComponent() {
         if ((!currentWilaya && wilaya) || (!currentName && storeName)) {
           await supabase
             .from("stores")
-            .update({
-              name: storeName ?? undefined,
-              wilaya: wilaya ?? undefined,
-            } as unknown as Record<string, unknown>)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .update({ name: storeName ?? undefined, wilaya: wilaya ?? undefined } as any)
             .eq("id", storeId);
         }
         if (carriers.length) {

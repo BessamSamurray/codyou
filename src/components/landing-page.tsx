@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
-import { BRAND_NAME } from "@/lib/coddz";
+import { BRAND_NAME, formatDA } from "@/lib/coddz";
 import { PLANS } from "@/config/plans";
 import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
 import { HeroLottie } from "@/components/hero-lottie";
@@ -657,7 +657,7 @@ export function LandingPage() {
 
                     <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="whitespace-nowrap font-display text-headline-lg tabular-nums">
-                        {plan.priceDzd.toLocaleString("en-US")} {currency}
+                        {formatDA(plan.priceDzd, lang)} {currency}
                       </span>
                       <span
                         className={`font-body text-body-md ${
