@@ -210,7 +210,8 @@ export function DashboardHeroBanner({
     <section
       aria-label={hero.ariaLabel}
       data-dashboard-hero
-      className="relative flex min-h-[252px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-6 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] dark:border-[#1F513E] dark:bg-[linear-gradient(120deg,#0D291F_0%,#11392B_52%,#0B251C_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_36px_-12px_rgba(0,0,0,0.55)]"
+      data-hero-fixed-size
+      className="relative flex h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] dark:border-[#1F513E] dark:bg-[linear-gradient(120deg,#0D291F_0%,#11392B_52%,#0B251C_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_36px_-12px_rgba(0,0,0,0.55)] lg:h-[252px] lg:px-6 lg:py-6"
     >
       {/* Ambient geometric accents from the design */}
       <div className="pointer-events-none absolute -top-16 -start-12 h-72 w-72 rounded-full bg-white/50 blur-2xl dark:bg-emerald-400/10" />
@@ -218,10 +219,13 @@ export function DashboardHeroBanner({
       <div className="pointer-events-none absolute top-4 start-1/3 h-44 w-44 rounded-full border border-emerald-900/5 dark:border-white/5" />
       <div className="pointer-events-none absolute -bottom-10 start-1/4 h-64 w-64 rounded-full border border-emerald-900/5 dark:border-white/5" />
 
-      <div className="relative z-10 grid w-full grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-4">
+      <div className="relative z-10 grid h-full w-full grid-cols-1 items-center gap-3 lg:grid-cols-12 lg:gap-4">
         {/* Right: rotating promo copy and CTAs */}
-        <div className="flex flex-col items-start gap-2 lg:col-span-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm dark:border-white/15 dark:bg-white/10">
+        <div
+          data-hero-copy
+          className="flex min-w-0 flex-col items-start gap-1.5 lg:col-span-5 lg:h-full lg:gap-2"
+        >
+          <div className="inline-flex h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm dark:border-white/15 dark:bg-white/10">
             <span className="h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none dark:bg-emerald-300" />
             <span
               data-hero-promo-badge
@@ -233,23 +237,28 @@ export function DashboardHeroBanner({
 
           <h2
             data-hero-promo-title
-            className="flex min-h-[68px] items-center font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] dark:text-white lg:text-headline-lg"
+            data-hero-title-slot
+            className="flex h-14 shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] dark:text-white lg:h-[68px] lg:text-headline-lg"
           >
             {slide.title}
           </h2>
 
           <p
             data-hero-promo-desc
-            className="min-h-[44px] font-body text-body-md leading-relaxed text-[#356250] dark:text-emerald-100/80"
+            data-hero-desc-slot
+            className="h-10 shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] dark:text-emerald-100/80 lg:h-[44px]"
           >
             {slide.desc}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div
+            data-hero-cta-row
+            className="flex h-10 w-full shrink-0 flex-nowrap items-center gap-2 overflow-hidden lg:h-[42px] lg:gap-2.5"
+          >
             <Link
               to={slide.cta.to}
               data-hero-promo-cta
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0E5A3E] px-5 py-2.5 font-headline text-label-md text-white shadow-sm transition-colors duration-state-change hover:bg-[#09432E]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0E5A3E] px-3 py-2 font-headline text-label-sm text-white shadow-sm transition-colors duration-state-change hover:bg-[#09432E] lg:px-5 lg:py-2.5 lg:text-label-md"
             >
               <span data-hero-promo-cta-text>{slide.cta.label}</span>
               <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
@@ -259,7 +268,7 @@ export function DashboardHeroBanner({
             {slide.secondary && (
               <Link
                 to={slide.secondary.to}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0E5A3E]/15 bg-white/85 px-4 py-2.5 font-headline text-label-sm text-[#0B3B2B] transition-colors duration-state-change hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#0E5A3E]/15 bg-white/85 px-3 py-2 font-headline text-label-sm text-[#0B3B2B] transition-colors duration-state-change hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 lg:px-4 lg:py-2.5"
               >
                 <span
                   className="material-symbols-outlined text-[16px] text-primary dark:text-emerald-300"
@@ -274,8 +283,11 @@ export function DashboardHeroBanner({
         </div>
 
         {/* Center: four transparent showcase images and their indicators */}
-        <div className="flex flex-col items-center justify-center gap-2 lg:col-span-5">
-          <div className="relative h-[188px] w-full max-w-[340px] shrink-0 overflow-visible">
+        <div
+          data-hero-art
+          className="flex flex-col items-center justify-center gap-2 lg:col-span-5"
+        >
+          <div className="relative h-[150px] w-full max-w-[340px] shrink-0 overflow-visible lg:h-[188px]">
             {slides.map((item, index) => {
               const isActive = index === active;
               return (
@@ -321,8 +333,14 @@ export function DashboardHeroBanner({
         </div>
 
         {/* Left: frosted live stat card */}
-        <div className="flex flex-col items-stretch gap-2 lg:col-span-2 lg:items-end">
-          <div className="flex w-full flex-col gap-1 rounded-xl border border-emerald-900/10 bg-white/80 p-3 shadow-sm backdrop-blur-sm dark:border-white/15 dark:bg-white/10">
+        <div
+          data-hero-stat
+          className="flex h-[92px] flex-col items-stretch gap-2 lg:col-span-2 lg:h-full lg:items-end"
+        >
+          <div
+            data-hero-stat-card
+            className="flex h-[92px] w-full flex-col gap-1 overflow-hidden rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm dark:border-white/15 dark:bg-white/10 lg:h-[104px] lg:p-3"
+          >
             <div className="flex items-center justify-between gap-1">
               <span
                 data-hero-stat-icon

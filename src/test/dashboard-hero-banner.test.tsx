@@ -80,6 +80,34 @@ describe("DashboardHeroBanner", () => {
     expect(container.querySelector("[data-hero-stat-delta]")).toHaveTextContent("+14.3%");
   });
 
+  it("locks the banner and every rotating slot to a fixed size", () => {
+    const { container } = renderBanner();
+    const sizes = [
+      container.querySelector("[data-dashboard-hero]"),
+      container.querySelector("[data-hero-title-slot]"),
+      container.querySelector("[data-hero-desc-slot]"),
+      container.querySelector("[data-hero-cta-row]"),
+      container.querySelector("[data-hero-art] > div"),
+      container.querySelector("[data-hero-stat-card]"),
+    ];
+    const initialClasses = sizes.map((node) => node?.className);
+
+    expect(sizes[0]?.className).toContain("h-[500px]");
+    expect(sizes[0]?.className).toContain("lg:h-[252px]");
+    expect(sizes[1]?.className).toContain("h-14");
+    expect(sizes[1]?.className).toContain("lg:h-[68px]");
+    expect(sizes[2]?.className).toContain("h-10");
+    expect(sizes[3]?.className).toContain("h-10");
+    expect(sizes[4]?.className).toContain("h-[150px]");
+    expect(sizes[4]?.className).toContain("lg:h-[188px]");
+    expect(sizes[5]?.className).toContain("h-[92px]");
+
+    for (const dot of Array.from(container.querySelectorAll("[data-hero-dot]"))) {
+      fireEvent.click(dot);
+      expect(sizes.map((node) => node?.className)).toEqual(initialClasses);
+    }
+  });
+
   it("uses the signed-in merchant's real name, store, orders and money", () => {
     const { container } = renderBanner();
 
