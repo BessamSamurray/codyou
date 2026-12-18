@@ -24,3 +24,32 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Local checks
+
+Run these before committing frontend work:
+
+```sh
+npx tsc --noEmit
+npx eslint <changed-files>
+npx vitest run <target-test-files>
+npm run build
+```
+
+`npm test` runs the full suite. Some parallel-load tests can time out under heavy machine load; rerun those files individually before treating the failure as real.
+
+## Git and Lovable sync
+
+- Work on `main`; a push syncs back to Lovable.
+- Before every push: `git fetch origin`, then confirm `git log HEAD..origin/main` is empty.
+- Never force-push, rebase, amend, or squash commits that are already pushed.
+- Stage only files you changed. Other agents may have staged work in the same working tree.
+- Make one logical commit per change; several commits can be pushed together in one push.
+
+## Change boundaries
+
+Frontend work is safe to do directly in this repo: UI, i18n, tests, local assets, accessibility, and client-side wiring through existing hooks/RPCs.
+
+Backend work belongs in Lovable/Supabase: schema, migrations, RLS, edge-function deployment, secrets, cron, and hosted email templates. See `docs/backend-handoff.md` for the current list. Generated files such as `src/integrations/supabase/types.ts` and `src/routeTree.gen.ts` are not hand-edited.
+
+The app is light-mode only. Do not add a dark-mode theme or dark-mode toggle.
