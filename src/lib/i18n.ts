@@ -928,6 +928,7 @@ export interface TranslationBundle {
     templateSaved: string;
     templateReset: string;
     templateResetDone: string;
+    templateMissingName: string;
     templateDefaultHint: string;
     templateStorageHint: string;
     templateSampleProduct: string;

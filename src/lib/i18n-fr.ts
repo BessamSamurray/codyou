@@ -871,6 +871,7 @@ const frBase = {
     templateSaved: "Modèle enregistré",
     templateReset: "Restaurer par défaut",
     templateResetDone: "Modèle par défaut restauré",
+    templateMissingName: "Le modèle doit inclure au moins {name}.",
     templateDefaultHint: "Laissez vide pour utiliser le modèle par défaut.",
     templateStorageHint: "Les modèles sont enregistrés sur cet appareil pour cette boutique.",
     templateSampleProduct: "Produit démo",

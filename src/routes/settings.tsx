@@ -134,7 +134,12 @@ function SettingsPage() {
   };
 
   const saveTemplate = () => {
-    const hasContent = templateDraft.trim().length > 0;
+    const trimmed = templateDraft.trim();
+    const hasContent = trimmed.length > 0;
+    if (hasContent && !trimmed.includes("{name}")) {
+      toast.error(t.settings.templateMissingName);
+      return;
+    }
     writeWhatsAppTemplate(storeId, templateKind, templateDraft);
     refreshTemplates();
     toast.success(hasContent ? t.settings.templateSaved : t.settings.templateResetDone);
@@ -494,9 +499,12 @@ function SettingsPage() {
         </section>
 
         {dailyStatus && !dailyStatus.configured && (
-          <p role="alert" className="font-body text-body-sm text-error">
+          <div
+            role="status"
+            className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 font-body text-body-sm text-on-surface-variant"
+          >
             {t.settings.dailyAutoNotConfigured}
-          </p>
+          </div>
         )}
         <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
           <div className="flex flex-col gap-1">

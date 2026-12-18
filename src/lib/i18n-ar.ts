@@ -859,6 +859,7 @@ const arBase = {
     templateSaved: "تم حفظ القالب",
     templateReset: "استعادة الافتراضي",
     templateResetDone: "تمت استعادة القالب الافتراضي",
+    templateMissingName: "يجب أن يتضمن القالب {name} على الأقل.",
     templateDefaultHint: "اتركه فارغًا لاستخدام القالب الافتراضي.",
     templateStorageHint: "تُحفظ القوالب على هذا الجهاز لهذا المتجر.",
     templateSampleProduct: "منتج تجريبي",

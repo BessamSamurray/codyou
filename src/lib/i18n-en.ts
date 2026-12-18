@@ -862,6 +862,7 @@ const enBase = {
     templateSaved: "Template saved",
     templateReset: "Reset to default",
     templateResetDone: "Default template restored",
+    templateMissingName: "The template must include at least {name}.",
     templateDefaultHint: "Leave empty to use the default template.",
     templateStorageHint: "Templates are saved on this device for this store.",
     templateSampleProduct: "Sample product",
