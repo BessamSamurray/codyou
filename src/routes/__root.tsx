@@ -26,20 +26,19 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { User, Session } from "@supabase/supabase-js";
 
 function NotFoundComponent() {
+  const t = getStoredT();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-gutter-md bg-background px-4 text-center">
       <Illustration name="error" className="h-40 w-56" />
       <h1 className="font-headline text-headline-lg text-foreground">404</h1>
-      <h2 className="font-headline text-title-lg text-foreground">Page not found</h2>
-      <p className="font-body text-body-md text-muted-foreground">
-        The page you're looking for doesn't exist or has been moved.
-      </p>
+      <h2 className="font-headline text-title-lg text-foreground">{t.common.notFoundTitle}</h2>
+      <p className="font-body text-body-md text-muted-foreground">{t.common.notFoundDesc}</p>
       <div className="mt-6">
         <Link
           to="/"
           className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          Go home
+          {t.common.goHome}
         </Link>
       </div>
     </div>
@@ -49,6 +48,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const t = getStoredT();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -57,11 +57,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen flex-col items-center justify-center gap-gutter-md bg-background px-4 text-center">
       <Illustration name="error" className="h-40 w-56" />
       <h1 className="text-xl font-semibold tracking-tight text-foreground">
-        This page didn't load
+        {t.common.pageLoadErrorTitle}
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Something went wrong on our end. You can try refreshing or head back home.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t.common.pageLoadErrorDesc}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         <button
           onClick={() => {
@@ -70,13 +68,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           }}
           className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          Try again
+          {t.common.tryAgain}
         </button>
         <a
           href="/"
           className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
         >
-          Go home
+          {t.common.goHome}
         </a>
       </div>
     </div>
@@ -128,6 +126,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const t = getStoredT();
   return (
     <html lang="ar" dir="rtl">
       <head>
@@ -141,6 +140,12 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:font-headline focus:text-label-md focus:text-on-primary"
+        >
+          {t.common.skipToContent}
+        </a>
         {children}
         <Scripts />
       </body>
@@ -217,6 +222,7 @@ function RootComponent() {
       // Fill profile display_name from metadata if empty (once)
       if (user) {
         try {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { data: profile } = await (supabase as any)
             .from("profiles")
             .select("display_name")
@@ -230,6 +236,7 @@ function RootComponent() {
                 ? String(meta["name"])
                 : null;
             if (displayName) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               await (supabase as any)
                 .from("profiles")
                 .update({ display_name: displayName })
@@ -252,19 +259,24 @@ function RootComponent() {
         if ((!currentWilaya && wilaya) || (!currentName && storeName)) {
           await supabase
             .from("stores")
-            .update({ name: storeName ?? undefined, wilaya: wilaya ?? undefined } as any)
+            .update({
+              name: storeName ?? undefined,
+              wilaya: wilaya ?? undefined,
+            } as unknown as Record<string, unknown>)
             .eq("id", storeId);
         }
         if (carriers.length) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { data: existing } = await (supabase as any)
             .from("store_delivery_companies")
             .select("company")
             .eq("store_id", storeId);
-          const existingSet = new Set((existing ?? []).map((r: any) => r.company));
+          const existingSet = new Set((existing ?? []).map((r: { company: string }) => r.company));
           const toInsert = carriers
             .filter((c) => !existingSet.has(c))
             .map((c) => ({ store_id: storeId, company: c }));
           if (toInsert.length) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             await (supabase as any).from("store_delivery_companies").insert(toInsert);
           }
         }

@@ -1059,6 +1059,18 @@ const arExtras = {
     retry: "إعادة المحاولة",
     dashboardLoadError: "تعذّر تحميل بيانات اللوحة. تحقق من الاتصال ثم أعد المحاولة.",
     or: "أو",
+    skipToContent: "تخطَّ إلى المحتوى",
+    tryAgain: "أعد المحاولة",
+    goHome: "العودة للرئيسية",
+    pageLoadErrorTitle: "تعذّر تحميل هذه الصفحة",
+    pageLoadErrorDesc: "حدث خطأ من جانبنا. يمكنك إعادة المحاولة أو العودة للرئيسية.",
+    notFoundTitle: "الصفحة غير موجودة",
+    notFoundDesc: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+  },
+  realtime: {
+    offlineBanner: "أنت غير متصل. سيتم تحديث البيانات عند عودة الاتصال.",
+    reconnectingBanner: "انقطع الاتصال المباشر، جارٍ إعادة الاتصال...",
+    backOnline: "عاد الاتصال المباشر.",
   },
   integrations: {
     copied: "تم النسخ",

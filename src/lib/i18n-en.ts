@@ -1063,6 +1063,18 @@ const enExtras = {
     retry: "Retry",
     dashboardLoadError: "Could not load dashboard data. Check your connection and try again.",
     or: "or",
+    skipToContent: "Skip to content",
+    tryAgain: "Try again",
+    goHome: "Go home",
+    pageLoadErrorTitle: "This page didn't load",
+    pageLoadErrorDesc: "Something went wrong on our end. You can try again or head back home.",
+    notFoundTitle: "Page not found",
+    notFoundDesc: "The page you're looking for doesn't exist or has been moved.",
+  },
+  realtime: {
+    offlineBanner: "You're offline. Data will refresh when the connection returns.",
+    reconnectingBanner: "Live connection lost. Reconnecting...",
+    backOnline: "Live connection restored.",
   },
   integrations: {
     copied: "Copied",

@@ -34,7 +34,21 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let customerInvalidationTimer: ReturnType<typeof setTimeout> | undefined;
     let dashboardInvalidationTimer: ReturnType<typeof setTimeout> | undefined;
-    setStatus(attempt === 0 ? "connecting" : "reconnecting");
+    const browserOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    setStatus(browserOffline ? "offline" : attempt === 0 ? "connecting" : "reconnecting");
+
+    const handleOffline = () => {
+      if (!disposed) setStatus("offline");
+    };
+    const handleOnline = () => {
+      if (disposed) return;
+      const t = getStoredT();
+      toast.success(t.realtime.backOnline);
+      setStatus("reconnecting");
+      setAttempt((value) => value + 1);
+    };
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
 
     // Stats and activity queries are scoped differently from the base data
     // queries, so they need their own invalidation. Debounce bursts of events,
@@ -151,7 +165,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         channelStatus === "TIMED_OUT" ||
         channelStatus === "CLOSED"
       ) {
-        setStatus("reconnecting");
+        const offlineNow = typeof navigator !== "undefined" && navigator.onLine === false;
+        setStatus(offlineNow ? "offline" : "reconnecting");
         invalidate();
         if (retryTimer) clearTimeout(retryTimer);
         retryTimer = setTimeout(() => {
@@ -162,6 +177,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     return () => {
       disposed = true;
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
       if (retryTimer) clearTimeout(retryTimer);
       if (customerInvalidationTimer) clearTimeout(customerInvalidationTimer);
       if (dashboardInvalidationTimer) clearTimeout(dashboardInvalidationTimer);

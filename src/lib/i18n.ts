@@ -36,6 +36,13 @@ export interface TranslationBundle {
     retry: string;
     dashboardLoadError: string;
     or: string;
+    skipToContent: string;
+    tryAgain: string;
+    goHome: string;
+    pageLoadErrorTitle: string;
+    pageLoadErrorDesc: string;
+    notFoundTitle: string;
+    notFoundDesc: string;
   };
   search: {
     placeholder: string;
@@ -48,6 +55,9 @@ export interface TranslationBundle {
   realtime: {
     newOrder: string;
     newOrderDescription: string;
+    offlineBanner: string;
+    reconnectingBanner: string;
+    backOnline: string;
   };
   nav: {
     features: string;

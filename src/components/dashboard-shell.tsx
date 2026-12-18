@@ -463,7 +463,30 @@ export function DashboardShell({
             </header>
           )}
 
-          <main className="flex-1 px-page-margin py-5 pb-32 lg:px-6 lg:py-6 lg:pb-6">
+          {status !== "live" && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mx-4 mt-4 flex items-center gap-2 rounded-md border px-3 py-2 font-body text-body-sm lg:mx-6 ${
+                status === "offline"
+                  ? "border-error/20 bg-error-container text-on-error-container"
+                  : "border-warning/20 bg-warning-container text-on-warning-container"
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {status === "offline" ? "cloud_off" : "sync"}
+              </span>
+              <span>
+                {status === "offline" ? t.realtime.offlineBanner : t.realtime.reconnectingBanner}
+              </span>
+            </div>
+          )}
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 px-page-margin py-5 pb-32 outline-none lg:px-6 lg:py-6 lg:pb-6"
+          >
             {children}
           </main>
         </div>

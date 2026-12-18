@@ -1073,6 +1073,20 @@ const frExtras = {
     dashboardLoadError:
       "Impossible de charger les données du tableau de bord. Vérifiez la connexion, puis réessayez.",
     or: "ou",
+    skipToContent: "Aller au contenu",
+    tryAgain: "Réessayer",
+    goHome: "Retour à l'accueil",
+    pageLoadErrorTitle: "Cette page n'a pas pu se charger",
+    pageLoadErrorDesc:
+      "Une erreur s'est produite de notre côté. Vous pouvez réessayer ou revenir à l'accueil.",
+    notFoundTitle: "Page introuvable",
+    notFoundDesc: "La page que vous recherchez n'existe pas ou a été déplacée.",
+  },
+  realtime: {
+    offlineBanner:
+      "Vous êtes hors ligne. Les données se mettront à jour au retour de la connexion.",
+    reconnectingBanner: "Connexion en direct interrompue. Reconnexion...",
+    backOnline: "Connexion en direct rétablie.",
   },
   integrations: {
     copied: "Copié",
