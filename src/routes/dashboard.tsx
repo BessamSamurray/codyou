@@ -9,6 +9,7 @@ import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { DashboardHeroBanner } from "@/components/dashboard-hero-banner";
 import { CarrierTile } from "@/components/carrier-logo";
 import { SendOrderDialog } from "@/components/send-order-dialog";
 import { DailySummaryDialog } from "@/components/daily-summary";
@@ -1185,6 +1186,21 @@ function DashboardPage() {
     [orders, now],
   );
   const collection = useMemo(() => buildCollection(orders, shipments), [orders, shipments]);
+  const heroCarriers = useMemo(() => {
+    const names = new Set<string>();
+    for (const order of orders) {
+      const name = String(order.carrier ?? "").trim();
+      if (name) names.add(name);
+    }
+    for (const shipment of shipments) {
+      const name = String(shipment.carrier ?? "").trim();
+      if (name) names.add(name);
+    }
+    const list = [...names];
+    return { count: list.length, names: list.slice(0, 2).join(" • ") };
+  }, [orders, shipments]);
+  const heroPeriodLabel =
+    period === "today" ? copy.today : period === "7d" ? copy.sevenDays : copy.thirtyDays;
   const topProducts = useMemo(() => buildTopProducts(orders, products), [orders, products]);
   const activities = useMemo(
     () => buildActivities({ orders, events, shipments, profiles, copy, now }),
@@ -1334,6 +1350,20 @@ function DashboardPage() {
           </Link>
         </div>
       </div>
+      <DashboardHeroBanner
+        merchantName={merchantName}
+        storeLabel={headerStoreLabel}
+        periodLabel={heroPeriodLabel}
+        pendingCount={flowCounts.new}
+        currentKpis={currentKpis}
+        previousKpis={previousKpis}
+        currentConfirmRate={currentConfirmRate}
+        previousConfirmRate={previousConfirmRate}
+        collected={collection.collected}
+        carrierNames={heroCarriers.names}
+        carrierCount={heroCarriers.count}
+        hasOrders={hasOrders}
+      />
       <div className="flex flex-col gap-gutter-xl">
         {hasDataError && (
           <div
