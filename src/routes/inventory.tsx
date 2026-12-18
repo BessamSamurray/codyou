@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useDeferredValue, useState } from "react";
 import { toast } from "sonner";
@@ -58,13 +59,20 @@ function InventoryPage() {
   const {
     data: productsData,
     isLoading: productsLoading,
+    isError: productsError,
+    refetch: refetchProducts,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useProducts({ search: deferredSearch, stock: filter });
   const products = productsData?.pages.flat() ?? [];
   const { data: productStats } = useProductStats();
-  const { data: movements = [], isLoading: movementsLoading } = useStockMovements();
+  const {
+    data: movements = [],
+    isLoading: movementsLoading,
+    isError: movementsError,
+    refetch: refetchMovements,
+  } = useStockMovements();
   const adjustStock = useAdjustStock();
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [adjustProduct, setAdjustProduct] = useState<any>(null);
@@ -255,6 +263,19 @@ function InventoryPage() {
               <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
                 {t.common.loading}
               </div>
+            ) : productsError ? (
+              <div className="rounded-xl border border-error/20 bg-error-container p-6 text-center">
+                <p className="font-body text-body-md text-on-error-container">
+                  {t.common.errorOccurred}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void refetchProducts()}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary"
+                >
+                  {t.common.retry}
+                </button>
+              </div>
             ) : filtered.length === 0 ? (
               <div className="flex flex-col gap-gutter-md">
                 <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
@@ -381,6 +402,19 @@ function InventoryPage() {
           (movementsLoading ? (
             <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
               {t.common.loading}
+            </div>
+          ) : movementsError ? (
+            <div className="rounded-xl border border-error/20 bg-error-container p-6 text-center">
+              <p className="font-body text-body-md text-on-error-container">
+                {t.common.errorOccurred}
+              </p>
+              <button
+                type="button"
+                onClick={() => void refetchMovements()}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary"
+              >
+                {t.common.retry}
+              </button>
             </div>
           ) : movements.length === 0 ? (
             <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">

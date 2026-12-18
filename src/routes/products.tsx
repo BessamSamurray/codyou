@@ -66,6 +66,8 @@ function ProductsPage() {
   const {
     data: productsData,
     isLoading,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -245,6 +247,19 @@ function ProductsPage() {
         {isLoading ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
+          </div>
+        ) : isError ? (
+          <div className="rounded-xl border border-error/20 bg-error-container p-6 text-center">
+            <p className="font-body text-body-md text-on-error-container">
+              {t.common.errorOccurred}
+            </p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary"
+            >
+              {t.common.retry}
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col gap-gutter-md">
@@ -592,9 +607,7 @@ function ProductsPage() {
                   className={fieldClass}
                   placeholder="5"
                   value={form.lowStockThreshold ?? ""}
-                  onChange={(event) =>
-                    setForm({ ...form, lowStockThreshold: event.target.value } as any)
-                  }
+                  onChange={(event) => setForm({ ...form, lowStockThreshold: event.target.value })}
                 />
               </label>
             </div>
