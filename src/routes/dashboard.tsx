@@ -11,8 +11,16 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { DashboardHeroBanner } from "@/components/dashboard-hero-banner";
 import { CarrierTile } from "@/components/carrier-logo";
-import { SendOrderDialog } from "@/components/send-order-dialog";
-import { DailySummaryDialog } from "@/components/daily-summary";
+const SendOrderDialog = lazy(() =>
+  import("@/components/send-order-dialog").then((module) => ({
+    default: module.SendOrderDialog,
+  })),
+);
+const DailySummaryDialog = lazy(() =>
+  import("@/components/daily-summary").then((module) => ({
+    default: module.DailySummaryDialog,
+  })),
+);
 import { EmptyState } from "@/components/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Illustration } from "@/components/illustration";
@@ -1472,17 +1480,23 @@ function DashboardPage() {
         </section>
       </div>
 
-      <SendOrderDialog order={sendOrder} onClose={() => setSendOrder(null)} />
-      <DailySummaryDialog
-        open={summaryOpen}
-        onClose={() => setSummaryOpen(false)}
-        storeName={storeName || t.nav.yourStore}
-        date={now}
-        lang={lang}
-        stats={summaryStats}
-        loading={summaryLoading}
-        copy={t.dashboard.dailySummary}
-      />
+      <Suspense fallback={null}>
+        {sendOrder ? (
+          <SendOrderDialog order={sendOrder} onClose={() => setSendOrder(null)} />
+        ) : null}
+        {summaryOpen ? (
+          <DailySummaryDialog
+            open={summaryOpen}
+            onClose={() => setSummaryOpen(false)}
+            storeName={storeName || t.nav.yourStore}
+            date={now}
+            lang={lang}
+            stats={summaryStats}
+            loading={summaryLoading}
+            copy={t.dashboard.dailySummary}
+          />
+        ) : null}
+      </Suspense>
     </DashboardShell>
   );
 }
