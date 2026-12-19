@@ -264,6 +264,10 @@ export interface TranslationBundle {
     topProducts: string;
     recentOrders: string;
     viewAll: string;
+    todayTasks: string;
+    todayTasksSub: string;
+    allCaughtUp: string;
+    allCaughtUpDesc: string;
     unitsSold: string;
     welcomeTasks: string;
     welcomeHint: string;
