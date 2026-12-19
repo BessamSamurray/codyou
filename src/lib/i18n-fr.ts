@@ -101,6 +101,7 @@ const frBase = {
     analytics: "Statistiques",
     carriers: "Transporteurs",
     expenses: "Dépenses",
+    profitCalculator: "Calculateur de profit",
     team: "Équipe",
     integrations: "Intégrations",
     settings: "Paramètres",

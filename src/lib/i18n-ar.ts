@@ -101,6 +101,7 @@ const arBase = {
     analytics: "الإحصائيات",
     carriers: "الناقلون",
     expenses: "المصاريف",
+    profitCalculator: "حاسبة الربح",
     team: "الفريق",
     integrations: "الربط",
     settings: "الإعدادات",

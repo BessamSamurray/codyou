@@ -101,6 +101,7 @@ const enBase = {
     analytics: "Analytics",
     carriers: "Carriers",
     expenses: "Expenses",
+    profitCalculator: "Profit calculator",
     team: "Team",
     integrations: "Integrations",
     settings: "Settings",

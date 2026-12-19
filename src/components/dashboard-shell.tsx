@@ -22,6 +22,7 @@ type NavLabelKey =
   | "analytics"
   | "carriers"
   | "expenses"
+  | "profitCalculator"
   | "team"
   | "integrations"
   | "settings";
@@ -93,6 +94,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         mobile: true,
       },
       { to: "/carriers", icon: "leaderboard", labelKey: "carriers" },
+      { to: "/profit-calculator", icon: "calculate", labelKey: "profitCalculator" },
       { to: "/expenses", icon: "receipt", labelKey: "expenses" },
     ],
   },
