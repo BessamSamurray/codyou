@@ -102,6 +102,7 @@ const enBase = {
     carriers: "Carriers",
     expenses: "Expenses",
     profitCalculator: "Profit calculator",
+    wilayaHeatmap: "Wilaya heatmap",
     team: "Team",
     integrations: "Integrations",
     settings: "Settings",

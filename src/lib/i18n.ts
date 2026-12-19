@@ -85,6 +85,7 @@ export interface TranslationBundle {
     carriers: string;
     expenses: string;
     profitCalculator: string;
+    wilayaHeatmap: string;
     team: string;
     integrations: string;
     settings: string;

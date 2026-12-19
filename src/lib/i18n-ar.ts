@@ -102,6 +102,7 @@ const arBase = {
     carriers: "الناقلون",
     expenses: "المصاريف",
     profitCalculator: "حاسبة الربح",
+    wilayaHeatmap: "خريطة الولايات",
     team: "الفريق",
     integrations: "الربط",
     settings: "الإعدادات",

@@ -102,6 +102,7 @@ const frBase = {
     carriers: "Transporteurs",
     expenses: "Dépenses",
     profitCalculator: "Calculateur de profit",
+    wilayaHeatmap: "Carte des wilayas",
     team: "Équipe",
     integrations: "Intégrations",
     settings: "Paramètres",

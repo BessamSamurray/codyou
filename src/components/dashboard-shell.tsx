@@ -23,6 +23,7 @@ type NavLabelKey =
   | "carriers"
   | "expenses"
   | "profitCalculator"
+  | "wilayaHeatmap"
   | "team"
   | "integrations"
   | "settings";
@@ -95,6 +96,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       },
       { to: "/carriers", icon: "leaderboard", labelKey: "carriers" },
       { to: "/profit-calculator", icon: "calculate", labelKey: "profitCalculator" },
+      { to: "/wilaya-heatmap", icon: "map", labelKey: "wilayaHeatmap" },
       { to: "/expenses", icon: "receipt", labelKey: "expenses" },
     ],
   },
@@ -551,7 +553,9 @@ export function DashboardShell({
           aria-label={t.nav.more}
           aria-expanded={moreOpen}
         >
-          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+            menu
+          </span>
           <span className="font-headline text-label-sm">{t.nav.more}</span>
         </button>
       </nav>
