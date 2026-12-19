@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -99,6 +100,9 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [tracking, setTracking] = useState<string | null>(null);
   const [carrierKey, setCarrierKey] = useState("zrexpress");
+  const [deliveryTypeChoice, setDeliveryTypeChoice] = useState<"home" | "desk">(
+    String(order.delivery_type ?? "").toLowerCase() === "desk" ? "desk" : "home",
+  );
 
   const { data: connectedKeys = [] } = useQuery({
     queryKey: ["carrier_connections_keys", storeId],
@@ -126,7 +130,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectedKeys.join(",")]);
 
-  const deliveryType = String(order.delivery_type ?? "").toLowerCase();
+  const deliveryType = deliveryTypeChoice;
   const isDesk = deliveryType === "desk";
   const hasAddress = Boolean(order.wilaya?.trim());
 
@@ -209,6 +213,15 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
 
   const send = useMutation({
     mutationFn: async () => {
+      // ZRExpress reads delivery_type from the order row; persist the selected type first.
+      if (String(order.delivery_type ?? "").toLowerCase() !== deliveryTypeChoice) {
+        const { error: updateError } = await supabase
+          .from("orders")
+          .update({ delivery_type: deliveryTypeChoice })
+          .eq("id", order.id);
+        if (updateError) throw updateError;
+      }
+
       const body: Record<string, unknown> = {
         store_id: storeId,
         carrier: carrierKey,
@@ -369,74 +382,96 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
           </div>
         )}
 
-        {locations.data && !tracking && (
+        {!tracking && (
           <div className="mt-4 flex flex-col gap-3">
-            <p
-              className={`font-body text-body-md ${resolution?.resolved ? "text-success" : "text-on-error-container"}`}
-            >
-              {resolution?.resolved ? t.orders.sendResolved : t.orders.sendUnresolved}
-            </p>
-
             <label className="flex flex-col gap-1">
               <span className="font-headline text-label-md text-on-surface">
-                {t.orders.sendCity}
+                {t.integrations.deliveryType}
               </span>
               <select
                 className={fieldClass}
-                value={cityId}
-                onChange={(event) => setCityId(event.target.value)}
+                value={deliveryTypeChoice}
+                onChange={(event) => {
+                  const next = event.target.value === "desk" ? "desk" : "home";
+                  setDeliveryTypeChoice(next);
+                  if (next !== "desk") setHubId("");
+                }}
               >
-                <option value="">—</option>
-                {cityChoices.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {territoryLabel(item)}
-                  </option>
-                ))}
+                <option value="home">{t.onboarding.homeDelivery}</option>
+                <option value="desk">{t.onboarding.deskDelivery}</option>
               </select>
             </label>
 
-            <label className="flex flex-col gap-1">
-              <span className="font-headline text-label-md text-on-surface">
-                {t.orders.sendDistrict}
-              </span>
-              <select
-                className={fieldClass}
-                value={districtId}
-                onChange={(event) => setDistrictId(event.target.value)}
-                disabled={!cityId || districtChoices.length === 0}
-              >
-                <option value="">—</option>
-                {districtChoices.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {territoryLabel(item)}
-                  </option>
-                ))}
-              </select>
-              {cityId && districtChoices.length === 0 && (
-                <span className="font-body text-body-sm text-on-surface-variant">
-                  {t.orders.sendNoDistricts}
-                </span>
-              )}
-            </label>
-
-            {isDesk && (
-              <label className="flex flex-col gap-1">
-                <span className="font-headline text-label-md text-on-surface">
-                  {t.orders.sendHub}
-                </span>
-                <select
-                  className={fieldClass}
-                  value={hubId}
-                  onChange={(event) => setHubId(event.target.value)}
+            {locations.data && (
+              <>
+                <p
+                  className={`font-body text-body-md ${resolution?.resolved ? "text-success" : "text-on-error-container"}`}
                 >
-                  <option value="">—</option>
-                  {hubs.map((hub) => (
-                    <option key={hub.id} value={hub.id}>
-                      {hub.address ? `${hub.name} — ${hub.address}` : hub.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  {resolution?.resolved ? t.orders.sendResolved : t.orders.sendUnresolved}
+                </p>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.orders.sendCity}
+                  </span>
+                  <select
+                    className={fieldClass}
+                    value={cityId}
+                    onChange={(event) => setCityId(event.target.value)}
+                  >
+                    <option value="">—</option>
+                    {cityChoices.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {territoryLabel(item)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.orders.sendDistrict}
+                  </span>
+                  <select
+                    className={fieldClass}
+                    value={districtId}
+                    onChange={(event) => setDistrictId(event.target.value)}
+                    disabled={!cityId || districtChoices.length === 0}
+                  >
+                    <option value="">—</option>
+                    {districtChoices.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {territoryLabel(item)}
+                      </option>
+                    ))}
+                  </select>
+                  {cityId && districtChoices.length === 0 && (
+                    <span className="font-body text-body-sm text-on-surface-variant">
+                      {t.orders.sendNoDistricts}
+                    </span>
+                  )}
+                </label>
+
+                {isDesk && (
+                  <label className="flex flex-col gap-1">
+                    <span className="font-headline text-label-md text-on-surface">
+                      {t.orders.sendHub}
+                    </span>
+                    <select
+                      className={fieldClass}
+                      value={hubId}
+                      onChange={(event) => setHubId(event.target.value)}
+                    >
+                      <option value="">—</option>
+                      {hubs.map((hub) => (
+                        <option key={hub.id} value={hub.id}>
+                          {hub.address ? `${hub.name} — ${hub.address}` : hub.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </>
             )}
           </div>
         )}
