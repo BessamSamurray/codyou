@@ -258,6 +258,8 @@ export function KpiCard({
   showTrend = true,
   secondary,
   goodWhenDown = false,
+  to,
+  onClick,
 }: {
   label: string;
   value: ReactNode;
@@ -268,9 +270,11 @@ export function KpiCard({
   showTrend?: boolean;
   secondary?: string | undefined;
   goodWhenDown?: boolean;
+  to?: string;
+  onClick?: (() => void) | undefined;
 }) {
-  return (
-    <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+  const content = (
+    <>
       <div className="flex items-center justify-between gap-gutter-sm">
         <h3 className="truncate font-body text-label-md text-on-surface-variant">{label}</h3>
         <Sparkline values={values} color={color} />
@@ -282,8 +286,19 @@ export function KpiCard({
       {secondary && (
         <p className="font-body text-body-md text-on-surface-variant tabular-nums">{secondary}</p>
       )}
-    </article>
+    </>
   );
+
+  const className =
+    "flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low";
+  if (to) {
+    return (
+      <Link to={to} onClick={onClick} className={className}>
+        {content}
+      </Link>
+    );
+  }
+  return <article className={className}>{content}</article>;
 }
 
 export function WelcomeChecklist({
@@ -297,7 +312,7 @@ export function WelcomeChecklist({
   hasOrders?: boolean;
   ready?: boolean;
 }) {
-  const { storeId } = useAuth();
+  const { storeId, storeName, storeWilaya, storePhone } = useAuth();
   const { t } = useLanguage();
 
   const { data: carriers = [] } = useQuery({
@@ -341,15 +356,30 @@ export function WelcomeChecklist({
     },
   });
 
+  const dismissKey = `welcome_checklist_dismissed_${storeId ?? "default"}`;
   const [dismissed, setDismissed] = useState(() => {
     try {
-      return localStorage.getItem("welcome_checklist_dismissed") === "1";
+      return localStorage.getItem(dismissKey) === "1";
     } catch {
       return false;
     }
   });
 
+  useEffect(() => {
+    try {
+      setDismissed(localStorage.getItem(dismissKey) === "1");
+    } catch {
+      setDismissed(false);
+    }
+  }, [dismissKey]);
+
   const tasks = [
+    {
+      key: "profile",
+      label: t.settings.basicData,
+      done: Boolean(storeName && storeWilaya),
+      to: "/settings",
+    },
     {
       key: "product",
       label: t.dashboard.taskAddProduct,
@@ -380,7 +410,7 @@ export function WelcomeChecklist({
   const dismiss = () => {
     setDismissed(true);
     try {
-      localStorage.setItem("welcome_checklist_dismissed", "1");
+      localStorage.setItem(dismissKey, "1");
     } catch {
       // Ignore storage errors (private mode / quota / unavailable).
     }
@@ -1215,6 +1245,8 @@ function DashboardPage() {
     color: string;
     secondary?: string | undefined;
     goodWhenDown?: boolean;
+    to: string;
+    onClick?: () => void;
   }> = [
     {
       key: "sales",
@@ -1222,6 +1254,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentKpis.revenue : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.revenue, previousKpis.revenue) : 0,
       color: "#2c6e49",
+      to: "/analytics",
       secondary: hasOrders
         ? copy.inProgress
             .replace("{count}", String(inProgressCount))
@@ -1239,6 +1272,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentKpis.netProfit : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.netProfit, previousKpis.netProfit) : 0,
       color: "#52b788",
+      to: "/analytics",
     },
     {
       key: "confirmRate",
@@ -1246,6 +1280,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentConfirmRate : 0} format="percent1" />,
       trend: hasOrders ? percentChange(currentConfirmRate, previousConfirmRate) : 0,
       color: "#3D7BD6",
+      to: "/confirmation",
     },
     {
       key: "deliveryRate",
@@ -1253,6 +1288,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentKpis.deliveryRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate) : 0,
       color: "#2B9CA8",
+      to: "/shipments",
     },
     {
       key: "returnRate",
@@ -1261,6 +1297,12 @@ function DashboardPage() {
       trend: hasOrders ? percentChange(currentKpis.returnRate, previousKpis.returnRate) : 0,
       color: "#E05B2A",
       goodWhenDown: true,
+      to: "/shipments",
+      onClick: () => {
+        try {
+          localStorage.setItem(`coddz.shipmentFilter.${storeId ?? "default"}`, "returned");
+        } catch {}
+      },
     },
   ];
 
@@ -1549,6 +1591,8 @@ function DashboardPage() {
               showTrend={hasOrders}
               secondary={kpi.secondary}
               goodWhenDown={kpi.goodWhenDown ?? false}
+              to={kpi.to}
+              onClick={kpi.onClick}
             />
           ))}
         </section>
