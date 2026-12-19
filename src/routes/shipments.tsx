@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -52,9 +53,69 @@ function ShipmentsPage() {
   const [carrier, setCarrier] = useState("Yalidine");
   const [tracking, setTracking] = useState("");
   const [cod, setCod] = useState("");
-  const [filter, setFilter] = useState<
-    "all" | "stuck" | "pending" | "delivered" | "returned" | "collected"
-  >("all");
+  type ShipmentFilter = "all" | "stuck" | "pending" | "delivered" | "returned" | "collected";
+  type ShipmentView = { id: string; name: string; filter: ShipmentFilter };
+  const viewsKey = `coddz.shipmentViews.${storeId ?? "default"}`;
+  const lastFilterKey = `coddz.shipmentFilter.${storeId ?? "default"}`;
+  const [filter, setFilter] = useState<ShipmentFilter>(() => {
+    if (typeof window === "undefined") return "all";
+    const raw = window.localStorage.getItem(lastFilterKey);
+    if (
+      raw === "all" ||
+      raw === "stuck" ||
+      raw === "pending" ||
+      raw === "delivered" ||
+      raw === "returned" ||
+      raw === "collected"
+    )
+      return raw;
+    return "all";
+  });
+  const [savedViews, setSavedViews] = useState<ShipmentView[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(viewsKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (v) =>
+              v &&
+              typeof v.id === "string" &&
+              typeof v.name === "string" &&
+              typeof v.filter === "string",
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [viewName, setViewName] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(lastFilterKey, filter);
+  }, [filter, lastFilterKey]);
+
+  const persistViews = (next: ShipmentView[]) => {
+    setSavedViews(next);
+    if (typeof window !== "undefined") window.localStorage.setItem(viewsKey, JSON.stringify(next));
+  };
+
+  const saveCurrentView = () => {
+    const name = viewName.trim();
+    if (!name) return;
+    const next = [
+      ...savedViews.filter((v) => v.name !== name),
+      { id: crypto.randomUUID(), name, filter },
+    ];
+    persistViews(next);
+    setViewName("");
+    toast.success(name);
+  };
+
+  const removeView = (id: string) => {
+    persistViews(savedViews.filter((v) => v.id !== id));
+  };
 
   const isStuck = (s: any) => {
     if (["delivered", "returned", "canceled"].includes(String(s.status))) return false;
@@ -150,30 +211,72 @@ function ShipmentsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-gutter-sm">
-          {(
-            [
-              ["all", t.orders.allStatuses],
-              ["stuck", t.shipments.stuck],
-              ["pending", statusLabel("pending")],
-              ["delivered", statusLabel("delivered")],
-              ["returned", statusLabel("returned")],
-              ["collected", t.shipments.codCollected],
-            ] as const
-          ).map(([key, label]) => (
+        <div className="flex flex-col gap-gutter-sm">
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            {(
+              [
+                ["all", t.orders.allStatuses],
+                ["stuck", t.shipments.stuck],
+                ["pending", statusLabel("pending")],
+                ["delivered", statusLabel("delivered")],
+                ["returned", statusLabel("returned")],
+                ["collected", t.shipments.codCollected],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFilter(key)}
+                className={`rounded-full border px-3 py-1.5 font-body text-label-md transition-colors ${
+                  filter === key
+                    ? "border-accent bg-accent-container text-on-accent-container"
+                    : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <input
+              value={viewName}
+              onChange={(e) => setViewName(e.target.value)}
+              placeholder={t.common.save + "..."}
+              className="w-44 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-sm text-on-surface placeholder:text-outline"
+            />
             <button
-              key={key}
               type="button"
-              onClick={() => setFilter(key)}
-              className={`rounded-full border px-3 py-1.5 font-body text-label-md transition-colors ${
-                filter === key
-                  ? "border-accent bg-accent-container text-on-accent-container"
-                  : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
-              }`}
+              onClick={saveCurrentView}
+              disabled={!viewName.trim()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-label-md text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
             >
-              {label}
+              <span className="material-symbols-outlined text-[16px]">bookmark_add</span>
+              {t.common.save}
             </button>
-          ))}
+            {savedViews.map((view) => (
+              <span
+                key={view.id}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 font-body text-label-sm ${
+                  filter === view.filter
+                    ? "border-primary bg-primary-container text-on-primary-container"
+                    : "border-outline-variant bg-surface-container-lowest text-on-surface-variant"
+                }`}
+              >
+                <button type="button" onClick={() => setFilter(view.filter)} className="px-1">
+                  {view.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeView(view.id)}
+                  aria-label={t.common.delete}
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[14px]">close</span>
+                </button>
+              </span>
+            ))}
+          </div>
         </div>
 
         {isLoading ? (
