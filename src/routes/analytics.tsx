@@ -19,6 +19,7 @@ const TopWilayasChart = lazy(() =>
 import { computeDashboardKpis } from "@/lib/kpi";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
+import { downloadCsv } from "@/lib/csv";
 
 export const Route = createFileRoute("/analytics")({
   component: () => (
@@ -205,9 +206,54 @@ function AnalyticsPage() {
     "bg-primary-container",
   ];
 
+  const exportAnalytics = () => {
+    const rows: (string | number)[][] = [
+      [t.analytics.netRevenue, thisMonthRevenue || revenue],
+      [t.analytics.deliveryRate, `${deliveryRate.toFixed(1)}%`],
+      [t.analytics.avgOrder, Math.round(avgOrder)],
+      [t.analytics.netProfit, Math.round(kpis.netProfit)],
+      [t.dashboard.todayOrders, totalOrders],
+      [],
+      [
+        t.analytics.topProducts,
+        t.analytics.netRevenue,
+        t.dashboard.todayOrders,
+        t.analytics.deliveryRate,
+      ],
+      ...topProducts.map((p) => [
+        p.name,
+        p.revenue,
+        p.count,
+        `${p.count ? Math.round((p.delivered / p.count) * 100) : 0}%`,
+      ]),
+      [],
+      [t.analytics.topWilayas, t.analytics.topWilayas, t.analytics.deliveryRate],
+      ...topWilayas.map((w) => [w.name, `${w.percent}%`, `${w.delivery}%`]),
+    ];
+    downloadCsv("analytics.csv", rows);
+  };
+
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
+        <div className="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+              {t.nav.analytics}
+            </h1>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {t.analytics.comparedLastMonth}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={exportAnalytics}
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low"
+          >
+            <span className="material-symbols-outlined text-[18px]">download</span>
+            {t.products.exportCSV}
+          </button>
+        </div>
         <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-5 items-stretch">
           <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <span className="font-body text-label-md text-on-surface-variant">
