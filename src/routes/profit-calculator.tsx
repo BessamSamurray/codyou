@@ -244,7 +244,7 @@ function ProfitCalculatorPage() {
           </div>
 
           <div className="flex flex-col gap-gutter-lg">
-            <div className="grid grid-cols-2 gap-gutter-md">
+            <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
               {cards.map((card) => (
                 <article
                   key={card.label}

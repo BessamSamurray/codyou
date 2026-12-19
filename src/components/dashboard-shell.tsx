@@ -512,7 +512,7 @@ export function DashboardShell({
       <nav
         data-mobile-bottom-nav
         aria-label={t.nav.bottomNav}
-        className="fixed bottom-0 inset-x-0 z-30 mx-auto grid max-w-md grid-cols-4 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
       >
         {NAV.filter((item) => item.mobile).map((item) => {
           const active = pathname === item.to;
@@ -543,6 +543,17 @@ export function DashboardShell({
             </Link>
           );
         })}
+        <button
+          type="button"
+          data-mobile-tab="more"
+          onClick={() => setMoreOpen(true)}
+          className="relative flex flex-col items-center justify-center gap-1 rounded-md py-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+          aria-label={t.nav.more}
+          aria-expanded={moreOpen}
+        >
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          <span className="font-headline text-label-sm">{t.nav.more}</span>
+        </button>
       </nav>
 
       {/* Mobile navigation drawer */}

@@ -236,8 +236,8 @@ function AnalyticsPage() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
-        <div className="flex items-center justify-between gap-gutter-md">
-          <div>
+        <div className="flex flex-col gap-gutter-md sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               {t.nav.analytics}
             </h1>
@@ -248,7 +248,7 @@ function AnalyticsPage() {
           <button
             type="button"
             onClick={exportAnalytics}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low sm:w-auto"
           >
             <span className="material-symbols-outlined text-[18px]">download</span>
             {t.products.exportCSV}

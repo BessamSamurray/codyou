@@ -21,8 +21,8 @@ vi.mock("@/hooks/use-language", () => ({
     lang: "ar",
     setLang: vi.fn(),
     t: {
-      common: { unknownInitial: "؟", close: "إغلاق" },
-      search: { placeholder: "بحث في الطلبات...", compactPlaceholder: "بحث سريع..." },
+      common: { unknownInitial: "م", close: "إغلاق" },
+      search: { placeholder: "ابحث في الطلبات...", compactPlaceholder: "بحث سريع..." },
       dashboard: { morning: { notifications: "الإشعارات" } },
       orders: { newOrder: "طلب جديد" },
       nav: {
@@ -31,13 +31,13 @@ vi.mock("@/hooks/use-language", () => ({
         orders: "الطلبات",
         products: "المنتجات",
         confirmation: "التأكيد",
-        customers: "الزبائن",
+        customers: "العملاء",
         delivery: "التوصيل",
         shipments: "الشحنات",
-        payouts: "التسويات",
+        payouts: "التحصيلات",
         inventory: "المخزون",
-        analytics: "الإحصائيات",
-        carriers: "الناقلون",
+        analytics: "التحليلات",
+        carriers: "الشركات",
         expenses: "المصاريف",
         team: "الفريق",
         integrations: "الربط",
@@ -63,7 +63,7 @@ vi.mock("@/lib/auth-context", () => ({
   useAuth: () => ({
     user: null,
     signOut: vi.fn(),
-    storeName: "متجر تجريبي",
+    storeName: "متجر النخيل",
     storeWilaya: "الجزائر",
   }),
 }));
@@ -80,7 +80,7 @@ vi.mock("@/components/global-search", () => ({
   GlobalSearch: ({ compact }: { compact?: boolean }) => (
     <input
       data-mobile-search={compact ? "" : undefined}
-      placeholder={compact ? "بحث سريع..." : "بحث في الطلبات..."}
+      placeholder={compact ? "بحث سريع..." : "ابحث في الطلبات..."}
       readOnly
     />
   ),
@@ -97,7 +97,7 @@ function renderShell(children: ReactNode = null) {
 }
 
 function mobileTabs() {
-  return Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-mobile-tab]"));
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-mobile-tab]"));
 }
 
 beforeEach(() => {
@@ -106,17 +106,18 @@ beforeEach(() => {
 });
 
 describe("DashboardShell mobile navigation", () => {
-  it("renders the four primary tabs with an active indicator", () => {
+  it("renders the primary tabs and a more button with an active indicator", () => {
     renderShell();
 
     const nav = document.querySelector("[data-mobile-bottom-nav]");
     expect(nav).not.toBeNull();
-    expect(nav?.className).toContain("grid-cols-4");
+    expect(nav?.className).toContain("grid-cols-5");
 
     const tabs = mobileTabs();
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(5);
+    const linkTabs = tabs.filter((tab) => tab.tagName.toLowerCase() === "a");
     expect(
-      tabs.map((tab) => {
+      linkTabs.map((tab) => {
         const spans = Array.from(tab.querySelectorAll("span"));
         return {
           href: tab.getAttribute("href"),
@@ -130,9 +131,10 @@ describe("DashboardShell mobile navigation", () => {
       { href: "/analytics", label: "التقارير" },
     ]);
 
-    expect(tabs[0]).toHaveAttribute("aria-current", "page");
-    expect(tabs[0]).toHaveAttribute("data-active", "true");
+    expect(linkTabs[0]).toHaveAttribute("aria-current", "page");
+    expect(linkTabs[0]).toHaveAttribute("data-active", "true");
     expect(document.querySelector("[data-mobile-tab-indicator]")).not.toBeNull();
+    expect(nav?.querySelector('[data-mobile-tab="more"]')).not.toBeNull();
   });
 
   it("shows a sticky compact search in the mobile header", () => {
@@ -148,7 +150,7 @@ describe("DashboardShell mobile navigation", () => {
     currentPath = "/products";
     renderShell();
 
-    const tabs = mobileTabs();
+    const tabs = mobileTabs().filter((tab) => tab.tagName.toLowerCase() === "a");
     expect(tabs[0]).not.toHaveAttribute("aria-current");
     expect(tabs[2]).toHaveAttribute("aria-current", "page");
     expect(tabs[2]).toHaveAttribute("data-active", "true");
