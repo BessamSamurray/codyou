@@ -384,15 +384,26 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
           <div className="mt-4 rounded-md bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">
             <p>{t.orders.sendSuccess.replace("{tracking}", tracking)}</p>
             {labelUrl && (
-              <a
-                href={labelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await fetch(labelUrl);
+                    if (!res.ok) throw new Error("fetch failed");
+                    const blob = await res.blob();
+                    const pdfBlob = blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" });
+                    const url = URL.createObjectURL(pdfBlob);
+                    window.open(url, "_blank", "noopener,noreferrer");
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                  } catch {
+                    window.open(labelUrl, "_blank", "noopener,noreferrer");
+                  }
+                }}
                 className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success"
               >
                 <span className="material-symbols-outlined text-[18px]">print</span>
-                {({ ar: "فتح البورديرو / الملصق", fr: "Ouvrir le bordereau / étiquette", en: "Open bordereau / label" } as const)[lang] ?? "Open bordereau / label"}
-              </a>
+                {({ ar: "فتح البورديرو (PDF)", fr: "Ouvrir le bordereau (PDF)", en: "Open bordereau (PDF)" } as const)[lang] ?? "Open bordereau (PDF)"}
+              </button>
             )}
           </div>
         )}
