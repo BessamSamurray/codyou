@@ -211,7 +211,7 @@ export function DashboardHeroBanner({
       aria-label={hero.ariaLabel}
       data-dashboard-hero
       data-hero-fixed-size
-      className="relative flex h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] lg:h-[252px] lg:px-6 lg:py-6"
+      className="relative flex min-h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] lg:min-h-[252px] lg:px-6 lg:py-6"
     >
       {/* Ambient geometric accents from the design */}
       <div className="pointer-events-none absolute -top-16 -start-12 h-72 w-72 rounded-full bg-white/50 blur-2xl" />
@@ -225,9 +225,9 @@ export function DashboardHeroBanner({
           data-hero-copy
           className="flex min-w-0 flex-col items-start gap-1.5 lg:col-span-5 lg:h-full lg:gap-2"
         >
-          <div className="inline-flex h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-            <span data-hero-promo-badge className="font-body text-label-sm text-[#1E5640]">
+          <div className="inline-flex min-h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
+            <span data-hero-promo-badge className="font-body text-label-sm leading-snug text-[#1E5640]">
               {slide.badge}
             </span>
           </div>
@@ -235,7 +235,7 @@ export function DashboardHeroBanner({
           <h2
             data-hero-promo-title
             data-hero-title-slot
-            className="flex h-14 shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:h-[68px] lg:text-headline-lg"
+            className="flex min-h-14 shrink-0 items-center font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:min-h-[68px] lg:text-headline-lg"
           >
             {slide.title}
           </h2>
@@ -243,14 +243,14 @@ export function DashboardHeroBanner({
           <p
             data-hero-promo-desc
             data-hero-desc-slot
-            className="h-10 shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] lg:h-[44px]"
+            className="min-h-10 shrink-0 font-body text-body-md leading-relaxed text-[#356250] lg:min-h-[44px]"
           >
             {slide.desc}
           </p>
 
           <div
             data-hero-cta-row
-            className="flex h-10 w-full shrink-0 flex-nowrap items-center gap-2 overflow-hidden lg:h-[42px] lg:gap-2.5"
+            className="flex min-h-10 w-full shrink-0 flex-wrap items-center gap-2 lg:min-h-[42px] lg:gap-2.5"
           >
             <Link
               to={slide.cta.to}
@@ -330,11 +330,11 @@ export function DashboardHeroBanner({
         {/* Left: frosted live stat card */}
         <div
           data-hero-stat
-          className="flex h-[92px] flex-col items-stretch gap-2 lg:col-span-2 lg:h-full lg:items-end"
+          className="flex min-h-[92px] flex-col items-stretch gap-2 lg:col-span-2 lg:h-full lg:items-end"
         >
           <div
             data-hero-stat-card
-            className="flex h-[92px] w-full flex-col gap-1 overflow-hidden rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm lg:h-[104px] lg:p-3"
+            className="flex min-h-[92px] w-full flex-col gap-1 rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm lg:min-h-[104px] lg:p-3"
           >
             <div className="flex items-center justify-between gap-1">
               <span
