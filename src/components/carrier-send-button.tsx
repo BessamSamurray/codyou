@@ -140,8 +140,8 @@ export function CarrierSendButton({
   ...props
 }: Props) {
   const style = carrierSendButtonStyle(carrierKey);
-  const name = carrierName || style?.label || "Carrier";
   const isBranded = Boolean(style);
+  const name = isBranded ? style!.label || carrierName || "Carrier" : carrierName || "Carrier";
 
   if (!isBranded) {
     return (

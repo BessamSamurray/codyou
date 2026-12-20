@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -36,6 +36,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { SendOrderDialog } from "@/components/send-order-dialog";
+import { CarrierSendButton } from "@/components/carrier-send-button";
 import type { Order } from "@/lib/domain";
 import {
   buildWhatsAppLink,
@@ -480,6 +481,14 @@ function OrdersPage() {
               <span className="material-symbols-outlined text-[18px]">download</span>
               {t.orders.exportCSV}
             </button>
+            <Link
+              to="/checkout"
+              aria-label={t.nav.checkout}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low"
+            >
+              <span className="material-symbols-outlined text-[18px]">shopping_cart_checkout</span>
+              <span className="hidden sm:inline">{t.nav.checkout}</span>
+            </Link>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
@@ -913,16 +922,16 @@ function OrdersPage() {
                             {t.common.view}
                           </button>
                           {canSendToCarrier(order) && (
-                            <button
-                              type="button"
+                            <CarrierSendButton
+                              carrierKey={order.carrier}
+                              carrierName={order.carrier}
+                              subtitle={
+                                ({ ar: "إرسال إلى", fr: "Envoyer vers", en: "Send to" } as const)[
+                                  lang
+                                ] ?? "Send to"
+                              }
                               onClick={() => setSendOrderId(order.id)}
-                              className="inline-flex items-center gap-1 rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container transition-colors hover:bg-primary-container"
-                            >
-                              <span className="material-symbols-outlined text-[16px]">
-                                local_shipping
-                              </span>
-                              {t.orders.sendToCarrier}
-                            </button>
+                            />
                           )}
                           {(order.status === "new" || order.status === "confirmed") && (
                             <button
@@ -1187,14 +1196,15 @@ function OrdersPage() {
                   </a>
                 )}
                 {canSendToCarrier(selectedOrder) && (
-                  <button
-                    type="button"
+                  <CarrierSendButton
+                    carrierKey={selectedOrder.carrier}
+                    carrierName={selectedOrder.carrier}
+                    subtitle={
+                      ({ ar: "إرسال إلى", fr: "Envoyer vers", en: "Send to" } as const)[lang] ??
+                      "Send to"
+                    }
                     onClick={() => setSendOrderId(selectedOrder.id)}
-                    className="inline-flex items-center gap-1 rounded-md bg-accent-container px-3 py-1.5 font-headline text-label-md text-on-accent-container"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">local_shipping</span>
-                    {t.orders.sendToCarrier}
-                  </button>
+                  />
                 )}
               </div>
             </section>
