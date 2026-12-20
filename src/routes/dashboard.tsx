@@ -921,8 +921,6 @@ function DashboardPage() {
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const notifications = useNotifications();
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
@@ -1155,9 +1153,6 @@ function DashboardPage() {
     (product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5),
   ).length;
   const flowCounts = getStatusCounts(flowStats);
-  const notificationItems = notifications.alerts;
-  const unreadNotificationCount = notifications.unreadCount;
-  const markNotificationsRead = notifications.markAllRead;
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);
   const summaryStats = period === "today" ? currentStats : todayStats;
@@ -1373,8 +1368,6 @@ function DashboardPage() {
   return (
     <DashboardShell
       storeLabel={headerStoreLabel}
-      notificationCount={unreadNotificationCount}
-      onNotificationsOpen={() => setNotificationsOpen(true)}
     >
       <div className="flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="min-w-0">
@@ -1397,107 +1390,6 @@ function DashboardPage() {
             <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
           </button>
           <PeriodSelector value={period} onChange={setPeriod} />
-          <div className="relative">
-            <button
-              type="button"
-              aria-label={copy.notifications}
-              onClick={() => setNotificationsOpen((open) => !open)}
-              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
-            >
-              <span className="material-symbols-outlined text-[20px]">notifications</span>
-              {unreadNotificationCount > 0 && (
-                <span
-                  dir="ltr"
-                  className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
-                >
-                  {unreadNotificationCount}
-                </span>
-              )}
-            </button>
-            {notificationsOpen && (
-              <button
-                type="button"
-                aria-label={t.common.close}
-                onClick={() => setNotificationsOpen(false)}
-                className="fixed inset-0 z-30 cursor-default bg-transparent"
-              />
-            )}
-            {notificationsOpen && (
-              <div className="fixed end-4 top-16 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-xl lg:absolute lg:end-0 lg:top-12">
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="font-headline text-title-md text-on-surface">
-                    {copy.notifications}
-                  </h3>
-                  <button
-                    type="button"
-                    aria-label={t.common.close}
-                    onClick={() => setNotificationsOpen(false)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-low"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">close</span>
-                  </button>
-                </div>
-                {notificationItems.length ? (
-                  <>
-                    <ul className="flex flex-col gap-gutter-xs">
-                      {notificationItems.map((item) => (
-                        <li key={item.id}>
-                          <Link
-                            to={item.to}
-                            onClick={() => {
-                              setNotificationsOpen(false);
-                              markNotificationsRead();
-                            }}
-                            className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
-                          >
-                            <span className="font-body text-body-md text-on-surface">
-                              {item.title}
-                            </span>
-                            <span
-                              className={`font-headline text-label-md tabular-nums ${
-                                item.severity === "warning" ? "text-warning" : "text-error"
-                              }`}
-                            >
-                              {item.count}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-2 flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={markNotificationsRead}
-                        className="w-full rounded-md border border-outline-variant px-3 py-2 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
-                      >
-                        {copy.markAllRead}
-                      </button>
-                      <Link
-                        to="/notifications"
-                        onClick={() => setNotificationsOpen(false)}
-                        className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
-                      >
-                        {{ ar: "فتح مركز الإشعارات", fr: "Ouvrir le centre", en: "Open notification center" }[lang] ?? "Open notification center"}
-                      </Link>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    <p className="font-body text-body-md text-on-surface-variant">
-                      {copy.allClear}
-                    </p>
-                    <Link
-                        to="/notifications"
-                        onClick={() => setNotificationsOpen(false)}
-                        className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
-                      >
-                        {{ ar: "فتح مركز الإشعارات", fr: "Ouvrir le centre", en: "Open notification center" }[lang] ?? "Open notification center"}
-                      </Link>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
           <Link
             to="/orders"
             hash="new-order"
