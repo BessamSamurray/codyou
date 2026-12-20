@@ -42,7 +42,7 @@ interface LocationsData {
 }
 
 interface SendResponse {
-  shipment?: { tracking_number?: string | null } | null;
+  shipment?: { tracking_number?: string | null; label_url?: string | null } | null;
   alreadySent?: boolean;
   message?: string;
 }
@@ -90,7 +90,7 @@ const CARRIER_LABELS: Record<string, string> = {
 };
 
 function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order: Order }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { storeId } = useAuth();
   const queryClient = useQueryClient();
   const [cityId, setCityId] = useState("");
@@ -99,6 +99,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
   const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [tracking, setTracking] = useState<string | null>(null);
+  const [labelUrl, setLabelUrl] = useState<string | null>(null);
   const [carrierKey, setCarrierKey] = useState("zrexpress");
   const [deliveryTypeChoice, setDeliveryTypeChoice] = useState<"home" | "desk">(
     String(order.delivery_type ?? "").toLowerCase() === "desk" ? "desk" : "home",
@@ -236,7 +237,9 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
     },
     onSuccess: async (data) => {
       const providerTracking = data?.shipment?.tracking_number?.trim() || null;
+      const providerLabelUrl = data?.shipment?.label_url?.trim() || null;
       setTracking(providerTracking);
+      setLabelUrl(providerLabelUrl);
       setFormError(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["orders", storeId] }),
@@ -336,6 +339,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
                 setHubId("");
                 setFormError(null);
                 setTracking(null);
+    setLabelUrl(null);
               }}
               className={fieldClass}
             >
@@ -378,7 +382,18 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
 
         {tracking && (
           <div className="mt-4 rounded-md bg-success-container px-3 py-2 font-body text-body-md text-on-success-container">
-            {t.orders.sendSuccess.replace("{tracking}", tracking)}
+            <p>{t.orders.sendSuccess.replace("{tracking}", tracking)}</p>
+            {labelUrl && (
+              <a
+                href={labelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success"
+              >
+                <span className="material-symbols-outlined text-[18px]">print</span>
+                {({ ar: "فتح البورديرو / الملصق", fr: "Ouvrir le bordereau / étiquette", en: "Open bordereau / label" } as const)[lang] ?? "Open bordereau / label"}
+              </a>
+            )}
           </div>
         )}
 
