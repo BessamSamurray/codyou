@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
+import { useNotifications } from "@/hooks/use-notifications";
 import { useAuth } from "@/lib/auth-context";
 import { useDashboardOrders, useProducts } from "@/hooks/use-data";
 import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
@@ -915,20 +916,13 @@ function DashboardPage() {
     const id = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(id);
   }, []);
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("dashboard_notifications_read");
-      if (raw) setReadNotifications(new Set(JSON.parse(raw)));
-    } catch {
-      // Ignore storage errors (private mode / quota / unavailable).
-    }
-  }, []);
+
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set());
+  const notifications = useNotifications();
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
@@ -1161,42 +1155,9 @@ function DashboardPage() {
     (product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5),
   ).length;
   const flowCounts = getStatusCounts(flowStats);
-  const notificationItems = [
-    {
-      id: "pending-confirmation",
-      label: copy.pendingConfirmation,
-      count: flowCounts.new,
-      to: "/confirmation",
-      tone: "warning",
-    },
-    {
-      id: "returned-shipments",
-      label: copy.returnedShipments,
-      count: returnedShipmentsCount,
-      to: "/shipments",
-      tone: "error",
-    },
-    {
-      id: "low-stock",
-      label: copy.lowStock,
-      count: lowStockCount,
-      to: "/inventory",
-      tone: "error",
-    },
-  ].filter((item) => item.count > 0);
-  const unreadNotificationCount = notificationItems.filter(
-    (item) => !readNotifications.has(item.id),
-  ).length;
-  const markNotificationsRead = () => {
-    const next = new Set(readNotifications);
-    notificationItems.forEach((item) => next.add(item.id));
-    setReadNotifications(next);
-    try {
-      localStorage.setItem("dashboard_notifications_read", JSON.stringify([...next]));
-    } catch {
-      // Ignore storage errors (private mode / quota / unavailable).
-    }
-  };
+  const notificationItems = notifications.alerts;
+  const unreadNotificationCount = notifications.unreadCount;
+  const markNotificationsRead = notifications.markAllRead;
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);
   const summaryStats = period === "today" ? currentStats : todayStats;
@@ -1490,11 +1451,11 @@ function DashboardPage() {
                             className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
                           >
                             <span className="font-body text-body-md text-on-surface">
-                              {item.label}
+                              {item.title}
                             </span>
                             <span
                               className={`font-headline text-label-md tabular-nums ${
-                                item.tone === "warning" ? "text-warning" : "text-error"
+                                item.severity === "warning" ? "text-warning" : "text-error"
                               }`}
                             >
                               {item.count}

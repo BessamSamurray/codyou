@@ -7,6 +7,7 @@ import { useRealtime } from "@/components/realtime-provider";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
 import { GlobalSearch } from "@/components/global-search";
 import { BrandMark } from "@/components/brand-logo";
+import { useNotifications } from "@/hooks/use-notifications";
 
 type NavLabelKey =
   | "home"
@@ -133,7 +134,7 @@ export function DashboardShell({
   children,
   storeLabel,
   renderDesktopHeader,
-  notificationCount = 0,
+  notificationCount,
   onNotificationsOpen,
 }: DashboardShellProps) {
   const { t, lang, setLang } = useLanguage();
@@ -142,6 +143,9 @@ export function DashboardShell({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const notifications = useNotifications();
+  const resolvedNotificationCount = notificationCount ?? notifications.unreadCount;
+  const handleNotificationsOpen = onNotificationsOpen ?? (() => navigate({ to: "/notifications" }));
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const drawerRef = useModalA11y<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
@@ -399,21 +403,19 @@ export function DashboardShell({
                 </div>
               </div>
               <div className="flex items-center gap-gutter-sm">
-                {onNotificationsOpen && (
-                  <button
-                    type="button"
-                    onClick={onNotificationsOpen}
-                    aria-label={t.dashboard.morning.notifications}
-                    className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">notifications</span>
-                    {notificationCount > 0 && (
-                      <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
-                        {notificationCount}
-                      </span>
-                    )}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleNotificationsOpen}
+                  aria-label={t.dashboard.morning.notifications}
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  {resolvedNotificationCount > 0 && (
+                    <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
+                      {resolvedNotificationCount}
+                    </span>
+                  )}
+                </button>
                 <LiveBadge compact />
                 <button
                   type="button"
@@ -453,6 +455,19 @@ export function DashboardShell({
                 <GlobalSearch />
               </div>
               <div className="flex items-center gap-gutter-md">
+                <button
+                  type="button"
+                  onClick={handleNotificationsOpen}
+                  aria-label={t.dashboard.morning.notifications}
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  {resolvedNotificationCount > 0 && (
+                    <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 font-body text-[10px] text-on-error tabular-nums">
+                      {resolvedNotificationCount}
+                    </span>
+                  )}
+                </button>
                 <LiveBadge />
                 <LanguageSelect />
                 <button
