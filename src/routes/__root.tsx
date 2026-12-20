@@ -156,14 +156,13 @@ function RootShell({ children }: { children: ReactNode }) {
 function RouteTransition() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
-  // Enter-only opacity fade: no exit wait (blank gap) and no vertical movement,
-  // both of which read as a jump when moving between dashboard pages.
+  // Soft enter transition without dropping to transparent (avoids white flash between pages).
   return (
     <motion.div
       key={location.pathname}
-      initial={reduceMotion ? false : { opacity: 0 }}
+      initial={reduceMotion ? false : { opacity: 0.96 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.12, ease: "easeOut" }}
+      transition={{ duration: 0.14, ease: "easeOut" }}
     >
       <Outlet />
     </motion.div>
