@@ -157,6 +157,20 @@ function ShipmentsPage() {
     ];
     downloadCsv("shipments.csv", rows);
   };
+
+  const openLabel = async (url: string) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const pdfBlob = blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" });
+      const objectUrl = URL.createObjectURL(pdfBlob);
+      window.open(objectUrl, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    } catch {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  };
   const shippableOrders = orders.filter((o) => o.status === "confirmed" || o.status === "new");
 
   const handleCreate = async () => {
@@ -325,6 +339,12 @@ function ShipmentsPage() {
                   </div>
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-gutter-xs">
+                  {s.label_url ? (
+                    <button type="button" onClick={() => void openLabel(String(s.label_url))} className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-headline text-label-sm text-on-surface border border-outline-variant">
+                      <span className="material-symbols-outlined text-[14px]">print</span>
+                      Bordereau
+                    </button>
+                  ) : null}
                   <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary">{t.shipments.ship}</button>
                   <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container">{t.shipments.deliver}</button>
                   <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.shipments.return}</button>
@@ -375,6 +395,12 @@ function ShipmentsPage() {
                     <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={s.created_at} /></td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-gutter-xs">
+                        {s.label_url ? (
+                        <button type="button" onClick={() => void openLabel(String(s.label_url))} className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-headline text-label-sm text-on-surface border border-outline-variant">
+                          <span className="material-symbols-outlined text-[14px]">print</span>
+                          Bordereau
+                        </button>
+                  ) : null}
                         <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary">{t.shipments.ship}</button>
                         <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container">{t.shipments.deliver}</button>
                         <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.shipments.return}</button>
