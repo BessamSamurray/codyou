@@ -432,6 +432,9 @@ export function OnboardingWizard() {
                         ? "bg-primary text-on-primary border-primary"
                         : "bg-surface-container-lowest text-on-surface-variant border-outline-variant"
                   }`}
+                  aria-current={n === step ? "true" : undefined}
+                  role="button"
+                  tabIndex={-1}
                 >
                   {n < step ? <Check className="w-4 h-4" /> : n}
                 </div>
@@ -454,6 +457,12 @@ export function OnboardingWizard() {
                 <Input
                   value={form.storeName}
                   onChange={(e) => setForm({ ...form, storeName: e.target.value })}
+                  aria-invalid={
+                    error === t.onboarding.storeNameRequired || error === t.onboarding.selectWilaya
+                      ? true
+                      : undefined
+                  }
+                  aria-describedby="onboarding-error"
                 />
               </div>
               <div className="relative">
@@ -477,7 +486,7 @@ export function OnboardingWizard() {
                       <button
                         key={w.code}
                         type="button"
-                        className="block w-full px-3 py-2 text-start text-sm hover:bg-surface-container-low"
+                        className="block w-full px-3 py-2 text-start text-sm hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         onClick={() => {
                           setForm((f) => ({
                             ...f,
@@ -512,7 +521,7 @@ export function OnboardingWizard() {
                         }
                         className={`relative h-24 rounded-xl border p-4 bg-surface-container-lowest flex flex-col items-center justify-center gap-1 transition-colors ${
                           selected ? "border-primary bg-accent-container" : "border-outline-variant"
-                        }`}
+                        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                       >
                         {selected && (
                           <span className="absolute top-1 end-1 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center">
@@ -541,6 +550,8 @@ export function OnboardingWizard() {
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="0551 23 45 67"
+                  aria-invalid={error === t.onboarding.invalidPhone ? true : undefined}
+                  aria-describedby="onboarding-error"
                 />
               </div>
               <div>
@@ -580,7 +591,7 @@ export function OnboardingWizard() {
                         selected
                           ? "border-primary bg-accent-container"
                           : "border-outline-variant bg-surface-container-lowest"
-                      }`}
+                      } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                     >
                       <span className="material-symbols-outlined text-[20px]">{c.icon}</span>
                       <span className="font-body text-body-md text-on-surface">{c.label}</span>
@@ -605,7 +616,7 @@ export function OnboardingWizard() {
                       form.monthlyOrders === m.key
                         ? "border-primary bg-accent-container"
                         : "border-outline-variant bg-surface-container-lowest"
-                    }`}
+                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                   >
                     <span className="font-headline text-title-md text-on-surface">{m.label}</span>
                   </button>
@@ -625,7 +636,7 @@ export function OnboardingWizard() {
                     form.teamMode === "solo"
                       ? "border-primary bg-accent-container"
                       : "border-outline-variant bg-surface-container-lowest"
-                  }`}
+                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                 >
                   <Users className="w-6 h-6" />
                   <span className="font-headline text-title-md text-on-surface">
@@ -639,7 +650,7 @@ export function OnboardingWizard() {
                     form.teamMode === "team"
                       ? "border-primary bg-accent-container"
                       : "border-outline-variant bg-surface-container-lowest"
-                  }`}
+                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                 >
                   <Users className="w-6 h-6" />
                   <span className="font-headline text-title-md text-on-surface">
@@ -655,6 +666,8 @@ export function OnboardingWizard() {
                     min={1}
                     value={form.teamSize}
                     onChange={(e) => setForm({ ...form, teamSize: Number(e.target.value) || 1 })}
+                    aria-invalid={false}
+                    aria-describedby="onboarding-error"
                   />
                 </div>
               )}
@@ -688,7 +701,7 @@ export function OnboardingWizard() {
                       form.defaultDelivery === "home"
                         ? "border-primary bg-accent-container"
                         : "border-outline-variant bg-surface-container-lowest"
-                    }`}
+                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                   >
                     <span className="font-headline text-title-md text-on-surface">
                       {t.onboarding.homeDelivery}
@@ -701,7 +714,7 @@ export function OnboardingWizard() {
                       form.defaultDelivery === "desk"
                         ? "border-primary bg-accent-container"
                         : "border-outline-variant bg-surface-container-lowest"
-                    }`}
+                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                   >
                     <span className="font-headline text-title-md text-on-surface">
                       {t.onboarding.deskDelivery}
