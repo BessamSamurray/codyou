@@ -6,7 +6,6 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAllOrders } from "@/hooks/use-data";
 import { WILAYAS, wilayaLabel, formatDA } from "@/lib/coddz";
 
-// @ts-expect-error routeTree.gen.ts is generated during build/dev
 export const Route = createFileRoute("/wilaya-heatmap")({
   component: () => (
     <RequireAuth>
