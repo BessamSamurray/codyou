@@ -1473,15 +1473,11 @@ function DashboardPage() {
                         {copy.markAllRead}
                       </button>
                       <Link
-                        to={"/notifications" as any}
+                        to="/notifications"
                         onClick={() => setNotificationsOpen(false)}
                         className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
                       >
-                        {{
-                          ar: "فتح مركز الإشعارات",
-                          fr: "Ouvrir le centre",
-                          en: "Open notification center",
-                        }[lang] ?? "Open notification center"}
+                        {{ ar: "فتح مركز الإشعارات", fr: "Ouvrir le centre", en: "Open notification center" }[lang] ?? "Open notification center"}
                       </Link>
                     </div>
                   </>
@@ -1491,16 +1487,12 @@ function DashboardPage() {
                       {copy.allClear}
                     </p>
                     <Link
-                      to={"/notifications" as any}
-                      onClick={() => setNotificationsOpen(false)}
-                      className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
-                    >
-                      {{
-                        ar: "فتح مركز الإشعارات",
-                        fr: "Ouvrir le centre",
-                        en: "Open notification center",
-                      }[lang] ?? "Open notification center"}
-                    </Link>
+                        to="/notifications"
+                        onClick={() => setNotificationsOpen(false)}
+                        className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
+                      >
+                        {{ ar: "فتح مركز الإشعارات", fr: "Ouvrir le centre", en: "Open notification center" }[lang] ?? "Open notification center"}
+                      </Link>
                   </div>
                 )}
               </div>
