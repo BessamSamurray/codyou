@@ -95,8 +95,8 @@ describe("AuthPage Stitch design", () => {
     ).toBeInTheDocument();
 
     // Google + divider
-    expect(screen.getByRole("button", { name: /الدخول بحساب Google/i })).toBeInTheDocument();
-    expect(screen.getByText("أو بالبريد")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /المتابعة بـ Google/i })).toBeInTheDocument();
+    expect(screen.getByText("أو تسجيل الدخول بالبريد الإلكتروني")).toBeInTheDocument();
 
     // Form fields
     const email = screen.getByLabelText("البريد الإلكتروني");
@@ -127,17 +127,17 @@ describe("AuthPage Stitch design", () => {
     expect(document.querySelectorAll("[data-auth-trust-item]")).toHaveLength(3);
 
     // Submit
-    expect(screen.getByRole("button", { name: /تسجيل الدخول/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /دخول/i })).toBeInTheDocument();
 
     // Signup prompt
-    expect(screen.getByText(/لا تملك حسابًا؟/)).toBeInTheDocument();
+    expect(screen.getByText(/ليس لديك حساب؟/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "أنشئ متجرك مجانًا" })).toHaveAttribute(
       "href",
       "/signup",
     );
 
     // Footer
-    expect(screen.getByText("اتصال مشفر وآمن")).toBeInTheDocument();
+    expect(screen.getByText("اتصال مشفر وآمن 100%")).toBeInTheDocument();
     expect(screen.getByText("COD YOU © 2026")).toBeInTheDocument();
 
     // Carousel: 4 images, 4 dots, badge/title/desc, stat card
@@ -209,7 +209,7 @@ describe("AuthPage Stitch design", () => {
   it("shows inline validation and toggles remember me", () => {
     renderAuth();
 
-    fireEvent.click(screen.getByRole("button", { name: /تسجيل الدخول/i }));
+    fireEvent.click(screen.getByRole("button", { name: /دخول/i }));
 
     expect(screen.getByText("البريد الإلكتروني مطلوب")).toBeInTheDocument();
     expect(screen.getByText("كلمة المرور مطلوبة")).toBeInTheDocument();
@@ -219,7 +219,7 @@ describe("AuthPage Stitch design", () => {
 
     fireEvent.change(email, { target: { value: "not-an-email" } });
     fireEvent.change(screen.getByLabelText("كلمة المرور"), { target: { value: "secret" } });
-    fireEvent.click(screen.getByRole("button", { name: /تسجيل الدخول/i }));
+    fireEvent.click(screen.getByRole("button", { name: /دخول/i }));
 
     expect(screen.getByText("بريد إلكتروني غير صالح")).toBeInTheDocument();
     expect(screen.queryByText("كلمة المرور مطلوبة")).toBeNull();
