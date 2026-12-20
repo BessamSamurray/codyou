@@ -214,8 +214,6 @@ function AuthPage() {
     }
   };
 
-  const active = LOGIN_SLIDES[slide] ?? LOGIN_SLIDES[0]!;
-
   return (
     <div className="bg-surface text-on-surface font-body antialiased">
       <style>{`
@@ -291,7 +289,7 @@ function AuthPage() {
               className="font-headline text-label-md text-on-surface-variant hover:text-primary"
               data-design-text-token="label-md"
             >
-              الرئيسية
+              {t.nav.home}
             </Link>
           </header>
 
@@ -301,13 +299,13 @@ function AuthPage() {
                 className="font-display text-[34px] leading-[1.2] text-on-surface sm:text-headline-lg"
                 data-design-text-token="headline-lg"
               >
-                سجّل دخولك الآن
+                {t.auth.signInHeading}
               </h1>
               <p
                 className="font-body text-body-md text-on-surface-variant"
                 data-design-text-token="body-md"
               >
-                أدر طلباتك وشحناتك مع 8 شركات توصيل جزائرية من واجهة واحدة.
+                {t.auth.signInSubtitle}
               </p>
             </div>
 
@@ -345,7 +343,7 @@ function AuthPage() {
                 className="font-headline text-label-lg text-on-surface"
                 data-design-text-token="label-lg"
               >
-                {googleLoading ? t.auth.signingIn : "الدخول بحساب Google"}
+                {googleLoading ? t.auth.signingIn : t.auth.continueWithGoogle}
               </span>
             </button>
 
@@ -355,7 +353,7 @@ function AuthPage() {
                 className="font-body text-label-sm text-on-surface-variant"
                 data-design-text-token="label-sm"
               >
-                أو بالبريد
+                {t.auth.orEmail}
               </span>
               <div className="h-px flex-1 bg-outline-variant"></div>
             </div>
@@ -373,7 +371,7 @@ function AuthPage() {
                   className="font-headline text-label-md text-on-surface"
                   data-design-text-token="label-md"
                 >
-                  البريد الإلكتروني
+                  {t.auth.email}
                 </label>
                 <div className="relative flex items-center">
                   <input
@@ -426,14 +424,14 @@ function AuthPage() {
                     className="font-headline text-label-md text-on-surface"
                     data-design-text-token="label-md"
                   >
-                    كلمة المرور
+                    {t.auth.password}
                   </label>
                   <Link
                     to="/reset-password"
                     className="font-headline text-label-sm text-primary hover:underline"
                     data-design-text-token="label-sm"
                   >
-                    نسيت كلمة المرور؟
+                    {t.auth.forgotLink}
                   </Link>
                 </div>
                 <div className="relative flex items-center">
@@ -536,7 +534,7 @@ function AuthPage() {
                 className="cta-emerald-grad mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-headline text-label-lg text-on-primary transition-all disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <span data-design-text-token="label-lg">
-                  {loading ? t.auth.signingIn : "تسجيل الدخول"}
+                  {loading ? t.auth.signingIn : t.auth.signInBtn}
                 </span>
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_back
@@ -578,23 +576,23 @@ function AuthPage() {
               className="text-center font-body text-body-md text-on-surface-variant"
               data-design-text-token="body-md"
             >
-              لا تملك حسابًا؟{" "}
+              {t.auth.noAccount}{" "}
               <Link
                 to="/signup"
                 className="font-headline text-label-md text-primary hover:underline"
                 data-design-text-token="label-md"
               >
-                أنشئ متجرك مجانًا
+                {t.auth.createStoreFree}
               </Link>
             </p>
           </main>
 
           <footer className="flex flex-col items-start gap-2 border-t border-outline-variant pt-4 text-on-surface-variant sm:flex-row sm:items-center sm:justify-between">
             <span className="font-body text-label-sm" data-design-text-token="label-sm">
-              اتصال مشفر وآمن
+              {t.auth.secureConnection}
             </span>
             <span className="font-mono text-label-sm tabular-nums" dir="ltr">
-              COD YOU © 2026
+              {t.auth.copyright}
             </span>
           </footer>
         </div>
@@ -605,17 +603,17 @@ function AuthPage() {
             id="hero-carousel"
             className="relative min-h-[430px] w-full overflow-hidden rounded-xl border border-outline-variant shadow-lg sm:min-h-[440px] lg:min-h-0"
           >
-            {LOGIN_SLIDE_IMAGES.map((img, idx) => (
+            {LOGIN_SLIDE_IMAGES.map((_img, idx) => (
               <img
-                key={img.alt}
-                src={img.src}
-                alt={img.alt}
+                key={idx}
+                src={_img.src}
+                alt={idx === 0 ? t.auth.loginHero1Alt : idx === 1 ? t.auth.loginHero2Alt : idx === 2 ? t.auth.loginHero3Alt : t.auth.loginHero4Alt}
                 data-slide-img={idx}
                 onError={(e) => {
                   const el = e.currentTarget;
                   if (el.dataset["fallbackApplied"]) return;
                   el.dataset["fallbackApplied"] = "1";
-                  el.src = LOGIN_SLIDE_IMAGES[0]?.src ?? img.src;
+                  el.src = LOGIN_SLIDE_IMAGES[0]?.src ?? _img.src;
                 }}
                 className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${idx === slide ? "scale-100 opacity-100" : "scale-105 opacity-0"}`}
               />
@@ -664,15 +662,15 @@ function AuthPage() {
                   className="font-headline text-[12px] leading-5 text-on-surface transition-opacity duration-300 sm:text-label-md"
                   data-design-text-token="label-md"
                 >
-                  {active.badge}
+                  {slide === 0 ? t.auth.slide1Badge : slide === 1 ? t.auth.slide2Badge : slide === 2 ? t.auth.slide3Badge : t.auth.slide4Badge}
                 </span>
               </div>
 
               <div
                 className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-surface-container-lowest/90 px-3 py-2 shadow-md"
                 role="tablist"
-                aria-label="شرائح العرض"
-                title={autoplayPaused ? "تم إيقاف التبديل التلقائي" : undefined}
+                aria-label={t.auth.slidesAriaLabel}
+                title={autoplayPaused ? t.auth.autoplayPaused : undefined}
               >
                 {LOGIN_SLIDES.map((_, idx) => {
                   const activeDot = idx === slide;
@@ -681,8 +679,8 @@ function AuthPage() {
                       key={idx}
                       type="button"
                       data-slide-dot={idx}
-                      aria-label={`الشريحة ${idx + 1}`}
                       aria-pressed={activeDot}
+                      aria-label={t.auth.slideDotAriaLabel.replace("{n}", String(idx + 1))}
                       onClick={() => goToSlide(idx)}
                       className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
                         activeDot
@@ -706,7 +704,7 @@ function AuthPage() {
             {/* Floating logistics status cards */}
             <div
               className="absolute inset-x-3 top-[96px] z-[3] flex items-start justify-between gap-1.5 sm:inset-x-6 sm:gap-3"
-              aria-label="حالة الطلب"
+              aria-label={t.auth.orderStatusAriaLabel}
             >
               <div
                 data-login-status-card
@@ -719,7 +717,7 @@ function AuthPage() {
                   </span>
                 </span>
                 <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
-                  طلب جديد
+                  {t.auth.statusNewOrder}
                 </span>
               </div>
 
@@ -734,7 +732,7 @@ function AuthPage() {
                   </span>
                 </span>
                 <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
-                  تم التأكيد
+                  {t.auth.statusConfirmed}
                 </span>
               </div>
 
@@ -749,7 +747,7 @@ function AuthPage() {
                   </span>
                 </span>
                 <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
-                  جاهز للشحن
+                  {t.auth.statusReadyToShip}
                 </span>
               </div>
             </div>
@@ -765,14 +763,14 @@ function AuthPage() {
                   className="font-headline text-[28px] leading-[1.2] text-on-primary sm:text-headline-lg"
                   data-design-text-token="headline-lg"
                 >
-                  {active.title}
+                  {slide === 0 ? t.auth.slide1Title : slide === 1 ? t.auth.slide2Title : slide === 2 ? t.auth.slide3Title : t.auth.slide4Title}
                 </h2>
                 <p
                   id="hero-slide-desc"
                   className="font-body text-[14px] leading-6 text-primary-container sm:text-body-md"
                   data-design-text-token="body-md"
                 >
-                  {active.desc}
+                  {slide === 0 ? t.auth.slide1Desc : slide === 1 ? t.auth.slide2Desc : slide === 2 ? t.auth.slide3Desc : t.auth.slide4Desc}
                 </p>
               </div>
 
@@ -788,7 +786,7 @@ function AuthPage() {
                     +4,200
                   </span>
                   <span className="font-body text-label-sm text-on-surface-variant">
-                    متجر نشط في الجزائر
+                    {t.auth.statActiveStore}
                   </span>
                 </div>
               </div>
