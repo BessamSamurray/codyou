@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Cairo:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;500;700&family=Red+Hat+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;700&family=Red+Hat+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap",
         },
         {
           rel: "stylesheet",
@@ -136,7 +136,7 @@ function RootShell({ children }: { children: ReactNode }) {
               "(function(){try{var l=localStorage.getItem('coddz_lang');if(l==='fr'||l==='en'){document.documentElement.lang=l;document.documentElement.dir='ltr';}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}})();",
           }}
         />
-        <style>{`html{background-color:#ffffff;scrollbar-gutter:stable}body{margin:0;font-family:Tajawal,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}`}</style>
+        <style>{`html{background-color:#ffffff;scrollbar-gutter:stable}body{margin:0;font-family:Tajawal,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}html[lang="en"] body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}`}</style>
         <HeadContent />
       </head>
       <body>

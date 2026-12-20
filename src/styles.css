@@ -340,6 +340,27 @@
   html[lang="ar"] body {
     font-family: var(--font-arabic);
   }
+
+  /* English: Shopify-like admin typography (Inter). */
+  html[lang="en"] {
+    --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-headline: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-title: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-label: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-latin: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  html[lang="en"] body {
+    font-family: var(--font-body);
+    letter-spacing: -0.005em;
+  }
+
+  html[lang="en"] .font-headline,
+  html[lang="en"] .font-title,
+  html[lang="en"] .font-display {
+    letter-spacing: -0.01em;
+  }
 }
 
 @utility cod-card {
