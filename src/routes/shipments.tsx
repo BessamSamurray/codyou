@@ -289,7 +289,50 @@ function ShipmentsPage() {
             illustration="shipments-empty"
           />
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+          <><div className="flex flex-col gap-gutter-md md:hidden">
+            {filteredShipments.map((s: any) => (
+              <article key={s.id} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-mono text-mono-md tabular-nums text-on-surface">#{s.order_id?.slice(0, 8)}</p>
+                    <div className="mt-1 flex items-center gap-2 font-body text-body-md text-on-surface">
+                      <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
+                      <span className="truncate">{s.carrier || "—"}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-1">
+                    <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}>
+                      {statusLabel(s.status)}
+                    </span>
+                    {isStuck(s) && <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">{t.shipments.stuck}</span>}
+                  </div>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-2">
+                  <div>
+                    <dt className="font-body text-label-sm text-on-surface-variant">{t.shipments.tracking}</dt>
+                    <dd className="font-mono text-mono-md text-on-surface-variant" dir="ltr">{s.tracking_number || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-body text-label-sm text-on-surface-variant">COD</dt>
+                    <dd className="font-headline text-label-lg tabular-nums text-on-surface">
+                      <Money value={Number(s.cod_amount)} />
+                      {s.collected && <span className="ms-2 rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">{t.shipments.collected}</span>}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-body text-label-sm text-on-surface-variant">{t.shipments.date}</dt>
+                    <dd className="font-body text-body-sm text-on-surface"><LocalDate value={s.created_at} /></dd>
+                  </div>
+                </dl>
+                <div className="mt-3 flex flex-wrap gap-gutter-xs">
+                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary">{t.shipments.ship}</button>
+                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container">{t.shipments.deliver}</button>
+                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.shipments.return}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
             <table className="w-full min-w-[640px] border-collapse text-start">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
@@ -302,89 +345,39 @@ function ShipmentsPage() {
                     t.shipments.date,
                     t.shipments.actions,
                   ].map((h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3.5 font-body text-label-md text-on-surface-variant"
-                    >
-                      {h}
-                    </th>
+                    <th key={h} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
                 {filteredShipments.map((s: any) => (
                   <tr key={s.id}>
-                    <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">
-                      #{s.order_id?.slice(0, 8)}
-                    </td>
+                    <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">#{s.order_id?.slice(0, 8)}</td>
                     <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
                       <span className="flex items-center gap-2">
                         <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
                         <span>{s.carrier}</span>
                       </span>
                     </td>
-                    <td
-                      className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant"
-                      dir="ltr"
-                    >
-                      {s.tracking_number || "—"}
-                    </td>
+                    <td className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant" dir="ltr">{s.tracking_number || "—"}</td>
                     <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
                       <div className="flex flex-col gap-1">
                         <Money value={Number(s.cod_amount)} />
-                        {s.collected && (
-                          <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">
-                            {t.shipments.collected}
-                          </span>
-                        )}
+                        {s.collected && <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">{t.shipments.collected}</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-1">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}
-                        >
-                          {statusLabel(s.status)}
-                        </span>
-                        {isStuck(s) && (
-                          <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">
-                            {t.shipments.stuck}
-                          </span>
-                        )}
+                        <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}>{statusLabel(s.status)}</span>
+                        {isStuck(s) && <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">{t.shipments.stuck}</span>}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant">
-                      <LocalDate value={s.created_at} />
-                    </td>
+                    <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={s.created_at} /></td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-gutter-xs">
-                        <button
-                          type="button"
-                          onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })}
-                          className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary"
-                        >
-                          {t.shipments.ship}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateShipment.mutate({
-                              id: s.id,
-                              status: "delivered",
-                              collected: true,
-                            })
-                          }
-                          className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container"
-                        >
-                          {t.shipments.deliver}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })}
-                          className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container"
-                        >
-                          {t.shipments.return}
-                        </button>
+                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary">{t.shipments.ship}</button>
+                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container">{t.shipments.deliver}</button>
+                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.shipments.return}</button>
                       </div>
                     </td>
                   </tr>
@@ -392,7 +385,8 @@ function ShipmentsPage() {
               </tbody>
             </table>
           </div>
-        )}
+          </>
+      )}
 
         {open && (
           <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
