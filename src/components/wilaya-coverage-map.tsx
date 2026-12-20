@@ -17,10 +17,17 @@ const ALGERIA_PATH =
 export function WilayaCoverageMap({
   labels,
   className,
+  valuesByCode,
 }: {
   labels: WilayaCoverageMapLabels;
   className?: string;
+  /** Live values keyed by wilaya code (e.g. "16"). When provided, shown on pins. */
+  valuesByCode?: Record<string, number | string>;
 }) {
+  const valueFor = (code: string) => {
+    const v = valuesByCode?.[code];
+    return v === undefined || v === null || v === "" ? null : String(v);
+  };
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const topGradient = `dzTopGrad-${uid}`;
   const sideGradient = `dzSideGrad-${uid}`;
@@ -199,7 +206,7 @@ export function WilayaCoverageMap({
             fontSize="11"
             fontWeight="700"
           >
-            16 · {labels.algiers}
+            {valueFor("16") ? `16 ${labels.algiers} · ${valueFor("16")}` : `16 ${labels.algiers}`}
           </text>
         </g>
       </g>
@@ -228,7 +235,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            31 · {labels.oran}
+            {valueFor("31") ? `31 ${labels.oran} · ${valueFor("31")}` : `31 ${labels.oran}`}
           </text>
         </g>
       </g>
@@ -257,7 +264,9 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            25 · {labels.constantine}
+            {valueFor("25")
+              ? `25 ${labels.constantine} · ${valueFor("25")}`
+              : `25 ${labels.constantine}`}
           </text>
         </g>
       </g>
@@ -292,7 +301,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            08 · {labels.bechar}
+            {valueFor("08") ? `08 ${labels.bechar} · ${valueFor("08")}` : `08 ${labels.bechar}`}
           </text>
         </g>
       </g>
@@ -327,7 +336,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            30 · {labels.ouargla}
+            {valueFor("30") ? `30 ${labels.ouargla} · ${valueFor("30")}` : `30 ${labels.ouargla}`}
           </text>
         </g>
       </g>
@@ -356,7 +365,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            37 · {labels.tindouf}
+            {valueFor("37") ? `37 ${labels.tindouf} · ${valueFor("37")}` : `37 ${labels.tindouf}`}
           </text>
         </g>
       </g>
@@ -391,7 +400,9 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            11 · {labels.tamanrasset}
+            {valueFor("11")
+              ? `11 ${labels.tamanrasset} · ${valueFor("11")}`
+              : `11 ${labels.tamanrasset}`}
           </text>
         </g>
       </g>

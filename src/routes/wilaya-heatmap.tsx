@@ -5,6 +5,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { useLanguage } from "@/hooks/use-language";
 import { useAllOrders } from "@/hooks/use-data";
 import { WILAYAS, wilayaLabel, formatDA } from "@/lib/coddz";
+import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
 
 export const Route = createFileRoute("/wilaya-heatmap")({
   component: () => (
@@ -62,6 +63,39 @@ const COPY = {
     risk: "Risk",
     delivered: "Delivered",
     returned: "Returned",
+  },
+} as const;
+
+const MAP_LABELS = {
+  ar: {
+    ariaLabel: "خريطة الجزائر للطلبات",
+    algiers: "الجزائر",
+    oran: "وهران",
+    constantine: "قسنطينة",
+    bechar: "بشار",
+    ouargla: "ورقلة",
+    tindouf: "تندوف",
+    tamanrasset: "تمنراست",
+  },
+  fr: {
+    ariaLabel: "Carte des commandes en Algérie",
+    algiers: "Alger",
+    oran: "Oran",
+    constantine: "Constantine",
+    bechar: "Béchar",
+    ouargla: "Ouargla",
+    tindouf: "Tindouf",
+    tamanrasset: "Tamanrasset",
+  },
+  en: {
+    ariaLabel: "Algeria orders map",
+    algiers: "Algiers",
+    oran: "Oran",
+    constantine: "Constantine",
+    bechar: "Bechar",
+    ouargla: "Ouargla",
+    tindouf: "Tindouf",
+    tamanrasset: "Tamanrasset",
   },
 } as const;
 
@@ -124,6 +158,15 @@ function WilayaHeatmapPage() {
     .sort((a, b) => b.returnRate - a.returnRate || b.returned - a.returned)
     .slice(0, 5);
   const top = ranked.slice(0, 5);
+
+  const valuesByCode = useMemo(() => {
+    const out: Record<string, number | string> = {};
+    for (const row of rows) {
+      // Map pins show live order counts (the primary "orders map" signal).
+      out[row.code] = row.orders;
+    }
+    return out;
+  }, [rows]);
 
   const metricLabel = (m: Metric) =>
     ({
@@ -188,6 +231,20 @@ function WilayaHeatmapPage() {
           </div>
         ) : (
           <>
+            <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm lg:p-6">
+              <div className="mb-4 flex items-center justify-between gap-gutter-sm">
+                <h2 className="font-headline text-title-lg text-on-surface">{copy.title}</h2>
+                <span className="rounded-md bg-surface-container-low px-2.5 py-1 font-headline text-label-sm text-on-surface-variant">
+                  {copy.orders}
+                </span>
+              </div>
+              <WilayaCoverageMap
+                labels={MAP_LABELS[lang] ?? MAP_LABELS.ar}
+                valuesByCode={valuesByCode}
+                className="mx-auto h-auto w-full max-w-4xl overflow-visible"
+              />
+            </section>
+
             <section className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {rows.map((row) => (
                 <article
