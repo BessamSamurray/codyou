@@ -1503,16 +1503,44 @@ function DashboardPage() {
                         </li>
                       ))}
                     </ul>
-                    <button
-                      type="button"
-                      onClick={markNotificationsRead}
-                      className="mt-2 w-full rounded-md border border-outline-variant px-3 py-2 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
-                    >
-                      {copy.markAllRead}
-                    </button>
+                    <div className="mt-2 flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={markNotificationsRead}
+                        className="w-full rounded-md border border-outline-variant px-3 py-2 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
+                      >
+                        {copy.markAllRead}
+                      </button>
+                      <Link
+                        to={"/notifications" as any}
+                        onClick={() => setNotificationsOpen(false)}
+                        className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
+                      >
+                        {{
+                          ar: "فتح مركز الإشعارات",
+                          fr: "Ouvrir le centre",
+                          en: "Open notification center",
+                        }[lang] ?? "Open notification center"}
+                      </Link>
+                    </div>
                   </>
                 ) : (
-                  <p className="font-body text-body-md text-on-surface-variant">{copy.allClear}</p>
+                  <div className="flex flex-col gap-2">
+                    <p className="font-body text-body-md text-on-surface-variant">
+                      {copy.allClear}
+                    </p>
+                    <Link
+                      to={"/notifications" as any}
+                      onClick={() => setNotificationsOpen(false)}
+                      className="w-full rounded-md bg-primary px-3 py-2 text-center font-headline text-label-md text-on-primary transition-colors hover:bg-success"
+                    >
+                      {{
+                        ar: "فتح مركز الإشعارات",
+                        fr: "Ouvrir le centre",
+                        en: "Open notification center",
+                      }[lang] ?? "Open notification center"}
+                    </Link>
+                  </div>
                 )}
               </div>
             )}
