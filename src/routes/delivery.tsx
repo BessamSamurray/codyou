@@ -486,7 +486,7 @@ function DeliveryPage() {
           </section>
         )}
 
-        <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 xl:grid-cols-4 items-stretch">
+        <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3 items-stretch">
           {CARRIERS.map((c) => {
             const { total, rate } = statsFor(c.name);
             const live = isLive(c.name);
