@@ -22,17 +22,20 @@ import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InventoryRouteImport } from './routes/inventory'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PayoutsRouteImport } from './routes/payouts'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as ProfitCalculatorRouteImport } from './routes/profit-calculator'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WilayaHeatmapRouteImport } from './routes/wilaya-heatmap'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as DevIllustrationsRouteImport } from './routes/dev.illustrations'
 
@@ -101,6 +104,11 @@ const InventoryRoute = InventoryRouteImport.update({
   path: '/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -124,6 +132,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ProductsRoute = ProductsRouteImport.update({
   id: '/products',
   path: '/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfitCalculatorRoute = ProfitCalculatorRouteImport.update({
+  id: '/profit-calculator',
+  path: '/profit-calculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -156,6 +169,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WilayaHeatmapRoute = WilayaHeatmapRouteImport.update({
+  id: '/wilaya-heatmap',
+  path: '/wilaya-heatmap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/callback',
   path: '/callback',
@@ -181,17 +199,20 @@ export interface FileRoutesByFullPath {
   '/health': typeof HealthRoute
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
+  '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
   '/payouts': typeof PayoutsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
+  '/profit-calculator': typeof ProfitCalculatorRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/signup': typeof SignupRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/wilaya-heatmap': typeof WilayaHeatmapRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
 }
@@ -209,17 +230,20 @@ export interface FileRoutesByTo {
   '/health': typeof HealthRoute
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
+  '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
   '/payouts': typeof PayoutsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
+  '/profit-calculator': typeof ProfitCalculatorRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/signup': typeof SignupRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/wilaya-heatmap': typeof WilayaHeatmapRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
 }
@@ -238,17 +262,20 @@ export interface FileRoutesById {
   '/health': typeof HealthRoute
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
+  '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
   '/payouts': typeof PayoutsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
+  '/profit-calculator': typeof ProfitCalculatorRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/signup': typeof SignupRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/wilaya-heatmap': typeof WilayaHeatmapRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
 }
@@ -268,17 +295,20 @@ export interface FileRouteTypes {
     | '/health'
     | '/integrations'
     | '/inventory'
+    | '/notifications'
     | '/onboarding'
     | '/orders'
     | '/payouts'
     | '/privacy'
     | '/products'
+    | '/profit-calculator'
     | '/reset-password'
     | '/settings'
     | '/shipments'
     | '/signup'
     | '/team'
     | '/terms'
+    | '/wilaya-heatmap'
     | '/auth/callback'
     | '/dev/illustrations'
   fileRoutesByTo: FileRoutesByTo
@@ -296,17 +326,20 @@ export interface FileRouteTypes {
     | '/health'
     | '/integrations'
     | '/inventory'
+    | '/notifications'
     | '/onboarding'
     | '/orders'
     | '/payouts'
     | '/privacy'
     | '/products'
+    | '/profit-calculator'
     | '/reset-password'
     | '/settings'
     | '/shipments'
     | '/signup'
     | '/team'
     | '/terms'
+    | '/wilaya-heatmap'
     | '/auth/callback'
     | '/dev/illustrations'
   id:
@@ -324,17 +357,20 @@ export interface FileRouteTypes {
     | '/health'
     | '/integrations'
     | '/inventory'
+    | '/notifications'
     | '/onboarding'
     | '/orders'
     | '/payouts'
     | '/privacy'
     | '/products'
+    | '/profit-calculator'
     | '/reset-password'
     | '/settings'
     | '/shipments'
     | '/signup'
     | '/team'
     | '/terms'
+    | '/wilaya-heatmap'
     | '/auth/callback'
     | '/dev/illustrations'
   fileRoutesById: FileRoutesById
@@ -353,17 +389,20 @@ export interface RootRouteChildren {
   HealthRoute: typeof HealthRoute
   IntegrationsRoute: typeof IntegrationsRoute
   InventoryRoute: typeof InventoryRoute
+  NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
   OrdersRoute: typeof OrdersRoute
   PayoutsRoute: typeof PayoutsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
+  ProfitCalculatorRoute: typeof ProfitCalculatorRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   ShipmentsRoute: typeof ShipmentsRoute
   SignupRoute: typeof SignupRoute
   TeamRoute: typeof TeamRoute
   TermsRoute: typeof TermsRoute
+  WilayaHeatmapRoute: typeof WilayaHeatmapRoute
   DevIllustrationsRoute: typeof DevIllustrationsRoute
 }
 
@@ -460,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InventoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -493,6 +539,13 @@ declare module '@tanstack/react-router' {
       path: '/products'
       fullPath: '/products'
       preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profit-calculator': {
+      id: '/profit-calculator'
+      path: '/profit-calculator'
+      fullPath: '/profit-calculator'
+      preLoaderRoute: typeof ProfitCalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -537,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wilaya-heatmap': {
+      id: '/wilaya-heatmap'
+      path: '/wilaya-heatmap'
+      fullPath: '/wilaya-heatmap'
+      preLoaderRoute: typeof WilayaHeatmapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/callback'
@@ -578,17 +638,20 @@ const rootRouteChildren: RootRouteChildren = {
   HealthRoute: HealthRoute,
   IntegrationsRoute: IntegrationsRoute,
   InventoryRoute: InventoryRoute,
+  NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
   OrdersRoute: OrdersRoute,
   PayoutsRoute: PayoutsRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
+  ProfitCalculatorRoute: ProfitCalculatorRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   ShipmentsRoute: ShipmentsRoute,
   SignupRoute: SignupRoute,
   TeamRoute: TeamRoute,
   TermsRoute: TermsRoute,
+  WilayaHeatmapRoute: WilayaHeatmapRoute,
   DevIllustrationsRoute: DevIllustrationsRoute,
 }
 export const routeTree = rootRouteImport
