@@ -362,7 +362,7 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
           y="34"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="Cairo, sans-serif"
+          fontFamily="Inter, Noto Sans Arabic, sans-serif"
           fontSize="14"
           fontWeight="800"
         >

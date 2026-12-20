@@ -202,7 +202,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#FFFFFF"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="11"
             fontWeight="700"
           >
@@ -231,7 +231,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#0F5132"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
           >
@@ -260,7 +260,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#0F5132"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
           >
@@ -297,7 +297,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#0F5132"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
           >
@@ -332,7 +332,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#0F5132"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
           >
@@ -361,7 +361,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#0F5132"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
           >
@@ -396,7 +396,7 @@ export function WilayaCoverageMap({
             y="3"
             textAnchor="middle"
             fill="#0F5132"
-            fontFamily="Alexandria, sans-serif"
+            fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
           >
