@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth-context";
 import { formatDA } from "@/lib/coddz";
 import { getStatusCounts } from "@/lib/dashboard-morning";
 
-// @ts-expect-error routeTree.gen.ts is generated during build/dev
 export const Route = createFileRoute("/notifications")({
   component: () => (
     <RequireAuth>
