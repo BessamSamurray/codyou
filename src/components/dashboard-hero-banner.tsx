@@ -211,7 +211,7 @@ export function DashboardHeroBanner({
       aria-label={hero.ariaLabel}
       data-dashboard-hero
       data-hero-fixed-size
-      className="relative flex min-h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] lg:min-h-[252px] lg:px-6 lg:py-6"
+      className="relative flex h-[500px] w-full overflow-hidden rounded-2xl border border-[#B8DFCA] bg-[linear-gradient(120deg,#EAF7EE_0%,#DFF2E7_52%,#EAF6EF_100%)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-14px_rgba(14,90,62,0.18)] lg:h-[252px] lg:px-6 lg:py-6"
     >
       {/* Ambient geometric accents from the design */}
       <div className="pointer-events-none absolute -top-16 -start-12 h-72 w-72 rounded-full bg-white/50 blur-2xl" />
@@ -225,9 +225,9 @@ export function DashboardHeroBanner({
           data-hero-copy
           className="flex min-w-0 flex-col items-start gap-1.5 lg:col-span-5 lg:h-full lg:gap-2"
         >
-          <div className="inline-flex min-h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
+          <div className="inline-flex h-7 max-w-full shrink-0 items-center gap-2 overflow-hidden rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
             <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-            <span data-hero-promo-badge className="font-body text-label-sm leading-snug text-[#1E5640]">
+            <span data-hero-promo-badge className="truncate font-body text-label-sm leading-snug text-[#1E5640]">
               {slide.badge}
             </span>
           </div>
@@ -235,22 +235,22 @@ export function DashboardHeroBanner({
           <h2
             data-hero-promo-title
             data-hero-title-slot
-            className="flex min-h-14 shrink-0 items-center font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:min-h-[68px] lg:text-headline-lg"
+            className="flex h-[72px] shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:h-[76px] lg:text-headline-lg"
           >
-            {slide.title}
+            <span className="line-clamp-2">{slide.title}</span>
           </h2>
 
           <p
             data-hero-promo-desc
             data-hero-desc-slot
-            className="min-h-10 shrink-0 font-body text-body-md leading-relaxed text-[#356250] lg:min-h-[44px]"
+            className="h-[52px] shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] lg:h-[48px]"
           >
-            {slide.desc}
+            <span className="line-clamp-2">{slide.desc}</span>
           </p>
 
           <div
             data-hero-cta-row
-            className="flex min-h-10 w-full shrink-0 flex-wrap items-center gap-2 lg:min-h-[42px] lg:gap-2.5"
+            className="flex h-10 w-full shrink-0 flex-nowrap items-center gap-2 overflow-hidden lg:h-[42px] lg:gap-2.5"
           >
             <Link
               to={slide.cta.to}
