@@ -1,11 +1,14 @@
+import { useT } from "@/hooks/use-language";
+
 export function IntegrationsIllustration() {
+  const t = useT();
   return (
     <svg
       viewBox="0 0 360 220"
       direction="ltr"
       className="w-full max-w-[360px] h-auto"
       role="img"
-      aria-label="رسم توضيحي لمنظومة ربط التطبيقات مع COD YOU"
+      aria-label={t.integrations.illustrationAriaLabel}
     >
       <defs>
         <linearGradient id="hubBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
