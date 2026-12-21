@@ -84,6 +84,7 @@ const emptyForm = {
   product: "",
   amount: "",
   carrier: "Yalidine",
+  deliveryType: "home" as "home" | "stopdesk",
   notes: "",
 };
 
@@ -419,6 +420,7 @@ function OrdersPage() {
         product: form.product,
         amount: Number(form.amount) || 0,
         carrier: form.carrier,
+        delivery_type: form.deliveryType,
         status: "new",
         notes: form.notes,
         date: algeriaDateISO(),
@@ -1075,6 +1077,19 @@ function OrdersPage() {
                   </select>
                 </label>
               </div>
+              <label className="flex flex-col gap-1">
+                <span className="font-body text-label-md text-on-surface-variant">
+                  {lang === "ar" ? "نوع التوصيل" : lang === "fr" ? "Type de livraison" : "Delivery type"}
+                </span>
+                <select
+                  className={fieldClass}
+                  value={form.deliveryType}
+                  onChange={(event) => setForm({ ...form, deliveryType: event.target.value as "home" | "stopdesk" })}
+                >
+                  <option value="home">{lang === "ar" ? "إلى المنزل" : lang === "fr" ? "Domicile" : "Home delivery"}</option>
+                  <option value="stopdesk">{lang === "ar" ? "مكتب (Stop Desk)" : lang === "fr" ? "Bureau (Stop Desk)" : "Stop desk"}</option>
+                </select>
+              </label>
               <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
                   <span className="font-body text-label-md text-on-surface-variant">
@@ -1249,6 +1264,7 @@ function OrdersPage() {
                     <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{t.orders.commune}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{selectedOrder.commune || "—"}</div></div>
                   </div>
                   <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{t.orders.address}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{selectedOrder.address || "—"}</div></div>
+                  <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{lang === "ar" ? "نوع التوصيل" : lang === "fr" ? "Type de livraison" : "Delivery type"}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{(selectedOrder.delivery_type === "stopdesk" ? (lang === "ar" ? "مكتب (Stop Desk)" : lang === "fr" ? "Bureau (Stop Desk)" : "Stop desk") : (lang === "ar" ? "إلى المنزل" : lang === "fr" ? "Domicile" : "Home delivery"))}</div></div>
                 </div>
 
                 <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col gap-3">
