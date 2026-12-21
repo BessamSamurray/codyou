@@ -43,6 +43,7 @@ export interface TranslationBundle {
     pageLoadErrorDesc: string;
     notFoundTitle: string;
     notFoundDesc: string;
+    language: string;
   };
   search: {
     placeholder: string;
@@ -501,6 +502,7 @@ export interface TranslationBundle {
     sendUnauthorized: string;
     sendNetwork: string;
     sendRetry: string;
+    openBordereau: string;
   };
   products: {
     title: string;
@@ -1152,6 +1154,7 @@ export interface TranslationBundle {
     designCtaWooCommerce: string;
     designCtaZapier: string;
     designCtaChargily: string;
+    illustrationAriaLabel: string;
   };
   onboarding: {
     title: string;

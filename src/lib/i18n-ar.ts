@@ -443,6 +443,7 @@ const arBase = {
     sendUnauthorized: "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.",
     sendNetwork: "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.",
     sendRetry: "إعادة المحاولة",
+    openBordereau: "فتح البورديرو (PDF)",
   },
   products: {
     title: "المنتجات والمخزون",
@@ -1073,6 +1074,7 @@ const arExtras = {
     pageLoadErrorDesc: "حدث خطأ من جانبنا. يمكنك إعادة المحاولة أو العودة للرئيسية.",
     notFoundTitle: "الصفحة غير موجودة",
     notFoundDesc: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    language: "اللغة",
   },
   realtime: {
     offlineBanner: "أنت غير متصل. سيتم تحديث البيانات عند عودة الاتصال.",
@@ -1161,6 +1163,7 @@ const arExtras = {
     appZapierDesc: "أتمتة مخصصة وربط مع آلاف التطبيقات",
     appChargily: "Chargily Pay",
     appChargilyDesc: "الدفع المسبق عبر BaridiMob والذهبية",
+    illustrationAriaLabel: "رسم توضيحي لمنظومة ربط التطبيقات مع COD YOU",
   },
   settings: {
     subtitleWithStore: "تخصيص بيانات {store} وتفضيلات التأكيد والشحن",

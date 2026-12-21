@@ -445,6 +445,7 @@ const enBase = {
     sendUnauthorized: "Your session expired. Please sign in again.",
     sendNetwork: "Could not reach the server. Check your connection and try again.",
     sendRetry: "Retry",
+    openBordereau: "Open bordereau (PDF)",
   },
   products: {
     title: "Products & Stock",
@@ -1077,6 +1078,7 @@ const enExtras = {
     pageLoadErrorDesc: "Something went wrong on our end. You can try again or head back home.",
     notFoundTitle: "Page not found",
     notFoundDesc: "The page you're looking for doesn't exist or has been moved.",
+    language: "Language",
   },
   realtime: {
     offlineBanner: "You're offline. Data will refresh when the connection returns.",
@@ -1165,6 +1167,7 @@ const enExtras = {
     appZapierDesc: "Custom automation and integrations with thousands of apps",
     appChargily: "Chargily Pay",
     appChargilyDesc: "Advance payment via BaridiMob and Golden Money",
+    illustrationAriaLabel: "Illustration of the application integration system with COD YOU",
   },
   settings: {
     subtitleWithStore: "Customize {store}'s data and confirmation & shipping preferences",

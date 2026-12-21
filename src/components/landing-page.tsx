@@ -217,7 +217,7 @@ export function LandingPage() {
             <select
               value={lang}
               onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
-              aria-label={lang === "ar" ? "اللغة" : lang === "fr" ? "Langue" : "Language"}
+              aria-label={t.common.language}
               className="rounded-md border border-outline-variant bg-surface px-1.5 py-1 font-body text-label-sm text-on-surface-variant sm:px-2"
             >
               <option value="ar">AR</option>

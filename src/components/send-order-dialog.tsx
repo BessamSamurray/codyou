@@ -90,7 +90,7 @@ const CARRIER_LABELS: Record<string, string> = {
 };
 
 function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order: Order }) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const { storeId } = useAuth();
   const queryClient = useQueryClient();
   const [cityId, setCityId] = useState("");
@@ -402,7 +402,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
                 className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success"
               >
                 <span className="material-symbols-outlined text-[18px]">print</span>
-                {({ ar: "فتح البورديرو (PDF)", fr: "Ouvrir le bordereau (PDF)", en: "Open bordereau (PDF)" } as const)[lang] ?? "Open bordereau (PDF)"}
+                {t.orders.openBordereau}
               </button>
             )}
           </div>
