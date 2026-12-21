@@ -1,0 +1,66 @@
+name: Build Flutter iOS IPA (sideload)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "codyou-flutter/**"
+      - ".github/workflows/flutter-ipa.yml"
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    defaults:
+      run:
+        working-directory: codyou-flutter
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v3
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      # --no-codesign archives the .app but skips exportArchive, so the IPA is
+      # packaged by hand from the xcarchive (Flutter skips IPA generation).
+      - name: Build unsigned archive
+        run: flutter build ipa --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Runner.app not found at $APP_PATH"
+            find build -name "*.app" -type d || true
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r CodYou-unsigned.ipa Payload
+          ls -lh CodYou-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodYou-flutter-unsigned-ipa
+          path: codyou-flutter/CodYou-unsigned.ipa
+          if-no-files-found: error
