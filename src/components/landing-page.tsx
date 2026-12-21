@@ -38,7 +38,6 @@ function MaterialIcon({ name, className = "" }: { name: string; className?: stri
 export function LandingPage() {
   const { lang, setLang, t } = useLanguage();
   const arrow = lang === "ar" ? "arrow_back" : "arrow_forward";
-  const currency = lang === "ar" ? "دج" : "DA";
   const mapLabels = {
     ariaLabel: t.landing.mapAriaLabel,
     algiers: t.landing.cityAlgiers,
@@ -664,7 +663,7 @@ export function LandingPage() {
 
                     <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="whitespace-nowrap font-display text-headline-lg tabular-nums">
-                        {formatDA(plan.priceDzd, lang)} {currency}
+                        {formatDA(plan.priceDzd, lang)}
                       </span>
                       <span
                         className={`font-body text-body-md ${
