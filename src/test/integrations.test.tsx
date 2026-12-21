@@ -68,6 +68,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 import { Route as IntegrationsRoute } from "@/routes/integrations";
+import { supabase } from "@/integrations/supabase/client";
 
 function makeAuth(): AuthContextValue {
   return {
@@ -170,6 +171,89 @@ describe("Integrations page tabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "إغلاق" }));
 
     await waitFor(() => expect(screen.queryByText("إنشاء مفتاح API")).not.toBeInTheDocument());
+  });
+});
+
+describe("Marketplace import card", () => {
+  const invokeMock = supabase.functions.invoke as unknown as ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    for (const key of Object.keys(fakeTables)) delete fakeTables[key];
+    invokeMock.mockClear();
+    invokeMock.mockResolvedValue({
+      data: { source: "shopify", fetched: 3, created: 1, duplicates: 1, failed: 1, skipped: 0 },
+      error: null,
+    });
+  });
+
+  it("invokes marketplace-sync with Shopify credentials and shows the result", async () => {
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "Shopify" }));
+    await screen.findByText("عنوان الـ Webhook");
+
+    fireEvent.change(screen.getByPlaceholderText("your-store.myshopify.com"), {
+      target: { value: "test.myshopify.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("shpat_..."), {
+      target: { value: "shpat_tok" },
+    });
+
+    const button = screen.getByRole("button", { name: "استيراد الطلبات" });
+    expect(button).toBeEnabled();
+
+    fireEvent.click(button);
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("marketplace-sync", {
+        body: {
+          source: "shopify",
+          store_id: "store-1",
+          credentials: { shop_domain: "test.myshopify.com", access_token: "shpat_tok" },
+        },
+      }),
+    );
+
+    expect(await screen.findByText("تم إنشاء 1 · مكرر 1 · فشل 1 · متخطى 0")).toBeInTheDocument();
+  });
+
+  it("disables the button until the WooCommerce credentials are complete", async () => {
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "WooCommerce" }));
+    await screen.findByText("عنوان الـ Webhook");
+
+    const button = screen.getByRole("button", { name: "استيراد الطلبات" });
+    expect(button).toBeDisabled();
+
+    fireEvent.change(screen.getByPlaceholderText("https://your-store.com"), {
+      target: { value: "https://s.test" },
+    });
+    fireEvent.change(screen.getByLabelText("مفتاح المستهلك"), { target: { value: "ck" } });
+    fireEvent.change(screen.getByLabelText("سر المستهلك"), { target: { value: "sec" } });
+
+    expect(screen.getByRole("button", { name: "استيراد الطلبات" })).toBeEnabled();
+    expect(invokeMock).not.toHaveBeenCalled();
+  });
+
+  it("surfaces the error message when the import fails", async () => {
+    invokeMock.mockResolvedValueOnce({
+      data: null,
+      error: { context: new Response(JSON.stringify({ error: "creds expired" }), { status: 401 }) },
+    });
+
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "Shopify" }));
+    await screen.findByText("عنوان الـ Webhook");
+
+    fireEvent.change(screen.getByPlaceholderText("your-store.myshopify.com"), {
+      target: { value: "test.myshopify.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("shpat_..."), { target: { value: "shpat_tok" } });
+    fireEvent.click(screen.getByRole("button", { name: "استيراد الطلبات" }));
+
+    expect(await screen.findByText("creds expired")).toBeInTheDocument();
   });
 });
 
