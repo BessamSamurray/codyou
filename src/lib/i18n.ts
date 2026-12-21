@@ -44,6 +44,9 @@ export interface TranslationBundle {
     notFoundTitle: string;
     notFoundDesc: string;
     language: string;
+    languageArabic: string;
+    languageFrench: string;
+    languageEnglish: string;
   };
   search: {
     placeholder: string;
@@ -374,6 +377,7 @@ export interface TranslationBundle {
       chartDays: string;
       returnedShipments: string;
       markAllRead: string;
+      openNotificationCenter: string;
     };
     dailySummary: {
       button: string;
@@ -480,6 +484,18 @@ export interface TranslationBundle {
     wilayaUpdated: string;
     restockNote: string;
     noRestockNote: string;
+    statusStepReceived: string;
+    statusStepConfirm: string;
+    statusStepShip: string;
+    statusStepDeliver: string;
+    previousReturns: string;
+    noPreviousReturns: string;
+    sendTo: string;
+    deliveryAddress: string;
+    commune: string;
+    address: string;
+    statusLabel: string;
+    deliveryFee: string;
     sendToCarrier: string;
     sendTitle: string;
     sendHint: string;
@@ -1155,6 +1171,58 @@ export interface TranslationBundle {
     designCtaZapier: string;
     designCtaChargily: string;
     illustrationAriaLabel: string;
+  };
+  wilayaHeatmap: {
+    title: string;
+    subtitle: string;
+    metric: string;
+    orders: string;
+    revenue: string;
+    deliveryRate: string;
+    returnRate: string;
+    all: string;
+    noData: string;
+    top: string;
+    risk: string;
+    delivered: string;
+    returned: string;
+    mapLabels: {
+      ariaLabel: string;
+      algiers: string;
+      oran: string;
+      constantine: string;
+      bechar: string;
+      ouargla: string;
+      tindouf: string;
+      tamanrasset: string;
+    };
+  };
+  profitCalculator: {
+    title: string;
+    subtitle: string;
+    inputs: string;
+    breakdown: string;
+    sellingPrice: string;
+    productCost: string;
+    deliveryCost: string;
+    returnCost: string;
+    adCost: string;
+    ordersCount: string;
+    confirmationRate: string;
+    deliveryRate: string;
+    netProfit: string;
+    perDelivered: string;
+    perOrder: string;
+    margin: string;
+    confirmedOrders: string;
+    deliveredOrders: string;
+    returnedOrders: string;
+    breakEvenDelivery: string;
+    revenue: string;
+    productCosts: string;
+    deliveryCosts: string;
+    returnCosts: string;
+    adCosts: string;
   };
   onboarding: {
     title: string;

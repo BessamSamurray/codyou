@@ -291,9 +291,9 @@ export function DashboardShell({
       aria-label="Language"
       className="rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
     >
-      <option value="ar">العربية</option>
-      <option value="fr">Français</option>
-      <option value="en">English</option>
+      <option value="ar">{t.common.languageArabic}</option>
+      <option value="fr">{t.common.languageFrench}</option>
+      <option value="en">{t.common.languageEnglish}</option>
     </select>
   );
 

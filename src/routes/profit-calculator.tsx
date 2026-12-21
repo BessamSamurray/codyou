@@ -19,94 +19,9 @@ function num(value: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-const COPY = {
-  ar: {
-    title: "حاسبة ربح الدفع عند الاستلام",
-    subtitle: "احسب الربح الصافي، نقطة التعادل، وتأثير التأكيد والتوصيل على هامشك.",
-    inputs: "المدخلات",
-    breakdown: "التفاصيل",
-    sellingPrice: "سعر البيع (دج)",
-    productCost: "تكلفة المنتج (دج)",
-    deliveryCost: "تكلفة التوصيل (دج)",
-    returnCost: "تكلفة الإرجاع (دج)",
-    adCost: "تكلفة الإعلان لكل طلب (دج)",
-    ordersCount: "عدد الطلبات",
-    confirmationRate: "نسبة التأكيد (%)",
-    deliveryRate: "نسبة التوصيل (%)",
-    netProfit: "الربح الصافي",
-    perDelivered: "الربح لكل طلب مُسلَّم",
-    perOrder: "الربح لكل طلب",
-    margin: "هامش الربح",
-    confirmedOrders: "الطلبات المؤكدة",
-    deliveredOrders: "الطلبات المُسلَّمة",
-    returnedOrders: "الطلبات المرتجعة",
-    breakEvenDelivery: "نسبة توصيل التعادل",
-    revenue: "الإيراد",
-    productCosts: "تكلفة المنتجات",
-    deliveryCosts: "تكاليف التوصيل",
-    returnCosts: "تكاليف الإرجاع",
-    adCosts: "تكاليف الإعلانات",
-  },
-  fr: {
-    title: "Calculateur de profit COD",
-    subtitle:
-      "Calculez le profit net, le seuil de rentabilité et l'impact de la confirmation/livraison.",
-    inputs: "Entrées",
-    breakdown: "Détails",
-    sellingPrice: "Prix de vente (DA)",
-    productCost: "Coût produit (DA)",
-    deliveryCost: "Coût livraison (DA)",
-    returnCost: "Coût retour (DA)",
-    adCost: "Coût pub par commande (DA)",
-    ordersCount: "Nombre de commandes",
-    confirmationRate: "Taux de confirmation (%)",
-    deliveryRate: "Taux de livraison (%)",
-    netProfit: "Profit net",
-    perDelivered: "Profit par commande livrée",
-    perOrder: "Profit par commande",
-    margin: "Marge",
-    confirmedOrders: "Commandes confirmées",
-    deliveredOrders: "Commandes livrées",
-    returnedOrders: "Commandes retournées",
-    breakEvenDelivery: "Livraison au seuil",
-    revenue: "Revenu",
-    productCosts: "Coût produits",
-    deliveryCosts: "Coûts livraison",
-    returnCosts: "Coûts retours",
-    adCosts: "Coûts pub",
-  },
-  en: {
-    title: "COD Profit Calculator",
-    subtitle: "Estimate net profit, break-even, and how confirmation/delivery affect your margin.",
-    inputs: "Inputs",
-    breakdown: "Breakdown",
-    sellingPrice: "Selling price (DZD)",
-    productCost: "Product cost (DZD)",
-    deliveryCost: "Delivery cost (DZD)",
-    returnCost: "Return cost (DZD)",
-    adCost: "Ad cost per order (DZD)",
-    ordersCount: "Orders count",
-    confirmationRate: "Confirmation rate (%)",
-    deliveryRate: "Delivery rate (%)",
-    netProfit: "Net profit",
-    perDelivered: "Profit per delivered order",
-    perOrder: "Profit per order",
-    margin: "Margin",
-    confirmedOrders: "Confirmed orders",
-    deliveredOrders: "Delivered orders",
-    returnedOrders: "Returned orders",
-    breakEvenDelivery: "Break-even delivery rate",
-    revenue: "Revenue",
-    productCosts: "Product costs",
-    deliveryCosts: "Delivery costs",
-    returnCosts: "Return costs",
-    adCosts: "Ad costs",
-  },
-} as const;
-
 function ProfitCalculatorPage() {
-  const { lang } = useLanguage();
-  const copy = COPY[lang] ?? COPY.ar;
+  const { t } = useLanguage();
+  const copy = t.profitCalculator;
   const [sellingPrice, setSellingPrice] = useState("3500");
   const [productCost, setProductCost] = useState("1200");
   const [deliveryCost, setDeliveryCost] = useState("600");
