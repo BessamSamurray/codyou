@@ -345,9 +345,9 @@ function ShipmentsPage() {
                       Bordereau
                     </button>
                   ) : null}
-                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary">{t.shipments.ship}</button>
-                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container">{t.shipments.deliver}</button>
-                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.shipments.return}</button>
+                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} disabled={updateShipment.isPending} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary disabled:opacity-60">{t.shipments.ship}</button>
+                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} disabled={updateShipment.isPending} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container disabled:opacity-60">{t.shipments.deliver}</button>
+                  <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} disabled={updateShipment.isPending} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60">{t.shipments.return}</button>
                 </div>
               </article>
             ))}
@@ -401,9 +401,9 @@ function ShipmentsPage() {
                           Bordereau
                         </button>
                   ) : null}
-                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary">{t.shipments.ship}</button>
-                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container">{t.shipments.deliver}</button>
-                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.shipments.return}</button>
+                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "shipped" })} disabled={updateShipment.isPending} className="rounded-md bg-primary px-2.5 py-1.5 font-headline text-label-sm text-on-primary disabled:opacity-60">{t.shipments.ship}</button>
+                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })} disabled={updateShipment.isPending} className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container disabled:opacity-60">{t.shipments.deliver}</button>
+                        <button type="button" onClick={() => updateShipment.mutate({ id: s.id, status: "returned" })} disabled={updateShipment.isPending} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60">{t.shipments.return}</button>
                       </div>
                     </td>
                   </tr>
