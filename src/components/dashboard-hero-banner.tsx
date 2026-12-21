@@ -300,7 +300,7 @@ export function DashboardHeroBanner({
                       ? "translate-x-0 scale-100 opacity-100"
                       : "pointer-events-none -translate-x-4 scale-95 opacity-0"
                   }`}
-                />
+                 decoding="async" loading="lazy"/>
               );
             })}
           </div>

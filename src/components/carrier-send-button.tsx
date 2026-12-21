@@ -164,7 +164,7 @@ export function CarrierSendButton({
       {...props}
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/10">
-        <img src={style!.logo} alt={name} className="h-full w-full object-cover" loading="lazy" />
+        <img src={style!.logo} alt={name} className="h-full w-full object-cover" loading="lazy"  decoding="async" />
       </span>
       <span className="flex flex-col leading-tight">
         <span className={`text-[10px] font-medium ${style!.subClass}`}>{subtitle}</span>

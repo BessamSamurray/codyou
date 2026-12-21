@@ -276,7 +276,7 @@ function AuthPage() {
                 src={LOGIN_LOGO_DATA_URI}
                 alt="COD YOU"
                 className="h-10 w-10 shrink-0 object-contain"
-              />
+               decoding="async" loading="lazy"/>
               <span
                 className="font-headline text-title-lg text-on-surface"
                 data-design-text-token="title-lg"
@@ -609,6 +609,8 @@ function AuthPage() {
                 src={_img.src}
                 alt={idx === 0 ? t.auth.loginHero1Alt : idx === 1 ? t.auth.loginHero2Alt : idx === 2 ? t.auth.loginHero3Alt : t.auth.loginHero4Alt}
                 data-slide-img={idx}
+                loading="eager"
+                decoding="async"
                 onError={(e) => {
                   const el = e.currentTarget;
                   if (el.dataset["fallbackApplied"]) return;
