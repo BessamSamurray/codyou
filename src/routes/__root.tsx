@@ -156,13 +156,15 @@ function RootShell({ children }: { children: ReactNode }) {
 function RouteTransition() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
-  // Soft enter transition without dropping to transparent (avoids white flash between pages).
+  // Fade + slide transition between pages so route changes feel like one
+  // continuous app instead of hard content swaps.
   return (
     <motion.div
       key={location.pathname}
-      initial={reduceMotion ? false : { opacity: 0.96 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.14, ease: "easeOut" }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduceMotion ? false : { opacity: 0, y: -10 }}
+      transition={{ duration: 0.28, ease: "easeOut" }}
     >
       <Outlet />
     </motion.div>

@@ -12,6 +12,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { DashboardHeroBanner } from "@/components/dashboard-hero-banner";
 import { CarrierTile } from "@/components/carrier-logo";
+import { MeshBackground } from "@/components/mesh-background";
 const SendOrderDialog = lazy(() =>
   import("@/components/send-order-dialog").then((module) => ({
     default: module.SendOrderDialog,
@@ -201,11 +202,7 @@ export function AttentionCard({ item }: { item: AttentionItem }) {
   return (
     <article
       data-tone={item.tone}
-      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm rounded-xl border p-4 shadow-sm ${
-        isZero
-          ? "border-outline-variant bg-surface-container-low text-on-surface-variant opacity-70"
-          : "border-outline-variant bg-surface-container-lowest"
-      }`}
+      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm rounded-xl border cod-glass p-4 ${isZero ? "opacity-70 text-on-surface-variant" : ""}`}
     >
       <div className="flex items-start justify-between gap-gutter-sm">
         <div className="min-w-0">
@@ -291,7 +288,7 @@ export function KpiCard({
   );
 
   const className =
-    "flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low";
+    "flex flex-col gap-gutter-sm rounded-xl border cod-glass p-4 transition-colors hover:bg-surface-container-low";
   if (to) {
     return (
       <Link to={to} onClick={onClick} className={className}>
@@ -412,7 +409,7 @@ export function WelcomeChecklist({
   return (
     <section
       aria-label={t.dashboard.welcomeTasks}
-      className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
+      className="rounded-xl border cod-glass p-5"
     >
       <div className="flex flex-col gap-gutter-lg sm:flex-row sm:items-start">
         {showIllustration && (
@@ -535,7 +532,7 @@ function StatusFlowCard({
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border cod-glass p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.orderFlow}</h2>
       <div
         dir="ltr"
@@ -616,7 +613,7 @@ export function PendingOrderCard({
   const phone = String(order.phone ?? "").trim();
 
   return (
-    <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+    <article className="flex flex-col gap-gutter-sm rounded-xl border cod-glass p-4">
       <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
         <div className="flex flex-wrap items-center gap-gutter-sm">
           <span dir="ltr" className="font-mono text-mono-md text-on-surface tabular-nums">
@@ -715,7 +712,7 @@ export function PendingOrderCard({
 function CollectionCard({ summary, copy }: { summary: CollectionSummary; copy: MorningCopy }) {
   const carriers: CarrierPending[] = summary.carriers.slice(0, 4);
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="flex flex-col gap-gutter-md rounded-xl border cod-glass p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.collection}</h2>
       <div className="flex items-center justify-between gap-gutter-md">
         <span className="font-body text-label-md text-on-surface-variant">{copy.collected}</span>
@@ -757,7 +754,7 @@ function CollectionCard({ summary, copy }: { summary: CollectionSummary; copy: M
 
 function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: MorningCopy }) {
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="flex flex-col gap-gutter-md rounded-xl border cod-glass p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.topProducts}</h2>
       {rows.length ? (
         <ul className="flex flex-col gap-gutter-md">
@@ -816,7 +813,7 @@ function TodaysTasksCard({
 }) {
   const pending = tasks.filter((task) => task.count > 0);
   return (
-    <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="rounded-xl border cod-glass p-5 shadow-sm">
       <div className="flex items-start justify-between gap-gutter-md">
         <div>
           <h2 className="font-headline text-title-lg text-on-surface">{t.dashboard.todayTasks}</h2>
@@ -879,7 +876,7 @@ function TodaysTasksCard({
 
 function ActivityTimeline({ activities, copy }: { activities: ActivityItem[]; copy: MorningCopy }) {
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="flex flex-col gap-gutter-md rounded-xl border cod-glass p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.latestActivity}</h2>
       {activities.length ? (
         <ol className="flex flex-col gap-gutter-md">
@@ -1343,7 +1340,8 @@ function DashboardPage() {
   if (!dashboardReady) {
     return (
       <DashboardShell storeLabel={headerStoreLabel}>
-        <div className="flex flex-col gap-gutter-xl">
+        <MeshBackground>
+          <div className="flex flex-col gap-gutter-xl">
           <Skeleton className="h-16 w-2/3" />
           <section className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
@@ -1361,6 +1359,7 @@ function DashboardPage() {
           </section>
           <Skeleton className="h-96" />
         </div>
+        </MeshBackground>
       </DashboardShell>
     );
   }
@@ -1369,7 +1368,8 @@ function DashboardPage() {
     <DashboardShell
       storeLabel={headerStoreLabel}
     >
-      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+      <MeshBackground>
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="min-w-0">
           <h1 className="truncate font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
             {copy.greeting.replace("{name}", merchantName)}
@@ -1384,7 +1384,7 @@ function DashboardPage() {
             onClick={() => setSummaryOpen(true)}
             aria-label={t.dashboard.dailySummary.button}
             title={t.dashboard.dailySummary.button}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border cod-glass px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
           >
             <span className="material-symbols-outlined text-[18px]">summarize</span>
             <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
@@ -1456,7 +1456,7 @@ function DashboardPage() {
           ) : (
             <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
               {notifications.alerts.slice(0, 4).map((item) => (
-                <Link key={item.id} to={item.to} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low">
+                <Link key={item.id} to={item.to} className="rounded-xl border cod-glass p-4 shadow-sm transition-colors hover:bg-surface-container-low">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-headline text-headline-md text-on-surface tabular-nums">{item.count}</p>
@@ -1515,7 +1515,7 @@ function DashboardPage() {
               </Link>
             </div>
             {ordersLoading ? (
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+              <div className="rounded-xl border cod-glass p-6 text-center font-body text-body-md text-on-surface-variant">
                 {t.common.loading}
               </div>
             ) : pendingOrders.length ? (
@@ -1564,6 +1564,7 @@ function DashboardPage() {
           />
         ) : null}
       </Suspense>
+      </MeshBackground>
     </DashboardShell>
   );
 }

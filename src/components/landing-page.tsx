@@ -4,6 +4,7 @@ import { BRAND_NAME, formatDA } from "@/lib/coddz";
 import { PLANS } from "@/config/plans";
 import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
 import { HeroLottie } from "@/components/hero-lottie";
+import { MeshBackground } from "@/components/mesh-background";
 
 const ASSETS = {
   logo: "/images/stitch/logo.svg",
@@ -276,10 +277,11 @@ export function LandingPage() {
       </header>
 
       <main className="w-full flex-1">
+        <MeshBackground />
         <section className="relative overflow-hidden border-b border-outline-variant bg-linear-to-b from-primary-container/25 via-surface to-surface">
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-12">
             <div className="flex flex-col gap-5 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 self-start rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 py-1.5 shadow-sm">
+              <div className="inline-flex items-center gap-2 self-start rounded-full border cod-glass px-3.5 py-1.5">
                 <span className="h-2 w-2 rounded-full bg-accent" />
                 <span className="font-headline text-label-sm text-primary">
                   {t.landing.heroEyebrow}
@@ -306,7 +308,7 @@ export function LandingPage() {
                 </Link>
                 <a
                   href="#workflow"
-                  className="inline-flex items-center justify-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-3.5 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+                  className="inline-flex items-center justify-center gap-2 rounded-md border cod-glass px-5 py-3.5 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
                 >
                   <MaterialIcon name="play_circle" className="text-[18px] text-primary" />
                   <span>{t.landing.heroHowItWorks}</span>
@@ -317,7 +319,7 @@ export function LandingPage() {
                 {stats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 shadow-sm"
+                    className="flex items-center gap-2 rounded-lg border cod-glass px-3 py-2.5"
                   >
                     <MaterialIcon name={stat.icon} className="shrink-0 text-[18px] text-primary" />
                     <span className="font-headline text-label-sm text-on-surface">
@@ -340,7 +342,7 @@ export function LandingPage() {
                 />
               </div>
 
-              <div className="mt-3 flex w-full items-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-3.5 shadow-md lg:absolute lg:-start-4 lg:top-8 lg:mt-0 lg:w-64">
+              <div className="mt-3 flex w-full items-center gap-3 rounded-lg border cod-glass p-3.5 lg:absolute lg:-start-4 lg:top-8 lg:mt-0 lg:w-64">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
                   <MaterialIcon name="check_circle" className="text-[20px]" />
                 </span>
@@ -359,7 +361,7 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="mt-3 flex w-full items-center justify-between gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-md lg:absolute lg:end-4 lg:-bottom-2 lg:mt-0 lg:w-72">
+              <div className="mt-3 flex w-full items-center justify-between gap-5 rounded-xl border cod-glass p-4 lg:absolute lg:end-4 lg:-bottom-2 lg:mt-0 lg:w-72">
                 <div className="flex flex-col gap-0.5">
                   <span className="font-body text-label-sm text-on-surface-variant">
                     {t.landing.heroNetProfit}
@@ -414,7 +416,7 @@ export function LandingPage() {
             {spotlights.map((spotlight) => (
               <article
                 key={spotlight.title}
-                className="grid grid-cols-1 items-center gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:grid-cols-12"
+                className="grid grid-cols-1 items-center gap-5 rounded-2xl border cod-glass p-6 sm:grid-cols-12"
               >
                 <div className="flex flex-col gap-2 sm:col-span-7">
                   <span
@@ -447,7 +449,7 @@ export function LandingPage() {
             {features.map((feature) => (
               <article
                 key={feature.title}
-                className="flex h-full items-start justify-between gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
+                className="flex h-full items-start justify-between gap-3 rounded-xl border cod-glass p-5"
               >
                 <div className="flex flex-col gap-1">
                   <h3 className="font-headline text-title-md text-on-surface">{feature.title}</h3>

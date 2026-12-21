@@ -289,7 +289,7 @@ export function DashboardShell({
       value={lang}
       onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
       aria-label="Language"
-      className="rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
+      className="rounded-md border cod-glass px-2 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
     >
       <option value="ar">{t.common.languageArabic}</option>
       <option value="fr">{t.common.languageFrench}</option>
@@ -324,7 +324,7 @@ export function DashboardShell({
             onNavigate?.();
             void handleSignOut();
           }}
-          className="absolute bottom-full start-0 mb-2 flex w-full items-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface shadow-md transition-colors hover:bg-surface-container-low"
+          className="absolute bottom-full start-0 mb-2 flex w-full items-center gap-2 rounded-md border cod-glass px-3 py-2 font-body text-body-md text-on-surface transition-colors hover:bg-surface-container-low"
         >
           <span className="material-symbols-outlined text-[18px]">logout</span>
           {t.nav.signOut}
@@ -337,7 +337,7 @@ export function DashboardShell({
     <div className="min-h-screen bg-surface font-body text-on-surface">
       <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 lg:grid-cols-[92px_minmax(0,1fr)]">
         {/* Desktop sidebar: Stitch compact icon rail */}
-        <aside className="sticky top-0 hidden h-screen flex-col justify-between gap-4 border-l border-outline-variant bg-surface-container-lowest px-2.5 py-5 lg:flex">
+        <aside className="sticky top-0 hidden h-screen flex-col justify-between gap-4 border-l cod-glass px-2.5 py-5 lg:flex">
           <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-5">
             <Link
               to="/dashboard"
@@ -387,7 +387,7 @@ export function DashboardShell({
                   type="button"
                   onClick={() => setMenuOpen(true)}
                   aria-label={t.nav.more}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[20px]">menu</span>
                 </button>
@@ -407,7 +407,7 @@ export function DashboardShell({
                   type="button"
                   onClick={handleNotificationsOpen}
                   aria-label={t.dashboard.morning.notifications}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[20px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
@@ -421,9 +421,9 @@ export function DashboardShell({
                   type="button"
                   onClick={() => void handleSignOut()}
                   aria-label={t.nav.signOut}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-                >
-                  <span className="material-symbols-outlined text-[20px]">logout</span>
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
+              >
+                <span className="material-symbols-outlined text-[20px]">logout</span>
                 </button>
               </div>
             </div>
@@ -459,7 +459,7 @@ export function DashboardShell({
                   type="button"
                   onClick={handleNotificationsOpen}
                   aria-label={t.dashboard.morning.notifications}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low shrink-0"
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full cod-glass text-on-surface border hover:bg-surface-container-low shrink-0"
                 >
                   <span className="material-symbols-outlined text-[20px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
@@ -473,7 +473,7 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-surface-container-low"
+                  className="inline-flex items-center gap-1.5 rounded-md border cod-glass px-3.5 py-2.5 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-surface-container-low"
                 >
                   <span className="material-symbols-outlined text-[18px]">logout</span>
                   {t.nav.signOut}
@@ -529,7 +529,7 @@ export function DashboardShell({
       <nav
         data-mobile-bottom-nav
         aria-label={t.nav.bottomNav}
-        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t cod-glass px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
       >
         {NAV.filter((item) => item.mobile).map((item) => {
           const active = pathname === item.to;
@@ -590,7 +590,7 @@ export function DashboardShell({
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.home}
-            className={`absolute inset-y-0 flex w-72 max-w-[85%] flex-col justify-between gap-gutter-xl border-outline-variant bg-surface-container-lowest p-5 shadow-xl ${
+            className={`absolute inset-y-0 flex w-72 max-w-[85%] flex-col justify-between gap-gutter-xl cod-glass p-5 ${
               lang === "ar" ? "right-0 border-l" : "left-0 border-r"
             }`}
           >
@@ -634,7 +634,7 @@ export function DashboardShell({
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.more}
-            className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-outline-variant bg-surface-container-lowest px-5 pb-24 pt-3 shadow-xl"
+            className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t cod-glass px-5 pb-24 pt-3"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-outline-variant" />
             <header className="flex items-center justify-between gap-gutter-sm">

@@ -10,7 +10,7 @@ export function EmptyState({
   illustration?: IllustrationName;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest px-6 py-12 text-center shadow-sm">
+    <div className="flex flex-col items-center justify-center gap-gutter-md rounded-xl border cod-glass px-6 py-12 text-center">
       <div className="animate-float-soft">
         <Illustration name={illustration} className="h-32 w-44" />
       </div>

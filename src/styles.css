@@ -405,6 +405,14 @@
 @utility cod-gradient {
   background: var(--gradient-brand);
 }
+
+@utility cod-glass {
+  background-color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
 /* 3D operation-card loading screen */
 .cards-stage-3d {
   perspective: 1100px;
@@ -467,6 +475,23 @@
 
 .animate-float-soft {
   animation: floatSoft 3.2s ease-in-out infinite;
+}
+
+@keyframes mesh-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(14px, -12px);
+  }
+  66% {
+    transform: translate(-10px, 18px);
+  }
+}
+
+.animate-mesh-float {
+  animation: mesh-float 14s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
