@@ -125,12 +125,18 @@ function ConfirmationPage() {
       { id, result: "answered" },
       {
         onSuccess: () => {
-          toast.success(t.confirmation.orderConfirmed);
-          void fireSuccessConfetti();
+          updateStatus.mutate(
+            { id, status: "confirmed" },
+            {
+              onSuccess: () => {
+                toast.success(t.confirmation.orderConfirmed);
+                void fireSuccessConfetti();
+              },
+            },
+          );
         },
       },
     );
-    updateStatus.mutate({ id, status: "confirmed" });
   };
   const handlePostpone = (id: string) => {
     recordConfirmation.mutate(
@@ -147,9 +153,15 @@ function ConfirmationPage() {
   const handleRefuse = (id: string) => {
     recordConfirmation.mutate(
       { id, result: "refused" },
-      { onSuccess: () => toast(t.confirmation.orderRefused) },
+      {
+        onSuccess: () => {
+          updateStatus.mutate(
+            { id, status: "canceled" },
+            { onSuccess: () => toast(t.confirmation.orderRefused) },
+          );
+        },
+      },
     );
-    updateStatus.mutate({ id, status: "canceled" });
   };
 
   return (

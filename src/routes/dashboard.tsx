@@ -919,6 +919,7 @@ function DashboardPage() {
 
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
+  const notifications = useNotifications();
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
@@ -1443,12 +1444,34 @@ function DashboardPage() {
         />
 
         <section ref={attentionRef} className="flex flex-col gap-gutter-md">
-          <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
-          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
-            {attentionItems.map((item) => (
-              <AttentionCard key={item.key} item={item} />
-            ))}
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
+            <Link to="/notifications" className="font-headline text-label-md text-primary hover:underline">
+              {{ ar: "فتح مركز الإشعارات", fr: "Ouvrir le centre", en: "Open notification center" }[lang] ?? "Open notification center"}
+            </Link>
           </div>
+          {notifications.alerts.length === 0 ? (
+            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-body text-body-md text-on-surface-variant">
+              {t.dashboard.morning.allClear}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+              {notifications.alerts.slice(0, 4).map((item) => (
+                <Link key={item.id} to={item.to} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-headline text-headline-md text-on-surface tabular-nums">{item.count}</p>
+                      <p className="mt-0.5 truncate font-body text-label-md text-on-surface-variant">{item.title}</p>
+                      <p className="mt-1 line-clamp-2 font-body text-label-sm text-on-surface-variant">{item.description}</p>
+                    </div>
+                    <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.severity === "error" ? "bg-error-container text-error" : item.severity === "warning" ? "bg-warning-container text-warning" : "bg-primary-container text-primary"}`}>
+                      <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
