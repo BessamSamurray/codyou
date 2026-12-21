@@ -815,6 +815,7 @@ const arBase = {
     blacklistSince: "أُضيف في",
     removeFromBlacklist: "إزالة من القائمة السوداء",
     blacklistRemoved: "تمت الإزالة من القائمة السوداء",
+    viewOrders: "عرض طلبات الزبون",
   },
   team: {
     title: "الفريق",

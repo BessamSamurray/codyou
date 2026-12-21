@@ -876,6 +876,7 @@ export interface TranslationBundle {
     blacklistSince: string;
     removeFromBlacklist: string;
     blacklistRemoved: string;
+    viewOrders: string;
   };
   team: {
     title: string;

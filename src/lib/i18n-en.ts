@@ -818,6 +818,7 @@ const enBase = {
     blacklistSince: "Added on",
     removeFromBlacklist: "Remove from blacklist",
     blacklistRemoved: "Removed from blacklist",
+    viewOrders: "View orders",
   },
   team: {
     title: "Team",

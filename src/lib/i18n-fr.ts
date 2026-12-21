@@ -827,6 +827,7 @@ const frBase = {
     blacklistSince: "Ajouté le",
     removeFromBlacklist: "Retirer de la liste noire",
     blacklistRemoved: "Retiré de la liste noire",
+    viewOrders: "Voir les commandes",
   },
   team: {
     title: "Équipe",

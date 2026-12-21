@@ -308,9 +308,22 @@ function CustomersPage() {
                         {segmentLabel(seg, lang)}
                       </span>
                       <Money value={c.total} className="font-headline text-title-md text-primary" />
-                      <span className="font-body text-label-sm text-on-surface-variant">
-                        {t.customers.ordersCount.replace("{count}", String(c.orders))}
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <span className="font-body text-label-sm text-on-surface-variant">
+                          {t.customers.ordersCount.replace("{count}", String(c.orders))}
+                        </span>
+                        <a
+                          href="#"
+                          onClick={(event) => {
+                            event.preventDefault();
+                            setSelectedKey(c.key);
+                          }}
+                          className="text-xs font-body text-primary underline-offset-2 hover:decoration-primary underline decoration-transparent transition-colors"
+                          aria-label={`${t.customers.viewOrders} ${c.name || c.phone}`}
+                        >
+                          {t.customers.viewOrders}
+                        </a>
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center justify-between border-t border-outline-variant pt-2 text-on-surface-variant">
