@@ -337,6 +337,30 @@
     visibility: hidden !important;
   }
 
+  /* Custom scrollbar: thin, emerald thumb, hidden track. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-accent);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-primary);
+  }
+
   /* Unified Shopify-like typography across Arabic/French/English. */
   html[lang="ar"],
   html[lang="fr"],
