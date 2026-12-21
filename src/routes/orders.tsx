@@ -925,11 +925,7 @@ function OrdersPage() {
                             <CarrierSendButton
                               carrierKey={order.carrier}
                               carrierName={order.carrier}
-                              subtitle={
-                                ({ ar: "إرسال إلى", fr: "Envoyer vers", en: "Send to" } as const)[
-                                  lang
-                                ] ?? "Send to"
-                              }
+                              subtitle={t.orders.sendTo}
                               onClick={() => setSendOrderId(order.id)}
                             />
                           )}
@@ -1161,10 +1157,10 @@ function OrdersPage() {
           return (map[selectedOrder.status] ?? 0) === step;
         };
         const steps = [
-          { n: 1, label: lang === "ar" ? "وصل الطلب" : lang === "fr" ? "Reçue" : "Received" },
-          { n: 2, label: lang === "ar" ? "تأكيد" : lang === "fr" ? "Confirmation" : "Confirm" },
-          { n: 3, label: lang === "ar" ? "شحن" : lang === "fr" ? "Expédition" : "Ship" },
-          { n: 4, label: lang === "ar" ? "تسليم" : lang === "fr" ? "Livraison" : "Deliver" },
+          { n: 1, label: t.orders.statusStepReceived },
+          { n: 2, label: t.orders.statusStepConfirm },
+          { n: 3, label: t.orders.statusStepShip },
+          { n: 4, label: t.orders.statusStepDeliver },
         ];
         const returnsCount = Number(selectedOrder.flags?.previous_returns ?? 0);
         return (
@@ -1231,7 +1227,7 @@ function OrdersPage() {
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2">
                         <span className="material-symbols-outlined text-[18px] text-primary" style={{fontVariationSettings: "'FILL' 1"}}>verified_user</span>
-                        <span className="font-headline text-label-md text-on-primary-container">{returnsCount > 0 ? (lang === "ar" ? `مرتجعات سابقة: ${returnsCount}` : lang === "fr" ? `Retours précédents: ${returnsCount}` : `Previous returns: ${returnsCount}`) : (lang === "ar" ? "لا توجد مرتجعات سابقة" : lang === "fr" ? "Aucun retour précédent" : "No previous returns")}</span>
+                        <span className="font-headline text-label-md text-on-primary-container">{returnsCount > 0 ? `${t.orders.previousReturns}: ${returnsCount}` : t.orders.noPreviousReturns}</span>
                       </div>
                       <span className="font-body text-label-sm text-on-primary-container">{wilayaLabel(selectedOrder.wilaya, lang as import("@/lib/coddz").Lang)}{selectedOrder.commune ? ` • ${selectedOrder.commune}` : ""}</span>
                     </div>
@@ -1239,20 +1235,20 @@ function OrdersPage() {
                   </div>
                   {canSendToCarrier(selectedOrder) && (
                     <div className="flex justify-start">
-                      <CarrierSendButton carrierKey={selectedOrder.carrier} carrierName={selectedOrder.carrier} subtitle={({ ar: "إرسال إلى", fr: "Envoyer vers", en: "Send to" } as const)[lang] ?? "Send to"} onClick={() => setSendOrderId(selectedOrder.id)} />
+                      <CarrierSendButton carrierKey={selectedOrder.carrier} carrierName={selectedOrder.carrier} subtitle={t.orders.sendTo} onClick={() => setSendOrderId(selectedOrder.id)} />
                     </div>
                   )}
                 </div>
 
                 <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col gap-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-headline text-title-md text-on-surface"><span className="material-symbols-outlined text-[19px] text-primary">location_on</span><span>{lang === "ar" ? "عنوان التوصيل" : lang === "fr" ? "Adresse de livraison" : "Delivery address"}</span></span>
+                    <span className="inline-flex items-center gap-1.5 font-headline text-title-md text-on-surface"><span className="material-symbols-outlined text-[19px] text-primary">location_on</span><span>{t.orders.deliveryAddress}</span></span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{t.orders.wilaya}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{wilayaLabel(selectedOrder.wilaya, lang as import("@/lib/coddz").Lang)}</div></div>
-                    <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{(t.orders as any).commune ?? (lang === "ar" ? "البلدية" : lang === "fr" ? "Commune" : "Commune")}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{selectedOrder.commune || "—"}</div></div>
+                    <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{t.orders.commune}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{selectedOrder.commune || "—"}</div></div>
                   </div>
-                  <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{(t.orders as any).address ?? (lang === "ar" ? "العنوان" : lang === "fr" ? "Adresse" : "Address")}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{selectedOrder.address || "—"}</div></div>
+                  <div className="flex flex-col gap-1"><span className="font-body text-label-sm text-on-surface-variant">{t.orders.address}</span><div className="rounded-md bg-surface border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">{selectedOrder.address || "—"}</div></div>
                 </div>
 
                 <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col gap-3">
@@ -1263,12 +1259,12 @@ function OrdersPage() {
                       </div>
                       <div className="flex flex-col">
                         <h3 className="font-headline text-title-md text-on-surface leading-snug">{selectedOrder.product}</h3>
-                        <span className="font-body text-label-sm text-on-surface-variant">{(t.orders as any).status ?? (lang === "ar" ? "الحالة" : lang === "fr" ? "Statut" : "Status")}: {t.status[selectedOrder.status]}</span>
+                        <span className="font-body text-label-sm text-on-surface-variant">{t.orders.statusLabel}: {t.status[selectedOrder.status]}</span>
                       </div>
                     </div>
                     <div className="flex flex-col items-end shrink-0">
                       <span className="font-headline text-title-lg text-on-surface tabular-nums"><Money value={selectedOrder.amount} /></span>
-                      {selectedOrder.delivery_price != null && <span className="font-body text-label-sm text-on-surface-variant">{(t.orders as any).deliveryFee ?? (lang === "ar" ? "سعر التوصيل" : lang === "fr" ? "Frais de livraison" : "Delivery fee")}: <Money value={selectedOrder.delivery_price ?? 0} /></span>}
+                      {selectedOrder.delivery_price != null && <span className="font-body text-label-sm text-on-surface-variant">{t.orders.deliveryFee}: <Money value={selectedOrder.delivery_price ?? 0} /></span>}
                     </div>
                   </div>
                   <div className="flex items-center justify-between font-headline text-title-md text-on-surface">
@@ -1312,7 +1308,7 @@ function OrdersPage() {
                 </section>
 
                 <section className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
-                  <h3 className="font-headline text-title-md text-on-surface mb-3">{(t.orders as any).status ?? (lang === "ar" ? "الحالة" : lang === "fr" ? "Statut" : "Status")}</h3>
+                  <h3 className="font-headline text-title-md text-on-surface mb-3">{t.orders.statusLabel}</h3>
                   <div className="flex flex-wrap gap-gutter-sm">
                     {(["confirmed", "shipped", "delivered", "canceled"] as const).map((st) => (
                       <button key={st} type="button" onClick={() => updateStatus.mutate({ id: selectedOrder.id, status: st })} disabled={updateStatus.isPending} className="rounded-md bg-surface-container-low px-3 py-1.5 font-headline text-label-sm text-on-surface transition-colors hover:bg-surface-container disabled:opacity-60">{t.status[st]}</button>

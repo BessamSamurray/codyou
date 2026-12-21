@@ -1447,7 +1447,7 @@ function DashboardPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
             <Link to="/notifications" className="font-headline text-label-md text-primary hover:underline">
-              {{ ar: "فتح مركز الإشعارات", fr: "Ouvrir le centre", en: "Open notification center" }[lang] ?? "Open notification center"}
+              {t.dashboard.morning.openNotificationCenter}
             </Link>
           </div>
           {notifications.alerts.length === 0 ? (

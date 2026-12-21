@@ -18,94 +18,13 @@ export const Route = createFileRoute("/wilaya-heatmap")({
 
 type Metric = "orders" | "revenue" | "deliveryRate" | "returnRate";
 
-const COPY = {
-  ar: {
-    title: "خريطة أداء الولايات",
-    subtitle: "شاهد أين تتركز الطلبات والإيرادات والتوصيل والإرجاع حسب الولاية.",
-    metric: "المؤشر",
-    orders: "الطلبات",
-    revenue: "الإيراد",
-    deliveryRate: "نسبة التوصيل",
-    returnRate: "نسبة الإرجاع",
-    all: "كل الولايات",
-    noData: "لا توجد بيانات كافية بعد.",
-    top: "الأعلى",
-    risk: "الأكثر خطورة",
-    delivered: "مسلّم",
-    returned: "مرتجع",
-  },
-  fr: {
-    title: "Carte des wilayas",
-    subtitle: "Visualisez les commandes, revenus, livraisons et retours par wilaya.",
-    metric: "Indicateur",
-    orders: "Commandes",
-    revenue: "Revenu",
-    deliveryRate: "Taux de livraison",
-    returnRate: "Taux de retour",
-    all: "Toutes les wilayas",
-    noData: "Pas encore assez de données.",
-    top: "Meilleures",
-    risk: "À risque",
-    delivered: "Livrées",
-    returned: "Retournées",
-  },
-  en: {
-    title: "Wilaya Heatmap",
-    subtitle: "See where orders, revenue, delivery and returns concentrate by wilaya.",
-    metric: "Metric",
-    orders: "Orders",
-    revenue: "Revenue",
-    deliveryRate: "Delivery rate",
-    returnRate: "Return rate",
-    all: "All wilayas",
-    noData: "Not enough data yet.",
-    top: "Top",
-    risk: "Risk",
-    delivered: "Delivered",
-    returned: "Returned",
-  },
-} as const;
-
-const MAP_LABELS = {
-  ar: {
-    ariaLabel: "خريطة الجزائر للطلبات",
-    algiers: "الجزائر",
-    oran: "وهران",
-    constantine: "قسنطينة",
-    bechar: "بشار",
-    ouargla: "ورقلة",
-    tindouf: "تندوف",
-    tamanrasset: "تمنراست",
-  },
-  fr: {
-    ariaLabel: "Carte des commandes en Algérie",
-    algiers: "Alger",
-    oran: "Oran",
-    constantine: "Constantine",
-    bechar: "Béchar",
-    ouargla: "Ouargla",
-    tindouf: "Tindouf",
-    tamanrasset: "Tamanrasset",
-  },
-  en: {
-    ariaLabel: "Algeria orders map",
-    algiers: "Algiers",
-    oran: "Oran",
-    constantine: "Constantine",
-    bechar: "Bechar",
-    ouargla: "Ouargla",
-    tindouf: "Tindouf",
-    tamanrasset: "Tamanrasset",
-  },
-} as const;
-
 function pct(value: number) {
   return `${value.toFixed(1)}%`;
 }
 
 function WilayaHeatmapPage() {
   const { lang, t } = useLanguage();
-  const copy = COPY[lang] ?? COPY.ar;
+  const copy = t.wilayaHeatmap;
   const { data: orders = [], isLoading } = useAllOrders();
   const [metric, setMetric] = useState<Metric>("orders");
 
@@ -239,7 +158,7 @@ function WilayaHeatmapPage() {
                 </span>
               </div>
               <WilayaCoverageMap
-                labels={MAP_LABELS[lang] ?? MAP_LABELS.ar}
+                labels={t.wilayaHeatmap.mapLabels}
                 valuesByCode={valuesByCode}
                 className="mx-auto h-auto w-full max-w-4xl overflow-visible"
               />
