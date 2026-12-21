@@ -1041,30 +1041,35 @@ function DashboardPage() {
     queryKey: ["dashboard_shipments", storeId],
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
+    staleTime: 30_000,
     queryFn: async () => {
       const all: any[] = [];
       let offset = 0;
       const pageSize = 500;
+      const maxRows = 2000;
+      const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
       for (;;) {
         const { data, error } = await (supabase as any)
           .from("shipments")
           .select("carrier, cod_amount, collected, created_at, status")
           .eq("store_id", storeId!)
+          .gte("created_at", since)
           .order("created_at", { ascending: false })
           .range(offset, offset + pageSize - 1);
         if (error) throw error;
         const rows = data ?? [];
         all.push(...rows);
-        if (rows.length < pageSize) break;
+        if (rows.length < pageSize || all.length >= maxRows) break;
         offset += rows.length;
       }
-      return all;
+      return all.slice(0, maxRows);
     },
   });
 
   const { data: profiles = [], isError: profilesError } = useQuery({
     queryKey: ["dashboard_profiles", storeId],
     enabled: !!storeId,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("profiles")
@@ -1078,6 +1083,7 @@ function DashboardPage() {
   const { data: merchantProfile, isError: merchantProfileError } = useQuery({
     queryKey: ["dashboard_merchant_profile", storeId, user?.id],
     enabled: !!storeId && !!user?.id,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("profiles")

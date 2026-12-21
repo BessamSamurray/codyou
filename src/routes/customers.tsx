@@ -61,6 +61,7 @@ function CustomersPage() {
   const [sort, setSort] = useState<SortKey>("total");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [blacklistReason, setBlacklistReason] = useState("");
+  const [blacklistPending, setBlacklistPending] = useState(false);
   const [showBlacklist, setShowBlacklist] = useState(false);
 
   useEffect(() => {
@@ -434,7 +435,8 @@ function CustomersPage() {
                   <button
                     type="button"
                     onClick={handleRemoveBlacklist}
-                    className="mt-1 self-start rounded-md bg-surface px-3 py-1.5 font-headline text-label-md text-error transition-colors hover:bg-surface-container"
+                    disabled={blacklistPending}
+                    className="mt-1 self-start rounded-md bg-surface px-3 py-1.5 font-headline text-label-md text-error transition-colors hover:bg-surface-container disabled:opacity-60"
                   >
                     {t.customers.removeFromBlacklist}
                   </button>
@@ -461,14 +463,16 @@ function CustomersPage() {
                         <button
                           type="button"
                           onClick={handleBlacklist}
-                          className="rounded-md bg-error px-3 py-1.5 font-headline text-label-md text-on-error"
+                          disabled={blacklistPending}
+                          className="rounded-md bg-error px-3 py-1.5 font-headline text-label-md text-on-error disabled:opacity-60"
                         >
                           {t.common.confirm}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowBlacklist(false)}
-                          className="rounded-md bg-surface-container-low px-3 py-1.5 font-headline text-label-md text-on-surface"
+                          disabled={blacklistPending}
+                          className="rounded-md bg-surface-container-low px-3 py-1.5 font-headline text-label-md text-on-surface disabled:opacity-60"
                         >
                           {t.common.cancel}
                         </button>

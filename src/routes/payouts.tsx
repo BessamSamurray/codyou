@@ -356,7 +356,7 @@ function PayoutsPage() {
                         </div>
                         <p className="mt-1 font-body text-label-sm text-on-surface-variant"><LocalDate value={p.paid_at} /></p>
                       </div>
-                      <button type="button" onClick={() => handleDelete(String(p.id))} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.payouts.delete}</button>
+                      <button type="button" onClick={() => handleDelete(String(p.id))} disabled={deletePayout.isPending} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60">{t.payouts.delete}</button>
                     </div>
                     <dl className="mt-3 grid grid-cols-3 gap-2">
                       <div><dt className="font-body text-label-sm text-on-surface-variant">{t.payouts.expected}</dt><dd className="font-headline text-label-md tabular-nums text-on-surface-variant"><Money value={exp} /></dd></div>
@@ -389,7 +389,7 @@ function PayoutsPage() {
                         <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface"><Money value={Number(p.amount ?? 0)} /></td>
                         <td className={`px-4 py-3.5 font-headline text-label-lg tabular-nums ${diff > 0 ? "text-error" : diff < 0 ? "text-success" : "text-on-surface-variant"}`}><Money value={diff} /></td>
                         <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">{p.note || "—"}</td>
-                        <td className="px-4 py-3.5"><button type="button" onClick={() => handleDelete(String(p.id))} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container">{t.payouts.delete}</button></td>
+                        <td className="px-4 py-3.5"><button type="button" onClick={() => handleDelete(String(p.id))} disabled={deletePayout.isPending} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60">{t.payouts.delete}</button></td>
                       </tr>
                     );
                   })}
