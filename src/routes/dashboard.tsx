@@ -1067,7 +1067,6 @@ function DashboardPage() {
       const { data, error } = await (supabase as any)
         .from("profiles")
         .select("id, display_name")
-        .eq("store_id", storeId!)
         .limit(50);
       if (error) throw error;
       return data ?? [];
