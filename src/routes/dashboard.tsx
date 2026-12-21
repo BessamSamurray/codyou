@@ -366,14 +366,6 @@ export function WelcomeChecklist({
     }
   });
 
-  useEffect(() => {
-    try {
-      setDismissed(localStorage.getItem(dismissKey) === "1");
-    } catch {
-      setDismissed(false);
-    }
-  }, [dismissKey]);
-
   const tasks = [
     {
       key: "profile",
@@ -699,20 +691,22 @@ export function PendingOrderCard({
             {t.orders.call}
           </span>
         )}
-        <a
-          href={phone ? buildWhatsAppLink(phone, message) : "#"}
-          target="_blank"
-          rel="noreferrer"
-          aria-disabled={!phone}
-          className={`inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md transition-colors duration-state-change ${
-            phone
-              ? "bg-accent-container text-on-accent-container hover:bg-primary-container"
-              : "bg-surface-container-low text-on-surface-variant opacity-60"
-          }`}
-        >
-          <span className="material-symbols-outlined text-[16px]">chat</span>
-          {t.orders.whatsapp}
-        </a>
+        {phone ? (
+          <a
+            href={buildWhatsAppLink(phone, message)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-accent-container bg-accent-container transition-colors duration-state-change hover:bg-primary-container"
+          >
+            <span className="material-symbols-outlined text-[16px]">chat</span>
+            {t.orders.whatsapp}
+          </a>
+        ) : (
+          <span className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-surface-variant bg-surface-container-low opacity-60">
+            <span className="material-symbols-outlined text-[16px]">chat</span>
+            {t.orders.whatsapp}
+          </span>
+        )}
       </footer>
     </article>
   );
@@ -1040,13 +1034,12 @@ function DashboardPage() {
   const { data: shipments = [], isError: shipmentsError } = useQuery({
     queryKey: ["dashboard_shipments", storeId],
     enabled: !!storeId,
-    refetchInterval: STATS_REFETCH_MS,
     staleTime: 30_000,
     queryFn: async () => {
       const all: any[] = [];
       let offset = 0;
       const pageSize = 500;
-      const maxRows = 2000;
+      const maxRows = 200;
       const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
       for (;;) {
         const { data, error } = await (supabase as any)
@@ -1074,6 +1067,7 @@ function DashboardPage() {
       const { data, error } = await (supabase as any)
         .from("profiles")
         .select("id, display_name")
+        .eq("store_id", storeId!)
         .limit(50);
       if (error) throw error;
       return data ?? [];

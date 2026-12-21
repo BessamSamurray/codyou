@@ -175,7 +175,9 @@ export function LandingPage() {
               src={ASSETS.logo}
               alt={`${BRAND_NAME} logo`}
               className="h-10 w-10 shrink-0 object-contain"
-             decoding="async" loading="lazy"/>
+              decoding="async"
+              loading="lazy"
+            />
             <div className="flex flex-col">
               <span className="font-headline text-title-lg leading-tight text-on-surface">
                 {BRAND_NAME}
@@ -334,7 +336,9 @@ export function LandingPage() {
                   src={ASSETS.hero}
                   alt={t.landing.heroImageAlt}
                   className="h-[400px] w-full object-cover"
-                 decoding="async" loading="lazy"/>
+                  decoding="async"
+                  loading="lazy"
+                />
               </div>
 
               <div className="mt-3 flex w-full items-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-3.5 shadow-md lg:absolute lg:-start-4 lg:top-8 lg:mt-0 lg:w-64">
@@ -429,8 +433,9 @@ export function LandingPage() {
                     src={spotlight.image}
                     alt={spotlight.title}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
-                   decoding="async" />
+                  />
                 </div>
               </article>
             ))}
@@ -489,8 +494,9 @@ export function LandingPage() {
                       src={step.image}
                       alt={step.title}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
-                     decoding="async" />
+                    />
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-headline text-label-lg text-on-primary">
@@ -532,12 +538,13 @@ export function LandingPage() {
                   src={carrier.image}
                   alt={carrier.name}
                   loading="lazy"
+                  decoding="async"
                   className={`h-10 w-10 shrink-0 rounded-md ${
                     carrier.contain
                       ? "border border-outline-variant/60 bg-white object-contain p-0.5"
                       : "object-cover"
                   }`}
-                 decoding="async" />
+                />
                 <span className="font-headline text-title-md text-on-surface">{carrier.name}</span>
               </div>
             ))}
@@ -731,8 +738,9 @@ export function LandingPage() {
                 src={ASSETS.cta}
                 alt={t.landing.ctaImageAlt}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
-               decoding="async" />
+              />
             </div>
           </div>
         </section>
@@ -741,7 +749,7 @@ export function LandingPage() {
       <footer className="border-t border-outline-variant bg-surface-container-low">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-6">
           <div className="flex items-center gap-3">
-            <img src={ASSETS.logo} alt={BRAND_NAME} className="h-7 w-7 object-contain"  decoding="async" loading="lazy"/>
+            <img src={ASSETS.logo} alt={BRAND_NAME} className="h-7 w-7 object-contain" decoding="async" loading="lazy"/>
             <span className="font-headline text-title-md text-on-surface">{BRAND_NAME}</span>
             <span className="text-on-surface-variant">•</span>
             <span className="font-body text-body-md text-on-surface-variant">
