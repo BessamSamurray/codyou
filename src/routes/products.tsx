@@ -359,7 +359,8 @@ function ProductsPage() {
                         onClick={() => {
                           if (window.confirm(t.products.delete)) deleteProduct.mutate(product.id);
                         }}
-                        className="inline-flex items-center gap-1 rounded-md bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container transition-colors hover:bg-error-container/80"
+                        disabled={deleteProduct.isPending}
+                        className="inline-flex items-center gap-1 rounded-md bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container transition-colors hover:bg-error-container/80 disabled:opacity-60"
                       >
                         <span className="material-symbols-outlined text-[16px]">delete</span>
                         {t.products.delete}
