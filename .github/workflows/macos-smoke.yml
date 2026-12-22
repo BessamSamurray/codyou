@@ -1,0 +1,16 @@
+name: macOS smoke
+
+# Temporary diagnostic: verifies GitHub-hosted macOS runners can still pick up
+# and execute jobs (the IPA builds were being cancelled with zero steps).
+on:
+  workflow_dispatch:
+
+jobs:
+  echo:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Report image
+        run: |
+          sw_vers
+          echo "hello from $(hostname)"
