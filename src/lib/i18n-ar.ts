@@ -120,6 +120,7 @@ const arBase = {
     yourStore: "متجرك",
     apps: "التطبيقات",
     checkout: "نموذج الدفع",
+    notifications: "الإشعارات",
   },
   hero: {
     eyebrow: "مصمم خصيصاً للتجارة الإلكترونية في الجزائر",

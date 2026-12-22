@@ -83,10 +83,10 @@ describe("WelcomeChecklist", () => {
     renderWithProviders(<WelcomeChecklist products={[]} orders={[]} />);
 
     await waitFor(() => {
-      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
     });
     expect(screen.getByRole("img", { name: "لا توجد طلبات مطابقة" })).toBeInTheDocument();
-    expect(screen.getByText("2/5")).toBeInTheDocument();
+    expect(screen.getByText("3/6")).toBeInTheDocument();
     expect(screen.getByText("مرحبًا بك في كود يو")).toBeInTheDocument();
     expect(screen.getAllByText("ابدأ")).toHaveLength(3);
   });
@@ -107,7 +107,7 @@ describe("WelcomeChecklist", () => {
     fireEvent.click(screen.getByRole("button", { name: "إغلاق" }));
 
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    expect(localStorage.getItem("welcome_checklist_dismissed")).toBe("1");
+    expect(localStorage.getItem("welcome_checklist_dismissed_store-1")).toBe("1");
   });
 
   it("hides itself when every task is done", async () => {

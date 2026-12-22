@@ -120,6 +120,7 @@ const frBase = {
     yourStore: "Votre boutique",
     apps: "Applications",
     checkout: "Commande",
+    notifications: "Notifications",
   },
   hero: {
     eyebrow: "Conçu pour l’e-commerce COD en Algérie",

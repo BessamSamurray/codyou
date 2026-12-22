@@ -206,7 +206,7 @@ export function WilayaCoverageMap({
             fontSize="11"
             fontWeight="700"
           >
-            {valueFor("16") ? `16 ${labels.algiers} · ${valueFor("16")}` : `16 ${labels.algiers}`}
+            {valueFor("16") ? `16 ${labels.algiers} · ${valueFor("16")}` : `16 · ${labels.algiers}`}
           </text>
         </g>
       </g>
@@ -235,7 +235,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            {valueFor("31") ? `31 ${labels.oran} · ${valueFor("31")}` : `31 ${labels.oran}`}
+            {valueFor("31") ? `31 ${labels.oran} · ${valueFor("31")}` : `31 · ${labels.oran}`}
           </text>
         </g>
       </g>
@@ -266,7 +266,7 @@ export function WilayaCoverageMap({
           >
             {valueFor("25")
               ? `25 ${labels.constantine} · ${valueFor("25")}`
-              : `25 ${labels.constantine}`}
+              : `25 · ${labels.constantine}`}
           </text>
         </g>
       </g>
@@ -301,7 +301,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            {valueFor("08") ? `08 ${labels.bechar} · ${valueFor("08")}` : `08 ${labels.bechar}`}
+            {valueFor("08") ? `08 ${labels.bechar} · ${valueFor("08")}` : `08 · ${labels.bechar}`}
           </text>
         </g>
       </g>
@@ -336,7 +336,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            {valueFor("30") ? `30 ${labels.ouargla} · ${valueFor("30")}` : `30 ${labels.ouargla}`}
+            {valueFor("30") ? `30 ${labels.ouargla} · ${valueFor("30")}` : `30 · ${labels.ouargla}`}
           </text>
         </g>
       </g>
@@ -365,7 +365,7 @@ export function WilayaCoverageMap({
             fontSize="10.5"
             fontWeight="600"
           >
-            {valueFor("37") ? `37 ${labels.tindouf} · ${valueFor("37")}` : `37 ${labels.tindouf}`}
+            {valueFor("37") ? `37 ${labels.tindouf} · ${valueFor("37")}` : `37 · ${labels.tindouf}`}
           </text>
         </g>
       </g>
@@ -402,7 +402,7 @@ export function WilayaCoverageMap({
           >
             {valueFor("11")
               ? `11 ${labels.tamanrasset} · ${valueFor("11")}`
-              : `11 ${labels.tamanrasset}`}
+              : `11 · ${labels.tamanrasset}`}
           </text>
         </g>
       </g>

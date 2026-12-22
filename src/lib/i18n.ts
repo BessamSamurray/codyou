@@ -107,6 +107,7 @@ export interface TranslationBundle {
     yourStore: string;
     apps: string;
     checkout: string;
+    notifications: string;
   };
   hero: {
     eyebrow: string;

@@ -27,7 +27,8 @@ type NavLabelKey =
   | "wilayaHeatmap"
   | "team"
   | "integrations"
-  | "settings";
+  | "settings"
+  | "notifications";
 
 type SectionLabelKey =
   | "sectionOperations"
@@ -65,6 +66,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { to: "/orders", icon: "receipt_long", labelKey: "orders", mobile: true },
       { to: "/confirmation", icon: "support_agent", labelKey: "confirmation" },
       { to: "/customers", icon: "people", labelKey: "customers" },
+      { to: "/notifications", icon: "notifications", labelKey: "notifications" },
     ],
   },
   {

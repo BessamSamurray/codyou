@@ -120,6 +120,7 @@ const enBase = {
     yourStore: "Your store",
     apps: "Apps",
     checkout: "Checkout",
+    notifications: "Notifications",
   },
   hero: {
     eyebrow: "Built for Algerian Cash-on-Delivery merchants",

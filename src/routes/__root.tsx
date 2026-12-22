@@ -163,7 +163,7 @@ function RouteTransition() {
       key={location.pathname}
       initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={reduceMotion ? false : { opacity: 0, y: -10 }}
+      {...(reduceMotion ? {} : { exit: { opacity: 0, y: -10 } })}
       transition={{ duration: 0.28, ease: "easeOut" }}
     >
       <Outlet />

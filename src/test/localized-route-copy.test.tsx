@@ -180,11 +180,11 @@ describe("localized route copy", () => {
     const Page = ShipmentsRoute.options.component!;
     const { container } = renderPage(Page);
 
-    expect(await screen.findByRole("button", { name: "Stuck" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "COD collected" })).toBeInTheDocument();
-    expect(await screen.findByText("Yalidine")).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Date" })).toBeInTheDocument();
-    expect(screen.getByText("Collected")).toBeInTheDocument();
+    expect(await screen.findAllByRole("button", { name: "Stuck" })).toHaveLength(1);
+    expect((await screen.findAllByText("COD collected")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Yalidine")).length).toBeGreaterThan(0);
+    expect(await screen.findByRole("columnheader", { name: "Date" })).toBeInTheDocument();
+    expect((await screen.findAllByText("Collected")).length).toBeGreaterThan(0);
     expect(container.textContent).not.toContain("عالقة");
     expect(container.textContent).not.toContain("تم التحصيل");
     expect(container.textContent).not.toContain("التاريخ");

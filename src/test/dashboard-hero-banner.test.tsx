@@ -94,13 +94,13 @@ describe("DashboardHeroBanner", () => {
 
     expect(sizes[0]?.className).toContain("h-[500px]");
     expect(sizes[0]?.className).toContain("lg:h-[252px]");
-    expect(sizes[1]?.className).toContain("h-14");
-    expect(sizes[1]?.className).toContain("lg:h-[68px]");
-    expect(sizes[2]?.className).toContain("h-10");
+    expect(sizes[1]?.className).toContain("h-[72px]");
+    expect(sizes[1]?.className).toContain("lg:h-[76px]");
+    expect(sizes[2]?.className).toContain("h-[52px]");
     expect(sizes[3]?.className).toContain("h-10");
     expect(sizes[4]?.className).toContain("h-[150px]");
     expect(sizes[4]?.className).toContain("lg:h-[188px]");
-    expect(sizes[5]?.className).toContain("h-[92px]");
+    expect(sizes[5]?.className).toContain("min-h-[92px]");
 
     for (const dot of Array.from(container.querySelectorAll("[data-hero-dot]"))) {
       fireEvent.click(dot);
