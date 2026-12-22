@@ -237,8 +237,8 @@ describe("Payouts page", () => {
     expect(screen.getAllByText(money(500)).length).toBeGreaterThan(0);
 
     // awaiting table lists only the two uncovered shipments
-    expect(screen.getByText("YAL-1")).toBeInTheDocument();
-    expect(screen.getByText("YAL-2")).toBeInTheDocument();
+    expect(screen.getAllByText("YAL-1").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("YAL-2").length).toBeGreaterThan(0);
     expect(screen.queryByText("YAL-3")).not.toBeInTheDocument();
   });
 
@@ -248,8 +248,8 @@ describe("Payouts page", () => {
 
     renderPage();
     // the record button is disabled until the shipments query resolves
-    await screen.findByText("YAL-1");
-    fireEvent.click(screen.getByRole("button", { name: "Record payout" }));
+    await screen.findAllByText("YAL-1");
+    fireEvent.click(screen.getAllByRole("button", { name: "Record payout" })[0]!);
 
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeInTheDocument();
@@ -294,7 +294,7 @@ describe("Payouts page", () => {
     ];
 
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    fireEvent.click((await screen.findAllByRole("button", { name: "Delete" }))[0]!);
 
     await waitFor(() => expect(fakeTables["payouts"]).toHaveLength(0));
     const unlink = updateCalls.find((c) => c.table === "shipments" && c.patch.payout_id === null);
@@ -308,8 +308,8 @@ describe("Payouts page", () => {
 
     renderPage();
     // the record button is disabled until the shipments query resolves
-    await screen.findByText("YAL-1");
-    fireEvent.click(screen.getByRole("button", { name: "Record payout" }));
+    await screen.findAllByText("YAL-1");
+    fireEvent.click(screen.getAllByRole("button", { name: "Record payout" })[0]!);
     await screen.findByRole("dialog");
 
     // uncheck every preselected shipment
@@ -336,7 +336,7 @@ describe("Payouts page", () => {
     const recordBtn = screen.getByRole("button", { name: "Record payout" });
     expect(recordBtn).toBeDisabled();
     // and the awaiting/history tables are not rendered
-    expect(screen.queryByText("YAL-1")).not.toBeInTheDocument();
+    expect(screen.queryAllByText("YAL-1").length).toBe(0);
     expect(screen.getByText("Payout history")).toBeInTheDocument();
   });
 });

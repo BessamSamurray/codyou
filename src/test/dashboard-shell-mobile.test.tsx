@@ -90,6 +90,10 @@ vi.mock("@/components/brand-logo", () => ({
   BrandMark: () => <span>COD YOU</span>,
 }));
 
+vi.mock("@/hooks/use-notifications", () => ({
+  useNotifications: () => ({ unreadCount: 0 }),
+}));
+
 import { DashboardShell } from "@/components/dashboard-shell";
 
 function renderShell(children: ReactNode = null) {

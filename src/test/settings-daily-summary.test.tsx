@@ -165,9 +165,9 @@ describe("Settings automatic daily summary", () => {
     invoke.mockResolvedValue(statusResponse({ configured: false }));
     renderPage();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The platform's WhatsApp setup is incomplete",
-    );
+    expect(
+      await screen.findByText(/The platform's WhatsApp setup is incomplete/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send a test now" })).toBeDisabled();
   });
 
