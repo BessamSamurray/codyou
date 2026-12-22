@@ -62,10 +62,22 @@ export function WilayaCoverageMap({
           <stop offset="100%" stopColor="var(--color-warning)" />
         </linearGradient>
         <filter id={shadow} x="-15%" y="-15%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="22" stdDeviation="18" floodColor="var(--color-primary)" floodOpacity="0.18" />
+          <feDropShadow
+            dx="0"
+            dy="22"
+            stdDeviation="18"
+            floodColor="var(--color-primary)"
+            floodOpacity="0.18"
+          />
         </filter>
         <filter id={pinGlow} x="-40%" y="-40%" width="180%" height="180%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--color-primary)" floodOpacity="0.28" />
+          <feDropShadow
+            dx="0"
+            dy="4"
+            stdDeviation="4"
+            floodColor="var(--color-primary)"
+            floodOpacity="0.28"
+          />
         </filter>
         <pattern id={grid} width="24" height="24" patternUnits="userSpaceOnUse">
           <path
@@ -103,7 +115,11 @@ export function WilayaCoverageMap({
 
       <g clipPath={`url(#${clip})`}>
         <rect x="160" y="50" width="580" height="470" fill={`url(#${grid})`} />
-        <path d="M 330 120 Q 480 85 640 95 L 640 50 L 330 50 Z" fill="var(--color-primary)" opacity="0.14" />
+        <path
+          d="M 330 120 Q 480 85 640 95 L 640 50 L 330 50 Z"
+          fill="var(--color-primary)"
+          opacity="0.14"
+        />
         <ellipse cx="565" cy="415" rx="95" ry="52" fill="var(--color-primary)" opacity="0.12" />
         <ellipse cx="565" cy="415" rx="52" ry="26" fill="var(--color-primary)" opacity="0.10" />
         <g stroke="var(--color-primary)" strokeWidth="1" strokeDasharray="4 4" opacity="0.28">
@@ -214,7 +230,13 @@ export function WilayaCoverageMap({
       {/* 31 Oran */}
       <g transform="translate(391, 102)">
         <circle r="13" fill="var(--color-accent)" opacity="0.2" />
-        <circle r="7" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
+        <circle
+          r="7"
+          fill="var(--color-primary)"
+          stroke="#FFFFFF"
+          strokeWidth="2"
+          filter={`url(#${pinGlow})`}
+        />
         <g transform="translate(-44, -22)">
           <rect
             x="-36"
@@ -243,7 +265,13 @@ export function WilayaCoverageMap({
       {/* 25 Constantine */}
       <g transform="translate(572, 85)">
         <circle r="13" fill="var(--color-accent)" opacity="0.2" />
-        <circle r="7" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
+        <circle
+          r="7"
+          fill="var(--color-primary)"
+          stroke="#FFFFFF"
+          strokeWidth="2"
+          filter={`url(#${pinGlow})`}
+        />
         <g transform="translate(52, -22)">
           <rect
             x="-44"
@@ -344,7 +372,13 @@ export function WilayaCoverageMap({
       {/* 37 Tindouf */}
       <g transform="translate(230, 288)">
         <circle r="10" fill="var(--color-accent)" opacity="0.18" />
-        <circle r="6" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
+        <circle
+          r="6"
+          fill="var(--color-primary)"
+          stroke="#FFFFFF"
+          strokeWidth="2"
+          filter={`url(#${pinGlow})`}
+        />
         <g transform="translate(-42, 22)">
           <rect
             x="-38"
