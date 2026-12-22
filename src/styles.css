@@ -111,13 +111,13 @@
   --color-on-error-container: #410002;
   --color-warning: #8c5000;
   --color-on-warning: #ffffff;
-  --font-arabic: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-latin: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-headline: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-title: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-label: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-latin: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-headline: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-title: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Tajawal", system-ui, sans-serif;
+  --font-label: "Tajawal", system-ui, sans-serif;
   --font-mono: "Red Hat Mono", monospace;
 
   /* Stitch spacing */
@@ -294,14 +294,14 @@
 /* Landing page typography follows the Stitch design without changing app-wide tokens. */
 .landing-design,
 .landing-design .font-body {
-  font-family: "Noto Sans Arabic", sans-serif;
+  font-family: "Tajawal", sans-serif;
 }
 
 .landing-design .font-display,
 .landing-design .font-headline,
 .landing-design .font-title,
 .landing-design .font-label {
-  font-family: "Alexandria", sans-serif;
+  font-family: "Cairo", sans-serif;
 }
 
 @layer base {
