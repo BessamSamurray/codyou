@@ -517,7 +517,7 @@ function DeliveryPage() {
                         src={logo}
                         alt={c.name}
                         className="h-full w-full object-cover"
-                        loading="lazy"
+
                         decoding="async"
                       />
                     </div>

@@ -436,7 +436,6 @@ export function SignupWizard() {
             alt={`${BRAND_NAME} logo`}
             className="mx-auto h-14 w-14 object-contain"
             decoding="async"
-            loading="lazy"
           />
           <div className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent-container text-on-accent-container">
             <Check className="h-8 w-8" />
@@ -473,7 +472,6 @@ export function SignupWizard() {
               alt={`${BRAND_NAME} logo`}
               className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
               decoding="async"
-              loading="lazy"
             />
             <div className="flex min-w-0 flex-col">
               <span className="font-headline text-headline-md leading-tight text-on-surface">
@@ -721,7 +719,6 @@ export function SignupWizard() {
                         alt={t.signup.logoPreviewAlt}
                         className="h-full w-full object-contain"
                         decoding="async"
-                        loading="lazy"
                       />
                     ) : (
                       <MaterialIcon name="storefront" className="text-[26px] text-primary" />
@@ -1040,7 +1037,6 @@ export function SignupWizard() {
                           alt={carrier.name}
                           className="h-10 w-10 shrink-0 rounded-lg border border-outline-variant bg-surface-container-lowest object-contain p-0.5"
                           decoding="async"
-                          loading="lazy"
                         />
                         <div className="flex min-w-0 flex-col">
                           <span className="font-headline text-title-md text-on-surface">
@@ -1128,7 +1124,6 @@ export function SignupWizard() {
                           alt={carrier.name}
                           className="h-7 w-7 rounded-md border border-outline-variant bg-surface-container-lowest object-contain p-0.5"
                           decoding="async"
-                          loading="lazy"
                         />
                       ))}
                       <span className="font-headline text-label-md text-primary">

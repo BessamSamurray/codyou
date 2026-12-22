@@ -18,7 +18,7 @@ export function CarrierLogo({
 }: CarrierLogoProps) {
   const src = carrierLogoUrl(name);
   if (!src) return <>{fallback}</>;
-  return <img src={src} alt={alt} className={className} loading="lazy" decoding="async" />;
+  return <img src={src} alt={alt} className={className} decoding="async" />;
 }
 
 export type CarrierSize = "xs" | "sm" | "md" | "lg";
@@ -65,7 +65,7 @@ export function CarrierTile({ carrier, size = "sm", alt = carrier }: CarrierTile
           src={logo}
           alt={alt}
           className="block h-full w-full object-cover"
-          loading="lazy"
+
           decoding="async"
           onError={() => setFailedSrc(logo)}
         />

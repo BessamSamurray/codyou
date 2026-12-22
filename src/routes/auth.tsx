@@ -277,7 +277,6 @@ function AuthPage() {
                 alt="COD YOU"
                 className="h-10 w-10 shrink-0 object-contain"
                 decoding="async"
-                loading="lazy"
               />
               <span
                 className="font-headline text-title-lg text-on-surface"

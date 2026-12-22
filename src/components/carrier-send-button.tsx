@@ -168,7 +168,7 @@ export function CarrierSendButton({
           src={style!.logo}
           alt={name}
           className="h-full w-full object-cover"
-          loading="lazy"
+
           decoding="async"
         />
       </span>

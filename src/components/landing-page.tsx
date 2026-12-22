@@ -176,7 +176,6 @@ export function LandingPage() {
               alt={`${BRAND_NAME} logo`}
               className="h-10 w-10 shrink-0 object-contain"
               decoding="async"
-              loading="lazy"
             />
             <div className="flex flex-col">
               <span className="font-headline text-title-lg leading-tight text-on-surface">
@@ -338,7 +337,6 @@ export function LandingPage() {
                   alt={t.landing.heroImageAlt}
                   className="h-[400px] w-full object-cover"
                   decoding="async"
-                  loading="lazy"
                 />
               </div>
 
@@ -491,7 +489,7 @@ export function LandingPage() {
                   <img
                     src={spotlight.image}
                     alt={spotlight.title}
-                    loading="lazy"
+
                     decoding="async"
                     className="h-full w-full object-cover"
                   />
@@ -552,7 +550,7 @@ export function LandingPage() {
                     <img
                       src={step.image}
                       alt={step.title}
-                      loading="lazy"
+
                       decoding="async"
                       className="h-full w-full object-cover"
                     />
@@ -596,7 +594,7 @@ export function LandingPage() {
                 <img
                   src={carrier.image}
                   alt={carrier.name}
-                  loading="lazy"
+
                   decoding="async"
                   className={`h-10 w-10 shrink-0 rounded-md ${
                     carrier.contain
@@ -796,7 +794,7 @@ export function LandingPage() {
               <img
                 src={ASSETS.cta}
                 alt={t.landing.ctaImageAlt}
-                loading="lazy"
+
                 decoding="async"
                 className="h-full w-full object-cover"
               />
@@ -813,7 +811,6 @@ export function LandingPage() {
               alt={BRAND_NAME}
               className="h-7 w-7 object-contain"
               decoding="async"
-              loading="lazy"
             />
             <span className="font-headline text-title-md text-on-surface">{BRAND_NAME}</span>
             <span className="text-on-surface-variant">•</span>

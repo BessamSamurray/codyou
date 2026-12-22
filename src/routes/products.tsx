@@ -292,7 +292,6 @@ function ProductsPage() {
                     alt={product.name}
                     className="h-full w-full object-cover"
                     decoding="async"
-                    loading="lazy"
                   />
                 </div>
                 <div className="flex flex-col gap-gutter-md p-4">
@@ -503,7 +502,6 @@ function ProductsPage() {
                       alt=""
                       className="h-full w-full object-cover"
                       decoding="async"
-                      loading="lazy"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-on-surface-variant">
