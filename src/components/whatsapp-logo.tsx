@@ -7,14 +7,12 @@ import { type ReactNode } from "react";
 export function WhatsAppLogo({
   className = "h-5 w-5",
   ariaLabel = "WhatsApp",
-}: { className?: string; ariaLabel?: string }) {
+}: {
+  className?: string;
+  ariaLabel?: string;
+}) {
   return (
-    <svg
-      viewBox="0 0 44 44"
-      className={className}
-      aria-label={ariaLabel}
-      role="img"
-    >
+    <svg viewBox="0 0 44 44" className={className} aria-label={ariaLabel} role="img">
       <rect width="44" height="44" fill="#25D366" />
       <g transform="translate(8, 8)">
         <path

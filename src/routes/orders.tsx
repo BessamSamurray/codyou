@@ -773,11 +773,11 @@ function OrdersPage() {
                     type="button"
                     onClick={() => setBulkWhatsAppOpen(true)}
                     disabled={bulkWhatsAppOrders.length === 0}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
-                >
-                  <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
-                  {t.orders.bulkWhatsApp}
-                </button>
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+                  >
+                    <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
+                    {t.orders.bulkWhatsApp}
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -1359,7 +1359,7 @@ function OrdersPage() {
                                 selectedOrder.phone,
                                 whatsappMessage(selectedOrder),
                               )}
-                              className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-3.5 py-2 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90"
+                              className="inline-flex items-center gap-1.5 rounded-md bg-success-container px-3.5 py-2 font-headline text-label-md text-on-success-container transition-opacity hover:opacity-90"
                             >
                               <WhatsAppLogo className="h-[17px] w-[17px]" ariaLabel="WhatsApp" />
                               <span>WhatsApp</span>
@@ -1868,7 +1868,7 @@ function OrdersPage() {
                     href={buildWhatsAppLink(o.phone, whatsappMessage(o))}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#25D366] px-3 py-1.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90"
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-success-container px-3 py-1.5 font-headline text-label-md text-on-success-container transition-opacity hover:opacity-90"
                   >
                     <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
                     {t.orders.whatsapp}
@@ -1881,7 +1881,7 @@ function OrdersPage() {
                 type="button"
                 onClick={openAllWhatsApp}
                 disabled={bulkWhatsAppOrders.length === 0}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-success-container px-4 py-2 font-headline text-label-md text-on-success-container transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
                 {t.orders.bulkWhatsAppSendAll}

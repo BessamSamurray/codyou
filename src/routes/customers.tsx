@@ -386,7 +386,7 @@ function CustomersPage() {
                 {selectedCustomer.phone && (
                   <a
                     href={buildWhatsAppLink(selectedCustomer.phone, "")}
-                    className="inline-flex items-center gap-1 rounded-md bg-[#25D366] px-3 py-1.5 font-headline text-[#0B3D2E]"
+                    className="inline-flex items-center gap-1 rounded-md bg-success-container px-3 py-1.5 font-headline text-label-md text-on-success-container"
                   >
                     <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
                     WhatsApp

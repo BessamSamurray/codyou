@@ -224,8 +224,6 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     });
     const bell = screen.getAllByRole("button", { name: /الإشعارات/ })[0] as HTMLButtonElement;
     fireEvent.click(bell);
-    await waitFor(() => {
-      expect(screen.getByText(/تحديد الكل كمقروء/)).toBeInTheDocument();
-    });
+    expect(navigateMock).toHaveBeenCalledWith({ to: "/notifications" });
   });
 });

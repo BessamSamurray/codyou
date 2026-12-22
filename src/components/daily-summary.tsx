@@ -156,7 +156,7 @@ export function DailySummaryDialog({
             onClick={(event) => {
               if (loading) event.preventDefault();
             }}
-            className={`inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-5 py-2.5 font-headline text-label-md text-[#0B3D2E] transition-opacity hover:opacity-90 ${
+            className={`inline-flex items-center gap-1.5 rounded-md bg-success-container px-5 py-2.5 font-headline text-label-md text-on-success-container transition-opacity hover:opacity-90 ${
               loading ? "pointer-events-none opacity-60" : ""
             }`}
           >

@@ -240,7 +240,7 @@ function ConfirmationPage() {
                   <button
                     type="button"
                     onClick={openNextWhatsApp}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-success-container px-4 py-2.5 font-headline text-label-md text-on-success-container transition-opacity hover:opacity-90"
                   >
                     <WhatsAppLogo className="h-[18px] w-[18px]" ariaLabel="WhatsApp" />
                     WhatsApp ({waQueue.length})
@@ -250,7 +250,7 @@ function ConfirmationPage() {
                   type="button"
                   onClick={startBulkWhatsApp}
                   disabled={selectedOrders.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-success-container px-4 py-2.5 font-headline text-label-md text-on-success-container transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   <WhatsAppLogo className="h-[18px] w-[18px]" ariaLabel="WhatsApp" />
                   WhatsApp
@@ -302,7 +302,7 @@ function ConfirmationPage() {
                     <button
                       type="button"
                       onClick={() => openWhatsAppFor(order)}
-                      className="inline-flex items-center justify-center gap-1 rounded-md bg-[#25D366] px-3 py-2.5 font-body text-[#0B3D2E] transition-opacity hover:opacity-90"
+                      className="inline-flex items-center justify-center gap-1 rounded-md bg-success-container px-3 py-2.5 font-body text-on-success-container transition-opacity hover:opacity-90"
                       aria-label="WhatsApp"
                       title="WhatsApp"
                     >
