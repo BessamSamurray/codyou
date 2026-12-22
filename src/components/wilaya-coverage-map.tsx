@@ -47,9 +47,9 @@ export function WilayaCoverageMap({
     >
       <defs>
         <linearGradient id={topGradient} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#DDF3E6" />
-          <stop offset="48%" stopColor="#BCE5CE" />
-          <stop offset="100%" stopColor="#8FD1AF" />
+          <stop offset="0%" stopColor="var(--color-accent-container)" />
+          <stop offset="48%" stopColor="var(--color-accent-container)" />
+          <stop offset="100%" stopColor="var(--color-accent-container)" />
         </linearGradient>
         <linearGradient id={sideGradient} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#0B4F35" />
@@ -57,21 +57,21 @@ export function WilayaCoverageMap({
           <stop offset="100%" stopColor="#0A3F2B" />
         </linearGradient>
         <linearGradient id={routeGradient} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#10B981" />
-          <stop offset="50%" stopColor="#059669" />
-          <stop offset="100%" stopColor="#F59E0B" />
+          <stop offset="0%" stopColor="var(--color-accent)" />
+          <stop offset="50%" stopColor="var(--color-success)" />
+          <stop offset="100%" stopColor="var(--color-warning)" />
         </linearGradient>
         <filter id={shadow} x="-15%" y="-15%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="22" stdDeviation="18" floodColor="#0B4F35" floodOpacity="0.18" />
+          <feDropShadow dx="0" dy="22" stdDeviation="18" floodColor="var(--color-primary)" floodOpacity="0.18" />
         </filter>
         <filter id={pinGlow} x="-40%" y="-40%" width="180%" height="180%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#0F5132" floodOpacity="0.28" />
+          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--color-primary)" floodOpacity="0.28" />
         </filter>
         <pattern id={grid} width="24" height="24" patternUnits="userSpaceOnUse">
           <path
             d="M 24 0 L 0 0 0 24"
             fill="none"
-            stroke="#14734C"
+            stroke="var(--color-primary)"
             strokeWidth="0.6"
             strokeOpacity="0.14"
           />
@@ -81,13 +81,13 @@ export function WilayaCoverageMap({
         </clipPath>
       </defs>
 
-      <ellipse cx="465" cy="485" rx="250" ry="42" fill="#0F5132" opacity="0.09" />
+      <ellipse cx="465" cy="485" rx="250" ry="42" fill="var(--color-primary)" opacity="0.09" />
 
       <g transform="translate(0, 18)" filter={`url(#${shadow})`}>
         <path
           d={ALGERIA_PATH}
           fill={`url(#${sideGradient})`}
-          stroke="#093B28"
+          stroke="var(--color-primary)"
           strokeWidth="2"
           strokeLinejoin="round"
         />
@@ -96,17 +96,17 @@ export function WilayaCoverageMap({
       <path
         d={ALGERIA_PATH}
         fill={`url(#${topGradient})`}
-        stroke="#14734C"
+        stroke="var(--color-primary)"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />
 
       <g clipPath={`url(#${clip})`}>
         <rect x="160" y="50" width="580" height="470" fill={`url(#${grid})`} />
-        <path d="M 330 120 Q 480 85 640 95 L 640 50 L 330 50 Z" fill="#16794C" opacity="0.14" />
-        <ellipse cx="565" cy="415" rx="95" ry="52" fill="#14734C" opacity="0.12" />
-        <ellipse cx="565" cy="415" rx="52" ry="26" fill="#14734C" opacity="0.10" />
-        <g stroke="#14734C" strokeWidth="1" strokeDasharray="4 4" opacity="0.28">
+        <path d="M 330 120 Q 480 85 640 95 L 640 50 L 330 50 Z" fill="var(--color-primary)" opacity="0.14" />
+        <ellipse cx="565" cy="415" rx="95" ry="52" fill="var(--color-primary)" opacity="0.12" />
+        <ellipse cx="565" cy="415" rx="52" ry="26" fill="var(--color-primary)" opacity="0.10" />
+        <g stroke="var(--color-primary)" strokeWidth="1" strokeDasharray="4 4" opacity="0.28">
           <line x1="485" y1="78" x2="391" y2="102" />
           <line x1="485" y1="78" x2="572" y2="85" />
           <line x1="485" y1="78" x2="555" y2="195" />
@@ -122,22 +122,22 @@ export function WilayaCoverageMap({
       <g fill="none" strokeLinecap="round">
         <path
           d="M 485 78 Q 438 45 391 102"
-          stroke="#10B981"
+          stroke="var(--color-accent)"
           strokeWidth="2.5"
           strokeDasharray="6 4"
         />
         <path
           d="M 485 78 Q 530 42 572 85"
-          stroke="#10B981"
+          stroke="var(--color-accent)"
           strokeWidth="2.5"
           strokeDasharray="6 4"
         />
-        <path d="M 485 78 Q 545 128 555 195" stroke="#059669" strokeWidth="2.8" />
-        <path d="M 485 78 Q 405 115 360 192" stroke="#059669" strokeWidth="2.5" />
+        <path d="M 485 78 Q 545 128 555 195" stroke="var(--color-success)" strokeWidth="2.8" />
+        <path d="M 485 78 Q 405 115 360 192" stroke="var(--color-success)" strokeWidth="2.5" />
         <path d="M 555 195 Q 585 308 550 420" stroke={`url(#${routeGradient})`} strokeWidth="3" />
         <path
           d="M 360 192 Q 290 220 230 288"
-          stroke="#10B981"
+          stroke="var(--color-accent)"
           strokeWidth="2.2"
           strokeDasharray="5 4"
         />
@@ -151,7 +151,7 @@ export function WilayaCoverageMap({
           height="16"
           rx="4"
           fill="#FFFFFF"
-          stroke="#14734C"
+          stroke="var(--color-primary)"
           strokeWidth="1.5"
         />
         <rect
@@ -161,7 +161,7 @@ export function WilayaCoverageMap({
           height="16"
           rx="4"
           fill="#FFFFFF"
-          stroke="#14734C"
+          stroke="var(--color-primary)"
           strokeWidth="1.5"
         />
         <rect
@@ -171,22 +171,22 @@ export function WilayaCoverageMap({
           height="16"
           rx="4"
           fill="#FFFFFF"
-          stroke="#F59E0B"
+          stroke="var(--color-warning)"
           strokeWidth="1.5"
         />
       </g>
 
       {/* 16 Algiers (primary hub) */}
       <g transform="translate(485, 78)">
-        <circle r="18" fill="#10B981" opacity="0.22" />
+        <circle r="18" fill="var(--color-accent)" opacity="0.22" />
         <circle
           r="10"
-          fill="#0F5132"
+          fill="var(--color-primary)"
           stroke="#FFFFFF"
           strokeWidth="2.5"
           filter={`url(#${pinGlow})`}
         />
-        <circle r="3.5" fill="#A7F3D0" />
+        <circle r="3.5" fill="var(--color-accent-container)" />
         <g transform="translate(0, -24)">
           <rect
             x="-42"
@@ -194,7 +194,7 @@ export function WilayaCoverageMap({
             width="84"
             height="24"
             rx="12"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             filter={`url(#${pinGlow})`}
           />
           <text
@@ -213,8 +213,8 @@ export function WilayaCoverageMap({
 
       {/* 31 Oran */}
       <g transform="translate(391, 102)">
-        <circle r="13" fill="#10B981" opacity="0.2" />
-        <circle r="7" fill="#14734C" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
+        <circle r="13" fill="var(--color-accent)" opacity="0.2" />
+        <circle r="7" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
         <g transform="translate(-44, -22)">
           <rect
             x="-36"
@@ -223,14 +223,14 @@ export function WilayaCoverageMap({
             height="22"
             rx="11"
             fill="#FFFFFF"
-            stroke="#D1E4D8"
+            stroke="var(--color-outline-variant)"
             strokeWidth="1.5"
           />
           <text
             x="0"
             y="3"
             textAnchor="middle"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
@@ -242,8 +242,8 @@ export function WilayaCoverageMap({
 
       {/* 25 Constantine */}
       <g transform="translate(572, 85)">
-        <circle r="13" fill="#10B981" opacity="0.2" />
-        <circle r="7" fill="#14734C" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
+        <circle r="13" fill="var(--color-accent)" opacity="0.2" />
+        <circle r="7" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
         <g transform="translate(52, -22)">
           <rect
             x="-44"
@@ -252,14 +252,14 @@ export function WilayaCoverageMap({
             height="22"
             rx="11"
             fill="#FFFFFF"
-            stroke="#D1E4D8"
+            stroke="var(--color-outline-variant)"
             strokeWidth="1.5"
           />
           <text
             x="0"
             y="3"
             textAnchor="middle"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
@@ -273,10 +273,10 @@ export function WilayaCoverageMap({
 
       {/* 08 Bechar */}
       <g transform="translate(360, 192)">
-        <circle r="12" fill="#10B981" opacity="0.18" />
+        <circle r="12" fill="var(--color-accent)" opacity="0.18" />
         <circle
           r="6.5"
-          fill="#14734C"
+          fill="var(--color-primary)"
           stroke="#FFFFFF"
           strokeWidth="2"
           filter={`url(#${pinGlow})`}
@@ -289,14 +289,14 @@ export function WilayaCoverageMap({
             height="22"
             rx="11"
             fill="#FFFFFF"
-            stroke="#D1E4D8"
+            stroke="var(--color-outline-variant)"
             strokeWidth="1.5"
           />
           <text
             x="0"
             y="3"
             textAnchor="middle"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
@@ -308,10 +308,10 @@ export function WilayaCoverageMap({
 
       {/* 30 Ouargla */}
       <g transform="translate(555, 195)">
-        <circle r="12" fill="#10B981" opacity="0.18" />
+        <circle r="12" fill="var(--color-accent)" opacity="0.18" />
         <circle
           r="6.5"
-          fill="#14734C"
+          fill="var(--color-primary)"
           stroke="#FFFFFF"
           strokeWidth="2"
           filter={`url(#${pinGlow})`}
@@ -324,14 +324,14 @@ export function WilayaCoverageMap({
             height="22"
             rx="11"
             fill="#FFFFFF"
-            stroke="#D1E4D8"
+            stroke="var(--color-outline-variant)"
             strokeWidth="1.5"
           />
           <text
             x="0"
             y="3"
             textAnchor="middle"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
@@ -343,8 +343,8 @@ export function WilayaCoverageMap({
 
       {/* 37 Tindouf */}
       <g transform="translate(230, 288)">
-        <circle r="10" fill="#10B981" opacity="0.18" />
-        <circle r="6" fill="#14734C" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
+        <circle r="10" fill="var(--color-accent)" opacity="0.18" />
+        <circle r="6" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" filter={`url(#${pinGlow})`} />
         <g transform="translate(-42, 22)">
           <rect
             x="-38"
@@ -353,14 +353,14 @@ export function WilayaCoverageMap({
             height="22"
             rx="11"
             fill="#FFFFFF"
-            stroke="#D1E4D8"
+            stroke="var(--color-outline-variant)"
             strokeWidth="1.5"
           />
           <text
             x="0"
             y="3"
             textAnchor="middle"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
@@ -372,10 +372,10 @@ export function WilayaCoverageMap({
 
       {/* 11 Tamanrasset */}
       <g transform="translate(550, 420)">
-        <circle r="14" fill="#F59E0B" opacity="0.22" />
+        <circle r="14" fill="var(--color-warning)" opacity="0.22" />
         <circle
           r="7.5"
-          fill="#14734C"
+          fill="var(--color-primary)"
           stroke="#FFFFFF"
           strokeWidth="2"
           filter={`url(#${pinGlow})`}
@@ -388,14 +388,14 @@ export function WilayaCoverageMap({
             height="22"
             rx="11"
             fill="#FFFFFF"
-            stroke="#D1E4D8"
+            stroke="var(--color-outline-variant)"
             strokeWidth="1.5"
           />
           <text
             x="0"
             y="3"
             textAnchor="middle"
-            fill="#0F5132"
+            fill="var(--color-primary)"
             fontFamily="Inter, Noto Sans Arabic, sans-serif"
             fontSize="10.5"
             fontWeight="600"
