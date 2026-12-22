@@ -13,6 +13,8 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { DashboardHeroBanner } from "@/components/dashboard-hero-banner";
 import { CarrierTile } from "@/components/carrier-logo";
 import { MeshBackground } from "@/components/mesh-background";
+import { WhatsAppLogo } from "@/components/whatsapp-logo";
+
 const SendOrderDialog = lazy(() =>
   import("@/components/send-order-dialog").then((module) => ({
     default: module.SendOrderDialog,
@@ -692,12 +694,12 @@ export function PendingOrderCard({
             rel="noreferrer"
             className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-[#0B3D2E] bg-[#25D366] transition-opacity duration-state-change hover:opacity-90"
           >
-            <span className="material-symbols-outlined text-[16px]">chat</span>
+            <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
             {t.orders.whatsapp}
           </a>
         ) : (
           <span className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-surface-variant bg-surface-container-low opacity-60">
-            <span className="material-symbols-outlined text-[16px]">chat</span>
+            <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
             {t.orders.whatsapp}
           </span>
         )}

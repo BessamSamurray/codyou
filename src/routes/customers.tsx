@@ -11,6 +11,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Money } from "@/components/money";
+import { WhatsAppLogo } from "@/components/whatsapp-logo";
 import { LocalDate } from "@/components/local-date";
 import { wilayaLabel, buildWhatsAppLink, phoneVariants } from "@/lib/coddz";
 import { initials, customerSegment, segmentToneClass, segmentLabel } from "@/lib/avatar";
@@ -387,7 +388,7 @@ function CustomersPage() {
                     href={buildWhatsAppLink(selectedCustomer.phone, "")}
                     className="inline-flex items-center gap-1 rounded-md bg-[#25D366] px-3 py-1.5 font-headline text-[#0B3D2E]"
                   >
-                    <span className="material-symbols-outlined text-[16px]">chat</span>
+                    <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
                     WhatsApp
                   </a>
                 )}

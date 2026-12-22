@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { formatDA, formatDate, type Lang } from "@/lib/coddz";
 import type { TranslationBundle } from "@/lib/i18n";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
+import { WhatsAppLogo } from "@/components/whatsapp-logo";
 import {
   buildDailySummaryText,
   buildDailySummaryWhatsAppLink,
@@ -159,7 +160,7 @@ export function DailySummaryDialog({
               loading ? "pointer-events-none opacity-60" : ""
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">chat</span>
+            <WhatsAppLogo className="h-[18px] w-[18px]" ariaLabel="WhatsApp" />
             {copy.shareWhatsApp}
           </a>
         </div>

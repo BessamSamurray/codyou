@@ -9,6 +9,7 @@ import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
+import { WhatsAppLogo } from "@/components/whatsapp-logo";
 import { toast } from "sonner";
 import { fireSuccessConfetti } from "@/lib/confetti";
 import { buildWhatsAppLink, formatDA, wilayaLabel } from "@/lib/coddz";
@@ -241,7 +242,7 @@ function ConfirmationPage() {
                     onClick={openNextWhatsApp}
                     className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90"
                   >
-                    <span className="material-symbols-outlined text-[18px]">chat</span>
+                    <WhatsAppLogo className="h-[18px] w-[18px]" ariaLabel="WhatsApp" />
                     WhatsApp ({waQueue.length})
                   </button>
                 )}
@@ -251,7 +252,7 @@ function ConfirmationPage() {
                   disabled={selectedOrders.length === 0}
                   className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                  <WhatsAppLogo className="h-[18px] w-[18px]" ariaLabel="WhatsApp" />
                   WhatsApp
                 </button>
               </div>
@@ -305,7 +306,7 @@ function ConfirmationPage() {
                       aria-label="WhatsApp"
                       title="WhatsApp"
                     >
-                      <span className="material-symbols-outlined text-[16px]">chat</span>
+                      <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
                     </button>
                     <button
                       type="button"
