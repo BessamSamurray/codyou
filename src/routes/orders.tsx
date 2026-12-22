@@ -1737,13 +1737,11 @@ function OrdersPage() {
                               type="button"
                               onClick={async () => {
                                 try {
-                                  const { error } = await supabase
-                                    .from("blacklist")
-                                    .insert({
-                                      store_id: storeId!,
-                                      phone: selectedOrder.phone,
-                                      reason: blacklistReason || null,
-                                    });
+                                  const { error } = await supabase.from("blacklist").insert({
+                                    store_id: storeId!,
+                                    phone: selectedOrder.phone,
+                                    reason: blacklistReason || null,
+                                  });
                                   if (error) throw error;
                                   toast.success(t.orders.blacklistAddedFull);
                                   setShowBlacklist(false);
