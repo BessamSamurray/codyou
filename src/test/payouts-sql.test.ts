@@ -27,19 +27,31 @@ beforeAll(async () => {
     $$;
     GRANT USAGE ON SCHEMA private TO authenticated;
   `);
-  await db.exec(readFileSync("supabase/migrations/20261214002727_2a81e245-4b6e-4dad-a9f0-f26b90483668.sql", "utf8"));
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261214002727_2a81e245-4b6e-4dad-a9f0-f26b90483668.sql",
+      "utf8",
+    ),
+  );
 }, 30_000);
 
 beforeEach(async () => {
-  await db.exec("RESET ROLE; TRUNCATE public.shipments, public.payouts, public.user_roles, public.profiles, public.stores CASCADE;");
+  await db.exec(
+    "RESET ROLE; TRUNCATE public.shipments, public.payouts, public.user_roles, public.profiles, public.stores CASCADE;",
+  );
   await db.query("INSERT INTO public.stores VALUES ($1), ($2)", [store, otherStore]);
   await db.query("INSERT INTO public.profiles VALUES ($1)", [user]);
-  await db.query("INSERT INTO public.payouts (id, store_id, amount) VALUES ($1, $2, 5000)", [payout, store]);
+  await db.query("INSERT INTO public.payouts (id, store_id, amount) VALUES ($1, $2, 5000)", [
+    payout,
+    store,
+  ]);
   await db.query("INSERT INTO public.payouts (store_id, amount) VALUES ($1, 9000)", [otherStore]);
   await db.query("SELECT set_config('request.jwt.claim.sub', $1, false)", [user]);
 });
 
-afterAll(async () => { await db.close(); });
+afterAll(async () => {
+  await db.close();
+});
 
 async function asRole(role: string) {
   await db.query("INSERT INTO public.user_roles VALUES ($1, $2, $3)", [store, user, role]);
@@ -47,30 +59,56 @@ async function asRole(role: string) {
 }
 
 describe("payout reconciliation database rules", () => {
-  it.each(["owner", "manager", "agent", "stock_keeper"])("lets %s read only their store's payouts", async (role) => {
-    await asRole(role);
-    expect((await db.query("SELECT amount FROM public.payouts")).rows).toEqual([{ amount: "5000.00" }]);
-  });
+  it.each(["owner", "manager", "agent", "stock_keeper"])(
+    "lets %s read only their store's payouts",
+    async (role) => {
+      await asRole(role);
+      expect((await db.query("SELECT amount FROM public.payouts")).rows).toEqual([
+        { amount: "5000.00" },
+      ]);
+    },
+  );
 
   it.each(["owner", "manager"])("lets %s create, edit and delete payouts", async (role) => {
     await asRole(role);
-    await db.query("INSERT INTO public.payouts (store_id, amount, created_by) VALUES ($1, 7500, $2)", [store, user]);
-    expect((await db.query("UPDATE public.payouts SET amount = 6000 WHERE id = $1 RETURNING amount", [payout])).rows)
-      .toEqual([{ amount: "6000.00" }]);
-    expect((await db.query("DELETE FROM public.payouts WHERE id = $1 RETURNING id", [payout])).rows).toEqual([{ id: payout }]);
+    await db.query(
+      "INSERT INTO public.payouts (store_id, amount, created_by) VALUES ($1, 7500, $2)",
+      [store, user],
+    );
+    expect(
+      (
+        await db.query("UPDATE public.payouts SET amount = 6000 WHERE id = $1 RETURNING amount", [
+          payout,
+        ])
+      ).rows,
+    ).toEqual([{ amount: "6000.00" }]);
+    expect(
+      (await db.query("DELETE FROM public.payouts WHERE id = $1 RETURNING id", [payout])).rows,
+    ).toEqual([{ id: payout }]);
   });
 
-  it.each(["agent", "stock_keeper"])("prevents %s from creating, editing or deleting payouts", async (role) => {
-    await asRole(role);
-    await expect(db.query("INSERT INTO public.payouts (store_id) VALUES ($1)", [store])).rejects.toMatchObject({ code: "42501" });
-    expect((await db.query("UPDATE public.payouts SET amount = 1 RETURNING id")).rows).toEqual([]);
-    expect((await db.query("DELETE FROM public.payouts RETURNING id")).rows).toEqual([]);
-  });
+  it.each(["agent", "stock_keeper"])(
+    "prevents %s from creating, editing or deleting payouts",
+    async (role) => {
+      await asRole(role);
+      await expect(
+        db.query("INSERT INTO public.payouts (store_id) VALUES ($1)", [store]),
+      ).rejects.toMatchObject({ code: "42501" });
+      expect((await db.query("UPDATE public.payouts SET amount = 1 RETURNING id")).rows).toEqual(
+        [],
+      );
+      expect((await db.query("DELETE FROM public.payouts RETURNING id")).rows).toEqual([]);
+    },
+  );
 
   it("prevents a manager from creating or moving payouts into another store", async () => {
     await asRole("manager");
-    await expect(db.query("INSERT INTO public.payouts (store_id) VALUES ($1)", [otherStore])).rejects.toMatchObject({ code: "42501" });
-    await expect(db.query("UPDATE public.payouts SET store_id = $1 WHERE id = $2", [otherStore, payout])).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      db.query("INSERT INTO public.payouts (store_id) VALUES ($1)", [otherStore]),
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      db.query("UPDATE public.payouts SET store_id = $1 WHERE id = $2", [otherStore, payout]),
+    ).rejects.toMatchObject({ code: "42501" });
   });
 
   it("hides payouts from non-members", async () => {
@@ -79,8 +117,14 @@ describe("payout reconciliation database rules", () => {
   });
 
   it("clears shipment links when a payout is removed", async () => {
-    await db.query("INSERT INTO public.shipments (id, store_id, payout_id) VALUES ($1, $2, $3)", [user, store, payout]);
+    await db.query("INSERT INTO public.shipments (id, store_id, payout_id) VALUES ($1, $2, $3)", [
+      user,
+      store,
+      payout,
+    ]);
     await db.query("DELETE FROM public.payouts WHERE id = $1", [payout]);
-    expect((await db.query("SELECT payout_id FROM public.shipments")).rows).toEqual([{ payout_id: null }]);
+    expect((await db.query("SELECT payout_id FROM public.shipments")).rows).toEqual([
+      { payout_id: null },
+    ]);
   });
 });

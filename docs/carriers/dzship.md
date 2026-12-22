@@ -15,24 +15,24 @@ in `carrier_credentials` and are loaded via `loadCarrierContext`.
 
 ## Couriers registered in this project
 
-| Our key | dzship `courier` | Display name | Credentials | Notes |
-|---|---|---|---|---|
-| `ecomdelivery` | `ecomdelivery` | Ecom Delivery | `apiKey`, `apiToken` | Label via own dashboard (API answers 422); desk routing by desk id; cancel supported |
-| `osenexpress` | `osenexpress` | OSEN Logistic | `token` (starts `osn_`) | `codAmount` must be a multiple of 10 DZD (adapter rounds); create+validate in one step; no API cancel |
-| `terminaldelivery` | `terminaldelivery` | Terminal One Delivery | `token` | Create returns two ids: `trackingNumber` = order id (the only key `/v1/track` accepts), `courierReference` = `TD-…` slip number (used for labels, customer-facing). Same customer twice in 24h is refused — do not retry |
-| `zimou` | `zimou` | Zimou Express | `token` | Desk routing by desk id |
+| Our key            | dzship `courier`   | Display name          | Credentials             | Notes                                                                                                                                                                                                                    |
+| ------------------ | ------------------ | --------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ecomdelivery`     | `ecomdelivery`     | Ecom Delivery         | `apiKey`, `apiToken`    | Label via own dashboard (API answers 422); desk routing by desk id; cancel supported                                                                                                                                     |
+| `osenexpress`      | `osenexpress`      | OSEN Logistic         | `token` (starts `osn_`) | `codAmount` must be a multiple of 10 DZD (adapter rounds); create+validate in one step; no API cancel                                                                                                                    |
+| `terminaldelivery` | `terminaldelivery` | Terminal One Delivery | `token`                 | Create returns two ids: `trackingNumber` = order id (the only key `/v1/track` accepts), `courierReference` = `TD-…` slip number (used for labels, customer-facing). Same customer twice in 24h is refused — do not retry |
+| `zimou`            | `zimou`            | Zimou Express         | `token`                 | Desk routing by desk id                                                                                                                                                                                                  |
 
 ## Endpoints used
 
-| Endpoint | Used for |
-|---|---|
-| `POST /v1/rates` | `testConnection` (validates credentials against the courier account) |
-| `GET /v1/wilayas` + `GET /v1/communes` | `listTerritories` (wilaya ids are codes `1`–`58`; commune ids are `<code>:<nameFr>`) |
-| `POST /v1/desks` | `listHubs` (stop desks per wilaya; 422 → home delivery only) |
-| `POST /v1/orders` | `createParcel` (`reference` = our order number/idempotency handle) |
-| `POST /v1/track` | `getParcel` (status by our stored `provider_id`) |
-| `POST /v1/label` | `generateLabel` (PDF base64 → data URL, or hosted URL). Terminal: send the `TD-` reference |
-| `POST /v1/cancel` | `cancelParcel` (proof-of-pre-collection only; 422/424 propagate as errors) |
+| Endpoint                               | Used for                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST /v1/rates`                       | `testConnection` (validates credentials against the courier account)                       |
+| `GET /v1/wilayas` + `GET /v1/communes` | `listTerritories` (wilaya ids are codes `1`–`58`; commune ids are `<code>:<nameFr>`)       |
+| `POST /v1/desks`                       | `listHubs` (stop desks per wilaya; 422 → home delivery only)                               |
+| `POST /v1/orders`                      | `createParcel` (`reference` = our order number/idempotency handle)                         |
+| `POST /v1/track`                       | `getParcel` (status by our stored `provider_id`)                                           |
+| `POST /v1/label`                       | `generateLabel` (PDF base64 → data URL, or hosted URL). Terminal: send the `TD-` reference |
+| `POST /v1/cancel`                      | `cancelParcel` (proof-of-pre-collection only; 422/424 propagate as errors)                 |
 
 Create body: `{ courier, credentials, order: { reference, recipient: { fullName, phone (05/06/07), wilayaCode, communeName (French spelling from /v1/communes), addressLine }, deliveryType: "home"|"stopdesk", stopDeskId?, productList, codAmount }`.
 

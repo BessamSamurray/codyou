@@ -291,7 +291,9 @@ function ProductsPage() {
                     src={getProductImage(product.image)}
                     alt={product.name}
                     className="h-full w-full object-cover"
-                   decoding="async" loading="lazy"/>
+                    decoding="async"
+                    loading="lazy"
+                  />
                 </div>
                 <div className="flex flex-col gap-gutter-md p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -496,7 +498,13 @@ function ProductsPage() {
               <div className="mt-3 flex gap-gutter-sm">
                 <div className="relative aspect-square h-20 w-20 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
                   {imagePreview ? (
-                    <img src={imagePreview} alt="" className="h-full w-full object-cover"  decoding="async" loading="lazy"/>
+                    <img
+                      src={imagePreview}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      decoding="async"
+                      loading="lazy"
+                    />
                   ) : (
                     <div className="flex h-full items-center justify-center text-on-surface-variant">
                       <span className="material-symbols-outlined text-[24px]">image</span>

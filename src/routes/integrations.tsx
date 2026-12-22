@@ -1411,7 +1411,13 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
   );
 }
 
-function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "shopify" | "woocommerce" }) {
+function MarketplaceImportCard({
+  storeId,
+  source,
+}: {
+  storeId: string;
+  source: "shopify" | "woocommerce";
+}) {
   const { t, lang } = useLanguage();
   const qc = useQueryClient();
   const isShopify = source === "shopify";
@@ -1495,14 +1501,20 @@ function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "
 
   return (
     <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-      <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.importApiTitle}</h2>
-      <p className="mt-1 font-body text-body-md text-on-surface-variant">{t.integrations.importApiDesc}</p>
+      <h2 className="font-headline text-title-lg text-on-surface">
+        {t.integrations.importApiTitle}
+      </h2>
+      <p className="mt-1 font-body text-body-md text-on-surface-variant">
+        {t.integrations.importApiDesc}
+      </p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {isShopify ? (
           <>
             <label className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importShopDomain}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.integrations.importShopDomain}
+              </span>
               <input
                 className={inputClass}
                 dir="ltr"
@@ -1512,7 +1524,9 @@ function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importAccessToken}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.integrations.importAccessToken}
+              </span>
               <input
                 className={inputClass}
                 type="password"
@@ -1526,7 +1540,9 @@ function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "
         ) : (
           <>
             <label className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importStoreUrl}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.integrations.importStoreUrl}
+              </span>
               <input
                 className={inputClass}
                 dir="ltr"
@@ -1536,11 +1552,20 @@ function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importConsumerKey}</span>
-              <input className={inputClass} dir="ltr" value={consumerKey} onChange={(e) => setConsumerKey(e.target.value)} />
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.integrations.importConsumerKey}
+              </span>
+              <input
+                className={inputClass}
+                dir="ltr"
+                value={consumerKey}
+                onChange={(e) => setConsumerKey(e.target.value)}
+              />
             </label>
             <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importConsumerSecret}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.integrations.importConsumerSecret}
+              </span>
               <input
                 className={inputClass}
                 type="password"
@@ -1553,7 +1578,9 @@ function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "
         )}
       </div>
 
-      <p className="mt-2 font-body text-label-sm text-on-surface-variant">{t.integrations.importCredsHint}</p>
+      <p className="mt-2 font-body text-label-sm text-on-surface-variant">
+        {t.integrations.importCredsHint}
+      </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
@@ -1577,9 +1604,13 @@ function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "
       {error && <p className="mt-2 font-body text-body-md text-error">{error}</p>}
 
       <div className="mt-5 border-t border-outline-variant pt-4">
-        <h3 className="font-headline text-title-md text-on-surface">{t.integrations.importRecent}</h3>
+        <h3 className="font-headline text-title-md text-on-surface">
+          {t.integrations.importRecent}
+        </h3>
         {recent.length === 0 ? (
-          <p className="mt-2 font-body text-body-md text-on-surface-variant">{t.integrations.importNone}</p>
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            {t.integrations.importNone}
+          </p>
         ) : (
           <ul className="mt-2 flex flex-col gap-1">
             {recent.map((row: any, i: number) => (

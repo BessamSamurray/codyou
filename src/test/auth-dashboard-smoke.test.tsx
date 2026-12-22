@@ -13,7 +13,13 @@ vi.mock("@tanstack/react-router", async () => {
   return {
     ...actual,
     useNavigate: () => navigateMock,
-    useLocation: () => ({ pathname: "/dashboard", href: "/dashboard", search: {}, hash: "", state: {} }),
+    useLocation: () => ({
+      pathname: "/dashboard",
+      href: "/dashboard",
+      search: {},
+      hash: "",
+      state: {},
+    }),
     Link: ({ children, to, activeProps: _activeProps, ...rest }: any) => (
       <a href={typeof to === "string" ? to : "/"} {...rest}>
         {children}

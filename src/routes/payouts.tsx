@@ -287,47 +287,99 @@ function PayoutsPage() {
           ) : (
             <>
               <div className="flex flex-col gap-gutter-md md:hidden">
-              {awaiting.map((s: any) => (
-                <article key={String(s.id)} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 font-body text-body-md text-on-surface">
-                        <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
-                        <span className="truncate">{s.carrier || "—"}</span>
+                {awaiting.map((s: any) => (
+                  <article
+                    key={String(s.id)}
+                    className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 font-body text-body-md text-on-surface">
+                          <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
+                          <span className="truncate">{s.carrier || "—"}</span>
+                        </div>
+                        <p
+                          className="mt-1 font-mono text-mono-md text-on-surface-variant"
+                          dir="ltr"
+                        >
+                          {s.tracking_number || "—"}
+                        </p>
                       </div>
-                      <p className="mt-1 font-mono text-mono-md text-on-surface-variant" dir="ltr">{s.tracking_number || "—"}</p>
+                      <div className="text-end">
+                        <p className="font-headline text-label-lg tabular-nums text-on-surface">
+                          <Money value={Number(s.cod_amount ?? 0)} />
+                        </p>
+                        <p className="font-body text-label-sm text-on-surface-variant">
+                          <LocalDate value={s.collected_at ?? s.created_at} />
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-end">
-                      <p className="font-headline text-label-lg tabular-nums text-on-surface"><Money value={Number(s.cod_amount ?? 0)} /></p>
-                      <p className="font-body text-label-sm text-on-surface-variant"><LocalDate value={s.collected_at ?? s.created_at} /></p>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => openDialog(String(s.carrier ?? "").trim() || "—")} className="mt-3 w-full rounded-md bg-primary-container px-3 py-2 font-headline text-label-sm text-on-primary-container">{t.payouts.record}</button>
-                </article>
-              ))}
-            </div>
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-              <table className="w-full min-w-[560px] border-collapse text-start">
-                <thead className="border-b border-outline-variant bg-surface-container-low">
-                  <tr>
-                    {[t.payouts.carrier, t.payouts.tracking, "COD", t.shipments.collected, ""].map((h, i) => (
-                      <th key={`${h}-${i}`} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant">
-                  {awaiting.map((s: any) => (
-                    <tr key={String(s.id)}>
-                      <td className="px-4 py-3.5 font-body text-body-md text-on-surface"><span className="flex items-center gap-2"><CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" /><span>{s.carrier || "—"}</span></span></td>
-                      <td className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant" dir="ltr">{s.tracking_number || "—"}</td>
-                      <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface"><Money value={Number(s.cod_amount ?? 0)} /></td>
-                      <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={s.collected_at ?? s.created_at} /></td>
-                      <td className="px-4 py-3.5 text-end"><button type="button" onClick={() => openDialog(String(s.carrier ?? "").trim() || "—")} aria-label={`${t.payouts.record} — ${s.tracking_number || `#${String(s.id).slice(0, 8)}`}`} className="rounded-md bg-primary-container px-2.5 py-1.5 font-headline text-label-sm text-on-primary-container">{t.payouts.record}</button></td>
+                    <button
+                      type="button"
+                      onClick={() => openDialog(String(s.carrier ?? "").trim() || "—")}
+                      className="mt-3 w-full rounded-md bg-primary-container px-3 py-2 font-headline text-label-sm text-on-primary-container"
+                    >
+                      {t.payouts.record}
+                    </button>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+                <table className="w-full min-w-[560px] border-collapse text-start">
+                  <thead className="border-b border-outline-variant bg-surface-container-low">
+                    <tr>
+                      {[
+                        t.payouts.carrier,
+                        t.payouts.tracking,
+                        "COD",
+                        t.shipments.collected,
+                        "",
+                      ].map((h, i) => (
+                        <th
+                          key={`${h}-${i}`}
+                          className="px-4 py-3.5 font-body text-label-md text-on-surface-variant"
+                        >
+                          {h}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant">
+                    {awaiting.map((s: any) => (
+                      <tr key={String(s.id)}>
+                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
+                          <span className="flex items-center gap-2">
+                            <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
+                            <span>{s.carrier || "—"}</span>
+                          </span>
+                        </td>
+                        <td
+                          className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant"
+                          dir="ltr"
+                        >
+                          {s.tracking_number || "—"}
+                        </td>
+                        <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
+                          <Money value={Number(s.cod_amount ?? 0)} />
+                        </td>
+                        <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant">
+                          <LocalDate value={s.collected_at ?? s.created_at} />
+                        </td>
+                        <td className="px-4 py-3.5 text-end">
+                          <button
+                            type="button"
+                            onClick={() => openDialog(String(s.carrier ?? "").trim() || "—")}
+                            aria-label={`${t.payouts.record} — ${s.tracking_number || `#${String(s.id).slice(0, 8)}`}`}
+                            className="rounded-md bg-primary-container px-2.5 py-1.5 font-headline text-label-sm text-on-primary-container"
+                          >
+                            {t.payouts.record}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </section>
@@ -343,59 +395,137 @@ function PayoutsPage() {
           ) : (
             <>
               <div className="flex flex-col gap-gutter-md md:hidden">
-              {payouts.map((p: any) => {
-                const exp = payoutExpected(String(p.id), shipments);
-                const diff = exp - Number(p.amount ?? 0);
-                return (
-                  <article key={String(p.id)} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 font-body text-body-md text-on-surface">
-                          <CarrierTile carrier={String(p.carrier ?? "")} size="xs" alt="" />
-                          <span className="truncate">{p.carrier || "—"}</span>
+                {payouts.map((p: any) => {
+                  const exp = payoutExpected(String(p.id), shipments);
+                  const diff = exp - Number(p.amount ?? 0);
+                  return (
+                    <article
+                      key={String(p.id)}
+                      className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 font-body text-body-md text-on-surface">
+                            <CarrierTile carrier={String(p.carrier ?? "")} size="xs" alt="" />
+                            <span className="truncate">{p.carrier || "—"}</span>
+                          </div>
+                          <p className="mt-1 font-body text-label-sm text-on-surface-variant">
+                            <LocalDate value={p.paid_at} />
+                          </p>
                         </div>
-                        <p className="mt-1 font-body text-label-sm text-on-surface-variant"><LocalDate value={p.paid_at} /></p>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(String(p.id))}
+                          disabled={deletePayout.isPending}
+                          className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60"
+                        >
+                          {t.payouts.delete}
+                        </button>
                       </div>
-                      <button type="button" onClick={() => handleDelete(String(p.id))} disabled={deletePayout.isPending} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60">{t.payouts.delete}</button>
-                    </div>
-                    <dl className="mt-3 grid grid-cols-3 gap-2">
-                      <div><dt className="font-body text-label-sm text-on-surface-variant">{t.payouts.expected}</dt><dd className="font-headline text-label-md tabular-nums text-on-surface-variant"><Money value={exp} /></dd></div>
-                      <div><dt className="font-body text-label-sm text-on-surface-variant">{t.payouts.actual}</dt><dd className="font-headline text-label-md tabular-nums text-on-surface"><Money value={Number(p.amount ?? 0)} /></dd></div>
-                      <div><dt className="font-body text-label-sm text-on-surface-variant">{t.payouts.difference}</dt><dd className={`font-headline text-label-md tabular-nums ${diff > 0 ? "text-error" : diff < 0 ? "text-success" : "text-on-surface-variant"}`}><Money value={diff} /></dd></div>
-                    </dl>
-                    {p.note ? <p className="mt-2 font-body text-body-sm text-on-surface-variant">{p.note}</p> : null}
-                  </article>
-                );
-              })}
-            </div>
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-              <table className="w-full min-w-[640px] border-collapse text-start">
-                <thead className="border-b border-outline-variant bg-surface-container-low">
-                  <tr>
-                    {[t.payouts.date, t.payouts.carrier, t.payouts.expected, t.payouts.actual, t.payouts.difference, t.payouts.note, t.shipments.actions].map((h) => (
-                      <th key={h} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant">
-                  {payouts.map((p: any) => {
-                    const exp = payoutExpected(String(p.id), shipments);
-                    const diff = exp - Number(p.amount ?? 0);
-                    return (
-                      <tr key={String(p.id)}>
-                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface"><LocalDate value={p.paid_at} /></td>
-                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface"><span className="flex items-center gap-2"><CarrierTile carrier={String(p.carrier ?? "")} size="xs" alt="" /><span>{p.carrier || "—"}</span></span></td>
-                        <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface-variant"><Money value={exp} /></td>
-                        <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface"><Money value={Number(p.amount ?? 0)} /></td>
-                        <td className={`px-4 py-3.5 font-headline text-label-lg tabular-nums ${diff > 0 ? "text-error" : diff < 0 ? "text-success" : "text-on-surface-variant"}`}><Money value={diff} /></td>
-                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">{p.note || "—"}</td>
-                        <td className="px-4 py-3.5"><button type="button" onClick={() => handleDelete(String(p.id))} disabled={deletePayout.isPending} className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60">{t.payouts.delete}</button></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      <dl className="mt-3 grid grid-cols-3 gap-2">
+                        <div>
+                          <dt className="font-body text-label-sm text-on-surface-variant">
+                            {t.payouts.expected}
+                          </dt>
+                          <dd className="font-headline text-label-md tabular-nums text-on-surface-variant">
+                            <Money value={exp} />
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-body text-label-sm text-on-surface-variant">
+                            {t.payouts.actual}
+                          </dt>
+                          <dd className="font-headline text-label-md tabular-nums text-on-surface">
+                            <Money value={Number(p.amount ?? 0)} />
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-body text-label-sm text-on-surface-variant">
+                            {t.payouts.difference}
+                          </dt>
+                          <dd
+                            className={`font-headline text-label-md tabular-nums ${diff > 0 ? "text-error" : diff < 0 ? "text-success" : "text-on-surface-variant"}`}
+                          >
+                            <Money value={diff} />
+                          </dd>
+                        </div>
+                      </dl>
+                      {p.note ? (
+                        <p className="mt-2 font-body text-body-sm text-on-surface-variant">
+                          {p.note}
+                        </p>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+                <table className="w-full min-w-[640px] border-collapse text-start">
+                  <thead className="border-b border-outline-variant bg-surface-container-low">
+                    <tr>
+                      {[
+                        t.payouts.date,
+                        t.payouts.carrier,
+                        t.payouts.expected,
+                        t.payouts.actual,
+                        t.payouts.difference,
+                        t.payouts.note,
+                        t.shipments.actions,
+                      ].map((h) => (
+                        <th
+                          key={h}
+                          className="px-4 py-3.5 font-body text-label-md text-on-surface-variant"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant">
+                    {payouts.map((p: any) => {
+                      const exp = payoutExpected(String(p.id), shipments);
+                      const diff = exp - Number(p.amount ?? 0);
+                      return (
+                        <tr key={String(p.id)}>
+                          <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
+                            <LocalDate value={p.paid_at} />
+                          </td>
+                          <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
+                            <span className="flex items-center gap-2">
+                              <CarrierTile carrier={String(p.carrier ?? "")} size="xs" alt="" />
+                              <span>{p.carrier || "—"}</span>
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface-variant">
+                            <Money value={exp} />
+                          </td>
+                          <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
+                            <Money value={Number(p.amount ?? 0)} />
+                          </td>
+                          <td
+                            className={`px-4 py-3.5 font-headline text-label-lg tabular-nums ${diff > 0 ? "text-error" : diff < 0 ? "text-success" : "text-on-surface-variant"}`}
+                          >
+                            <Money value={diff} />
+                          </td>
+                          <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">
+                            {p.note || "—"}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(String(p.id))}
+                              disabled={deletePayout.isPending}
+                              className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60"
+                            >
+                              {t.payouts.delete}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </section>

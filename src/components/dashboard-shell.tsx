@@ -421,9 +421,9 @@ export function DashboardShell({
                   type="button"
                   onClick={() => void handleSignOut()}
                   aria-label={t.nav.signOut}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]">logout</span>
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[20px]">logout</span>
                 </button>
               </div>
             </div>

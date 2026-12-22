@@ -407,10 +407,7 @@ export function WelcomeChecklist({
   };
 
   return (
-    <section
-      aria-label={t.dashboard.welcomeTasks}
-      className="rounded-xl border cod-glass p-5"
-    >
+    <section aria-label={t.dashboard.welcomeTasks} className="rounded-xl border cod-glass p-5">
       <div className="flex flex-col gap-gutter-lg sm:flex-row sm:items-start">
         {showIllustration && (
           <Illustration
@@ -1254,7 +1251,9 @@ function DashboardPage() {
       onClick: () => {
         try {
           localStorage.setItem(`coddz.shipmentFilter.${storeId ?? "default"}`, "returned");
-        } catch {}
+        } catch {
+          // storage can be unavailable (private mode) — filter is best-effort
+        }
       },
     },
   ];
@@ -1342,228 +1341,243 @@ function DashboardPage() {
       <DashboardShell storeLabel={headerStoreLabel}>
         <MeshBackground>
           <div className="flex flex-col gap-gutter-xl">
-          <Skeleton className="h-16 w-2/3" />
-          <section className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-28" />
-            ))}
-          </section>
-          <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <Skeleton key={index} className="h-28" />
-            ))}
-          </section>
-          <section className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-12">
-            <Skeleton className="h-[320px] lg:col-span-8" />
-            <Skeleton className="h-[320px] lg:col-span-4" />
-          </section>
-          <Skeleton className="h-96" />
-        </div>
+            <Skeleton className="h-16 w-2/3" />
+            <section className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton key={index} className="h-28" />
+              ))}
+            </section>
+            <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-28" />
+              ))}
+            </section>
+            <section className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-12">
+              <Skeleton className="h-[320px] lg:col-span-8" />
+              <Skeleton className="h-[320px] lg:col-span-4" />
+            </section>
+            <Skeleton className="h-96" />
+          </div>
         </MeshBackground>
       </DashboardShell>
     );
   }
 
   return (
-    <DashboardShell
-      storeLabel={headerStoreLabel}
-    >
+    <DashboardShell storeLabel={headerStoreLabel}>
       <MeshBackground>
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-        <div className="min-w-0">
-          <h1 className="truncate font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
-            {copy.greeting.replace("{name}", merchantName)}
-          </h1>
-          <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
-            {formatDate(now, lang)}
-          </bdi>
-        </div>
-        <div className="flex flex-wrap items-center gap-gutter-md">
-          <button
-            type="button"
-            onClick={() => setSummaryOpen(true)}
-            aria-label={t.dashboard.dailySummary.button}
-            title={t.dashboard.dailySummary.button}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border cod-glass px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
-          >
-            <span className="material-symbols-outlined text-[18px]">summarize</span>
-            <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
-          </button>
-          <PeriodSelector value={period} onChange={setPeriod} />
-          <Link
-            to="/orders"
-            hash="new-order"
-            className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
-          >
-            <span aria-hidden="true">+</span>
-            {t.orders.newOrder}
-          </Link>
-        </div>
-      </div>
-      <DashboardHeroBanner
-        merchantName={merchantName}
-        storeLabel={headerStoreLabel}
-        periodLabel={heroPeriodLabel}
-        pendingCount={flowCounts.new}
-        currentKpis={currentKpis}
-        previousKpis={previousKpis}
-        currentConfirmRate={currentConfirmRate}
-        previousConfirmRate={previousConfirmRate}
-        collected={collection.collected}
-        carrierNames={heroCarriers.names}
-        carrierCount={heroCarriers.count}
-        hasOrders={hasOrders}
-      />
-      <div className="flex flex-col gap-gutter-xl">
-        {hasDataError && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-gutter-md rounded-xl border border-error bg-error-container px-4 py-3 text-on-error-container"
-          >
-            <div className="min-w-0">
-              <p className="font-headline text-label-lg">{t.common.errorOccurred}</p>
-              <p className="font-body text-body-md">{t.common.dashboardLoadError}</p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="truncate font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+              {copy.greeting.replace("{name}", merchantName)}
+            </h1>
+            <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
+              {formatDate(now, lang)}
+            </bdi>
+          </div>
+          <div className="flex flex-wrap items-center gap-gutter-md">
             <button
               type="button"
-              onClick={retryDashboard}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-error px-3 py-2 font-headline text-label-md transition-colors hover:bg-error hover:text-on-error"
+              onClick={() => setSummaryOpen(true)}
+              aria-label={t.dashboard.dailySummary.button}
+              title={t.dashboard.dailySummary.button}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border cod-glass px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
             >
-              <span className="material-symbols-outlined text-[18px]">refresh</span>
-              {t.common.retry}
+              <span className="material-symbols-outlined text-[18px]">summarize</span>
+              <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
             </button>
-          </div>
-        )}
-
-        <WelcomeChecklist
-          products={products}
-          orders={orders}
-          hasOrders={hasOrders}
-          ready={dashboardReady}
-        />
-
-        <section ref={attentionRef} className="flex flex-col gap-gutter-md">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
-            <Link to="/notifications" className="font-headline text-label-md text-primary hover:underline">
-              {t.dashboard.morning.openNotificationCenter}
+            <PeriodSelector value={period} onChange={setPeriod} />
+            <Link
+              to="/orders"
+              hash="new-order"
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+            >
+              <span aria-hidden="true">+</span>
+              {t.orders.newOrder}
             </Link>
           </div>
-          {notifications.alerts.length === 0 ? (
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-body text-body-md text-on-surface-variant">
-              {t.dashboard.morning.allClear}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
-              {notifications.alerts.slice(0, 4).map((item) => (
-                <Link key={item.id} to={item.to} className="rounded-xl border cod-glass p-4 shadow-sm transition-colors hover:bg-surface-container-low">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-headline text-headline-md text-on-surface tabular-nums">{item.count}</p>
-                      <p className="mt-0.5 truncate font-body text-label-md text-on-surface-variant">{item.title}</p>
-                      <p className="mt-1 line-clamp-2 font-body text-label-sm text-on-surface-variant">{item.description}</p>
-                    </div>
-                    <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.severity === "error" ? "bg-error-container text-error" : item.severity === "warning" ? "bg-warning-container text-warning" : "bg-primary-container text-primary"}`}>
-                      <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
-                    </span>
-                  </div>
-                </Link>
-              ))}
+        </div>
+        <DashboardHeroBanner
+          merchantName={merchantName}
+          storeLabel={headerStoreLabel}
+          periodLabel={heroPeriodLabel}
+          pendingCount={flowCounts.new}
+          currentKpis={currentKpis}
+          previousKpis={previousKpis}
+          currentConfirmRate={currentConfirmRate}
+          previousConfirmRate={previousConfirmRate}
+          collected={collection.collected}
+          carrierNames={heroCarriers.names}
+          carrierCount={heroCarriers.count}
+          hasOrders={hasOrders}
+        />
+        <div className="flex flex-col gap-gutter-xl">
+          {hasDataError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-gutter-md rounded-xl border border-error bg-error-container px-4 py-3 text-on-error-container"
+            >
+              <div className="min-w-0">
+                <p className="font-headline text-label-lg">{t.common.errorOccurred}</p>
+                <p className="font-body text-body-md">{t.common.dashboardLoadError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={retryDashboard}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-error px-3 py-2 font-headline text-label-md transition-colors hover:bg-error hover:text-on-error"
+              >
+                <span className="material-symbols-outlined text-[18px]">refresh</span>
+                {t.common.retry}
+              </button>
             </div>
           )}
-        </section>
 
-        <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
-          {kpis.map((kpi) => (
-            <KpiCard
-              key={kpi.key}
-              label={kpi.label}
-              value={kpi.value}
-              trend={kpi.trend}
-              values={valuesFor(kpi.key as DailyPointKey)}
-              color={kpi.color}
-              title={copy.vsPrevious}
-              showTrend={hasOrders}
-              secondary={kpi.secondary}
-              goodWhenDown={kpi.goodWhenDown ?? false}
-              to={kpi.to}
-              onClick={kpi.onClick}
-            />
-          ))}
-        </section>
+          <WelcomeChecklist
+            products={products}
+            orders={orders}
+            hasOrders={hasOrders}
+            ready={dashboardReady}
+          />
 
-        <section className="grid items-stretch gap-gutter-lg lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <Suspense fallback={<Skeleton className="h-[320px] w-full rounded-xl" />}>
-              <SalesChartCard data={dailySeries} copy={copy} lang={lang} />
-            </Suspense>
-          </div>
-          <div className="lg:col-span-4">
-            <StatusFlowCard counts={flowCounts} copy={copy} />
-          </div>
-        </section>
-
-        <section className="grid items-start gap-gutter-lg lg:grid-cols-12">
-          <div className="flex flex-col gap-gutter-md lg:col-span-8">
-            <div className="flex items-center justify-between gap-gutter-md">
-              <h2 className="font-headline text-title-lg text-on-surface">{copy.pendingOrders}</h2>
+          <section ref={attentionRef} className="flex flex-col gap-gutter-md">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
               <Link
-                to="/orders"
-                className="font-headline text-label-md text-primary hover:text-success"
+                to="/notifications"
+                className="font-headline text-label-md text-primary hover:underline"
               >
-                {t.dashboard.viewAll}
+                {t.dashboard.morning.openNotificationCenter}
               </Link>
             </div>
-            {ordersLoading ? (
-              <div className="rounded-xl border cod-glass p-6 text-center font-body text-body-md text-on-surface-variant">
-                {t.common.loading}
+            {notifications.alerts.length === 0 ? (
+              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-body text-body-md text-on-surface-variant">
+                {t.dashboard.morning.allClear}
               </div>
-            ) : pendingOrders.length ? (
-              pendingOrders.map((order) => (
-                <PendingOrderCard
-                  key={order.id}
-                  order={order}
-                  onSend={setSendOrder}
-                  now={now}
-                  storeName={storeName ?? ""}
-                  whatsappTemplates={whatsappTemplates}
-                />
-              ))
             ) : (
-              <EmptyState
-                title={t.orders.emptyTitle}
-                subtitle={t.orders.emptySub}
-                illustration="orders-empty"
-              />
+              <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+                {notifications.alerts.slice(0, 4).map((item) => (
+                  <Link
+                    key={item.id}
+                    to={item.to}
+                    className="rounded-xl border cod-glass p-4 shadow-sm transition-colors hover:bg-surface-container-low"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-headline text-headline-md text-on-surface tabular-nums">
+                          {item.count}
+                        </p>
+                        <p className="mt-0.5 truncate font-body text-label-md text-on-surface-variant">
+                          {item.title}
+                        </p>
+                        <p className="mt-1 line-clamp-2 font-body text-label-sm text-on-surface-variant">
+                          {item.description}
+                        </p>
+                      </div>
+                      <span
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.severity === "error" ? "bg-error-container text-error" : item.severity === "warning" ? "bg-warning-container text-warning" : "bg-primary-container text-primary"}`}
+                      >
+                        <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             )}
-          </div>
+          </section>
 
-          <div className="flex flex-col gap-gutter-md lg:col-span-4">
-            <TodaysTasksCard tasks={todaysTasks} t={t} />
-            <CollectionCard summary={collection} copy={copy} />
-            <TopProductsCard rows={topProducts} copy={copy} />
-            <ActivityTimeline activities={activities} copy={copy} />
-          </div>
-        </section>
-      </div>
+          <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
+            {kpis.map((kpi) => (
+              <KpiCard
+                key={kpi.key}
+                label={kpi.label}
+                value={kpi.value}
+                trend={kpi.trend}
+                values={valuesFor(kpi.key as DailyPointKey)}
+                color={kpi.color}
+                title={copy.vsPrevious}
+                showTrend={hasOrders}
+                secondary={kpi.secondary}
+                goodWhenDown={kpi.goodWhenDown ?? false}
+                to={kpi.to}
+                onClick={kpi.onClick}
+              />
+            ))}
+          </section>
 
-      <Suspense fallback={null}>
-        {sendOrder ? (
-          <SendOrderDialog order={sendOrder} onClose={() => setSendOrder(null)} />
-        ) : null}
-        {summaryOpen ? (
-          <DailySummaryDialog
-            open={summaryOpen}
-            onClose={() => setSummaryOpen(false)}
-            storeName={storeName || t.nav.yourStore}
-            date={now}
-            lang={lang}
-            stats={summaryStats}
-            loading={summaryLoading}
-            copy={t.dashboard.dailySummary}
-          />
-        ) : null}
-      </Suspense>
+          <section className="grid items-stretch gap-gutter-lg lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <Suspense fallback={<Skeleton className="h-[320px] w-full rounded-xl" />}>
+                <SalesChartCard data={dailySeries} copy={copy} lang={lang} />
+              </Suspense>
+            </div>
+            <div className="lg:col-span-4">
+              <StatusFlowCard counts={flowCounts} copy={copy} />
+            </div>
+          </section>
+
+          <section className="grid items-start gap-gutter-lg lg:grid-cols-12">
+            <div className="flex flex-col gap-gutter-md lg:col-span-8">
+              <div className="flex items-center justify-between gap-gutter-md">
+                <h2 className="font-headline text-title-lg text-on-surface">
+                  {copy.pendingOrders}
+                </h2>
+                <Link
+                  to="/orders"
+                  className="font-headline text-label-md text-primary hover:text-success"
+                >
+                  {t.dashboard.viewAll}
+                </Link>
+              </div>
+              {ordersLoading ? (
+                <div className="rounded-xl border cod-glass p-6 text-center font-body text-body-md text-on-surface-variant">
+                  {t.common.loading}
+                </div>
+              ) : pendingOrders.length ? (
+                pendingOrders.map((order) => (
+                  <PendingOrderCard
+                    key={order.id}
+                    order={order}
+                    onSend={setSendOrder}
+                    now={now}
+                    storeName={storeName ?? ""}
+                    whatsappTemplates={whatsappTemplates}
+                  />
+                ))
+              ) : (
+                <EmptyState
+                  title={t.orders.emptyTitle}
+                  subtitle={t.orders.emptySub}
+                  illustration="orders-empty"
+                />
+              )}
+            </div>
+
+            <div className="flex flex-col gap-gutter-md lg:col-span-4">
+              <TodaysTasksCard tasks={todaysTasks} t={t} />
+              <CollectionCard summary={collection} copy={copy} />
+              <TopProductsCard rows={topProducts} copy={copy} />
+              <ActivityTimeline activities={activities} copy={copy} />
+            </div>
+          </section>
+        </div>
+
+        <Suspense fallback={null}>
+          {sendOrder ? (
+            <SendOrderDialog order={sendOrder} onClose={() => setSendOrder(null)} />
+          ) : null}
+          {summaryOpen ? (
+            <DailySummaryDialog
+              open={summaryOpen}
+              onClose={() => setSummaryOpen(false)}
+              storeName={storeName || t.nav.yourStore}
+              date={now}
+              lang={lang}
+              stats={summaryStats}
+              loading={summaryLoading}
+              copy={t.dashboard.dailySummary}
+            />
+          ) : null}
+        </Suspense>
       </MeshBackground>
     </DashboardShell>
   );

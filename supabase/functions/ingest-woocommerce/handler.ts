@@ -109,7 +109,9 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
     let payload: any = null;
     try {
       payload = JSON.parse(rawBody);
-    } catch {}
+    } catch {
+      // non-JSON body is fine here — payload stays null and is logged as-is
+    }
     await logIntake(admin, verifiedStoreId, "woocommerce", "accepted", null, payload, null);
     return jsonOk({ ok: true, ignored: topic }, 200, cors);
   }

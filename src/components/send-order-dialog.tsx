@@ -339,7 +339,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
                 setHubId("");
                 setFormError(null);
                 setTracking(null);
-    setLabelUrl(null);
+                setLabelUrl(null);
               }}
               className={fieldClass}
             >
@@ -391,7 +391,10 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
                     const res = await fetch(labelUrl);
                     if (!res.ok) throw new Error("fetch failed");
                     const blob = await res.blob();
-                    const pdfBlob = blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" });
+                    const pdfBlob =
+                      blob.type === "application/pdf"
+                        ? blob
+                        : new Blob([blob], { type: "application/pdf" });
                     const url = URL.createObjectURL(pdfBlob);
                     window.open(url, "_blank", "noopener,noreferrer");
                     setTimeout(() => URL.revokeObjectURL(url), 60000);

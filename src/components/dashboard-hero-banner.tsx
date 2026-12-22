@@ -227,7 +227,10 @@ export function DashboardHeroBanner({
         >
           <div className="inline-flex h-7 max-w-full shrink-0 items-center gap-2 overflow-hidden rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
             <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-            <span data-hero-promo-badge className="truncate font-body text-label-sm leading-snug text-[#1E5640]">
+            <span
+              data-hero-promo-badge
+              className="truncate font-body text-label-sm leading-snug text-[#1E5640]"
+            >
               {slide.badge}
             </span>
           </div>
@@ -300,7 +303,9 @@ export function DashboardHeroBanner({
                       ? "translate-x-0 scale-100 opacity-100"
                       : "pointer-events-none -translate-x-4 scale-95 opacity-0"
                   }`}
-                 decoding="async" loading="lazy"/>
+                  decoding="async"
+                  loading="lazy"
+                />
               );
             })}
           </div>

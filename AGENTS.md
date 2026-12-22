@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Application rules
+
 - Keep brand, localization, sample catalog, and validation in shared browser-safe modules so dashboard surfaces use consistent values.
 - `/` is the public marketing landing page; `/dashboard`, `/orders`, and `/products` share the responsive dashboard shell, and `/auth` + `/reset-password` handle Supabase Auth.
 - Store-scoped tables enforce role-based RLS (`owner`, `manager`, `agent`, `stock_keeper`) via `private.*` security-definer helpers so every store member can read store data, owners/managers manage all store tables, agents update only order confirmation/status/notes and log `order_events`, and stock keepers manage `products` and `stock_movements`.

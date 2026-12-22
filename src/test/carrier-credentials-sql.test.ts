@@ -27,33 +27,59 @@ beforeAll(async () => {
       credentials jsonb, updated_at timestamptz DEFAULT now()
     );
   `);
-  await db.exec(readFileSync("supabase/migrations/20261208014411_130c4012-6ff1-4180-a6e1-85e962d41aa3.sql", "utf8"));
-  await db.exec(readFileSync("supabase/migrations/20261208030157_acd43c60-d34f-4ced-9b0c-e95c5f265401.sql", "utf8"));
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261208014411_130c4012-6ff1-4180-a6e1-85e962d41aa3.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261208030157_acd43c60-d34f-4ced-9b0c-e95c5f265401.sql",
+      "utf8",
+    ),
+  );
 }, 30_000);
 
 beforeEach(async () => {
-  await db.exec("DELETE FROM public.carrier_credentials; DELETE FROM public.carrier_connections; DELETE FROM public.user_roles;");
+  await db.exec(
+    "DELETE FROM public.carrier_credentials; DELETE FROM public.carrier_connections; DELETE FROM public.user_roles;",
+  );
   await db.query("SELECT set_config('request.jwt.claim.sub', $1, false)", [userId]);
   await db.query("INSERT INTO public.user_roles VALUES ($1, $2, 'owner')", [storeId, userId]);
 });
 
-afterAll(async () => { await db.close(); });
+afterAll(async () => {
+  await db.close();
+});
 
 function save(carrier: string, credentials = { token: "sandbox-test-token" }) {
-  return db.query<{ id: string }>("SELECT public.set_carrier_credentials($1, $2, $3::jsonb) AS id", [storeId, carrier, JSON.stringify(credentials)]);
+  return db.query<{ id: string }>(
+    "SELECT public.set_carrier_credentials($1, $2, $3::jsonb) AS id",
+    [storeId, carrier, JSON.stringify(credentials)],
+  );
 }
 
 describe("deployed courier credential rules", () => {
   it("saves Airtable tokens and base/table/mapping settings through the unchanged four-argument RPC", async () => {
-    const settings = { baseId: "appSandbox", tableId: "tblOrders", mapping: { phone: "Phone", customer_name: "Name" } };
+    const settings = {
+      baseId: "appSandbox",
+      tableId: "tblOrders",
+      mapping: { phone: "Phone", customer_name: "Name" },
+    };
     const credentials = { token: "sandbox-airtable-pat" };
     const result = await db.query<{ id: string }>(
       "SELECT public.set_carrier_credentials($1, $2, $3::jsonb, $4::jsonb) AS id",
       [storeId, "airtable", JSON.stringify(credentials), JSON.stringify(settings)],
     );
     expect(result.rows[0]?.id).toEqual(expect.any(String));
-    expect((await db.query("SELECT c.carrier, c.settings, k.credentials FROM public.carrier_connections c JOIN public.carrier_credentials k ON k.connection_id = c.id")).rows)
-      .toEqual([{ carrier: "airtable", settings, credentials }]);
+    expect(
+      (
+        await db.query(
+          "SELECT c.carrier, c.settings, k.credentials FROM public.carrier_connections c JOIN public.carrier_credentials k ON k.connection_id = c.id",
+        )
+      ).rows,
+    ).toEqual([{ carrier: "airtable", settings, credentials }]);
   });
 
   it.each(["owner", "manager"])("allows %s to save Airtable credentials", async (role) => {
@@ -67,14 +93,17 @@ describe("deployed courier credential rules", () => {
     expect((await db.query("SELECT * FROM public.carrier_connections")).rows).toHaveLength(0);
   });
 
-  it.each(["ecomdelivery", "osenexpress", "terminaldelivery", "zimou"])("allows %s through the constraint and credential RPC", async (carrier) => {
-    const result = await save(carrier);
-    expect(result.rows[0]?.id).toEqual(expect.any(String));
-    const saved = await db.query<{ carrier: string; credentials: { token: string } }>(
-      "SELECT c.carrier, k.credentials FROM public.carrier_connections c JOIN public.carrier_credentials k ON k.connection_id = c.id",
-    );
-    expect(saved.rows).toEqual([{ carrier, credentials: { token: "sandbox-test-token" } }]);
-  });
+  it.each(["ecomdelivery", "osenexpress", "terminaldelivery", "zimou"])(
+    "allows %s through the constraint and credential RPC",
+    async (carrier) => {
+      const result = await save(carrier);
+      expect(result.rows[0]?.id).toEqual(expect.any(String));
+      const saved = await db.query<{ carrier: string; credentials: { token: string } }>(
+        "SELECT c.carrier, k.credentials FROM public.carrier_connections c JOIN public.carrier_credentials k ON k.connection_id = c.id",
+      );
+      expect(saved.rows).toEqual([{ carrier, credentials: { token: "sandbox-test-token" } }]);
+    },
+  );
 
   it("preserves ZR Express support", async () => {
     expect((await save("zrexpress")).rows[0]?.id).toEqual(expect.any(String));
@@ -98,13 +127,20 @@ describe("deployed courier credential rules", () => {
 
   it("rejects unknown carriers", async () => {
     await expect(save("unknown-courier")).rejects.toThrow("bad carrier");
-    await expect(db.query("INSERT INTO public.carrier_connections (store_id, carrier) VALUES ($1, 'unknown-courier')", [storeId])).rejects.toMatchObject({ code: "23514" });
+    await expect(
+      db.query(
+        "INSERT INTO public.carrier_connections (store_id, carrier) VALUES ($1, 'unknown-courier')",
+        [storeId],
+      ),
+    ).rejects.toMatchObject({ code: "23514" });
   });
 
   it("updates an existing connection without duplicating its credentials", async () => {
     const first = await save("zimou");
     const second = await save("zimou", { token: "replacement-sandbox-token" });
     expect(second.rows[0]?.id).toBe(first.rows[0]?.id);
-    expect((await db.query("SELECT credentials FROM public.carrier_credentials")).rows).toEqual([{ credentials: { token: "replacement-sandbox-token" } }]);
+    expect((await db.query("SELECT credentials FROM public.carrier_credentials")).rows).toEqual([
+      { credentials: { token: "replacement-sandbox-token" } },
+    ]);
   });
 });

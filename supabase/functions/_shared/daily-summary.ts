@@ -66,8 +66,7 @@ export const SUMMARY_MESSAGES: Record<
     generic: "تعذّر إرسال الملخص. حاول مرة أخرى.",
   },
   fr: {
-    notConfigured:
-      "L'envoi automatique WhatsApp n'est pas encore configuré sur cette plateforme.",
+    notConfigured: "L'envoi automatique WhatsApp n'est pas encore configuré sur cette plateforme.",
     noPhone: "Aucun numéro WhatsApp n'est défini pour cette boutique.",
     sendFailed:
       "WhatsApp a refusé le message. Vérifiez la configuration WhatsApp de la plateforme.",

@@ -1179,13 +1179,15 @@ const frExtras = {
     airtableSyncDone: "Créés {created} · doublons {duplicates} · échecs {failed}",
     airtableDisconnect: "Déconnecter",
     importApiTitle: "Importation par API",
-    importApiDesc: "Importez en masse les commandes récentes de Shopify ou WooCommerce avec vos identifiants API.",
+    importApiDesc:
+      "Importez en masse les commandes récentes de Shopify ou WooCommerce avec vos identifiants API.",
     importShopDomain: "Domaine de la boutique",
     importAccessToken: "Jeton d’accès",
     importStoreUrl: "URL de la boutique",
     importConsumerKey: "Clé consommateur",
     importConsumerSecret: "Secret consommateur",
-    importCredsHint: "Les identifiants ne servent que pour cette importation et ne sont pas enregistrés.",
+    importCredsHint:
+      "Les identifiants ne servent que pour cette importation et ne sont pas enregistrés.",
     importButton: "Importer les commandes",
     importing: "Importation...",
     importDone: "Créés {created} · doublons {duplicates} · échecs {failed} · ignorés {skipped}",
@@ -1239,7 +1241,8 @@ const frExtras = {
   },
   profitCalculator: {
     title: "Calculateur de profit COD",
-    subtitle: "Calculez le profit net, le seuil de rentabilité et l'impact de la confirmation/livraison.",
+    subtitle:
+      "Calculez le profit net, le seuil de rentabilité et l'impact de la confirmation/livraison.",
     inputs: "Entrées",
     breakdown: "Détails",
     sellingPrice: "Prix de vente (DA)",
@@ -1359,19 +1362,24 @@ const frExtras = {
     trustCarriers: "8 transporteurs",
     copyright: "COD YOU © 2026",
     signInHeading: "Connectez-vous maintenant",
-    signInSubtitle: "Gérez vos commandes et expéditions avec 8 transporteurs algériens depuis une interface unique.",
+    signInSubtitle:
+      "Gérez vos commandes et expéditions avec 8 transporteurs algériens depuis une interface unique.",
     slide1Badge: "Liaison immédiate avec Meta CAPI et Google Sheets",
     slide1Title: "Confirmations plus rapides. Moins de retours. Profits plus clairs.",
-    slide1Desc: "Tout ce dont le marchand algérien a besoin pour gérer le commerce électronique en paiement à la livraison de manière professionnelle.",
+    slide1Desc:
+      "Tout ce dont le marchand algérien a besoin pour gérer le commerce électronique en paiement à la livraison de manière professionnelle.",
     slide2Badge: "Confirmation des commandes par IA automatique",
     slide2Title: "Une équipe de confirmation intégrée en une seule interface.",
-    slide2Desc: "Répartition automatique des commandes aux confirmateurs avec suivi des réponses et des confirmations en temps réel.",
+    slide2Desc:
+      "Répartition automatique des commandes aux confirmateurs avec suivi des réponses et des confirmations en temps réel.",
     slide3Badge: "Couverture de 58 wilayas avec 8 transporteurs",
     slide3Title: "Livraison intelligente dans plus de 58 wilayas algériennes.",
-    slide3Desc: "Connectez votre boutique avec Yalidine et ZR Express et Maystro et autres en un clic.",
+    slide3Desc:
+      "Connectez votre boutique avec Yalidine et ZR Express et Maystro et autres en un clic.",
     slide4Badge: "Calcul précis du bénéfice net et des règlements",
     slide4Title: "Suivez vos bénéfices nets et les règlements de livraison.",
-    slide4Desc: "Calculez automatiquement les coûts des publicités, de l'expédition et des retours pour connaître votre bénéfice réel quotidiennement.",
+    slide4Desc:
+      "Calculez automatiquement les coûts des publicités, de l'expédition et des retours pour connaître votre bénéfice réel quotidiennement.",
     slidesAriaLabel: "Diapositives",
     slideDotAriaLabel: "Diapositive {n}",
     autoplayPaused: "Lecture automatique en pause",

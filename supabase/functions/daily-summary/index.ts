@@ -75,10 +75,7 @@ async function saveSettings(
 ): Promise<void> {
   const { error } = await admin
     .from("integrations")
-    .upsert(
-      { store_id: storeId, type: TYPE, status, settings },
-      { onConflict: "store_id,type" },
-    );
+    .upsert({ store_id: storeId, type: TYPE, status, settings }, { onConflict: "store_id,type" });
   if (error) throw new Error(SUMMARY_MESSAGES.en.generic);
 }
 
@@ -165,8 +162,7 @@ Deno.serve((req) =>
         const lang = summaryLang(settings.lang);
         const messages = SUMMARY_MESSAGES[lang];
         const time = isValidTime(settings.time) ? settings.time : "20:00";
-        const lastSent =
-          typeof settings.lastSentDate === "string" ? settings.lastSentDate : null;
+        const lastSent = typeof settings.lastSentDate === "string" ? settings.lastSentDate : null;
 
         if (!shouldSendSummary(now, time, lastSent, TIMEZONE)) {
           skipped += 1;
@@ -201,7 +197,11 @@ Deno.serve((req) =>
           }
         }
       }
-      return jsonOk({ all: true, stores: rows?.length ?? 0, sent, failed, skipped, errors }, 200, cors);
+      return jsonOk(
+        { all: true, stores: rows?.length ?? 0, sent, failed, skipped, errors },
+        200,
+        cors,
+      );
     }
 
     // ---- Store mode: the merchant's JWT, single store.

@@ -750,7 +750,13 @@ export function LandingPage() {
       <footer className="border-t border-outline-variant bg-surface-container-low">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-6">
           <div className="flex items-center gap-3">
-            <img src={ASSETS.logo} alt={BRAND_NAME} className="h-7 w-7 object-contain" decoding="async" loading="lazy"/>
+            <img
+              src={ASSETS.logo}
+              alt={BRAND_NAME}
+              className="h-7 w-7 object-contain"
+              decoding="async"
+              loading="lazy"
+            />
             <span className="font-headline text-title-md text-on-surface">{BRAND_NAME}</span>
             <span className="text-on-surface-variant">•</span>
             <span className="font-body text-body-md text-on-surface-variant">

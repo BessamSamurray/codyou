@@ -39,10 +39,10 @@ Official pages used:
 
 - Parcel, territory, workflow and webhook endpoint references require two headers on every request:
 
-  | Header | Required | Description (official) |
-  | --- | --- | --- |
-  | `X-Tenant` | Yes | Tenant ID required to access this API. |
-  | `X-Api-Key` | Yes | API key required for authentication. |
+  | Header      | Required | Description (official)                 |
+  | ----------- | -------- | -------------------------------------- |
+  | `X-Tenant`  | Yes      | Tenant ID required to access this API. |
+  | `X-Api-Key` | Yes      | API key required for authentication.   |
 
 - The OpenAPI `securitySchemes` define `apiKey` (`X-Api-Key` header) and `bearerAuth` (HTTP bearer, JWT); the global `security` object lists both. The label page prose and webhook guide prose show `Authorization: Bearer YOUR-ACCESS-TOKEN` instead of `X-Api-Key`. This integration has only an API key and a tenant id, so it uses `X-Api-Key` + `X-Tenant` for all calls (see Project decisions).
 
@@ -52,36 +52,36 @@ Official pages used:
 
 Request body (`CreateParcelRequest`, field names exactly as documented):
 
-| Field | Type | Required | Official description |
-| --- | --- | --- | --- |
-| `customer` | object | Yes | Customer details |
-| `customer.customerId` | uuid | Yes | Unique customer ID. A random UUID may be sent if the parcel should not be linked to an existing customer. |
-| `customer.name` | string | Yes | Customer name, 2–100 characters |
-| `customer.phone` | object | Yes | Phone details |
-| `customer.phone.number1` | string | Yes | Primary phone number, valid international phone number |
-| `customer.phone.number2` / `number3` | string | No | Secondary / tertiary phone |
-| `deliveryAddress` | object | No | Delivery address details (its two territory ids are required when provided) |
-| `deliveryAddress.cityTerritoryId` | uuid | Yes (within address) | City territory ID (wilaya id) |
-| `deliveryAddress.districtTerritoryId` | uuid | Yes (within address) | District territory ID (commune id) |
-| `deliveryAddress.street` | string | No | Street information |
-| `hubId` | uuid | No | Required when delivery type is `pickup-point` |
-| `orderedProducts` | array | Yes | At least one product |
-| `orderedProducts[].productId` | uuid | No | Required when `stockType` is `local` or `warehouse` |
-| `orderedProducts[].productName` | string | Yes | Product name |
-| `orderedProducts[].productSku` | string | No | Required when `stockType` is `local` or `warehouse` |
-| `orderedProducts[].unitPrice` | double | Yes | Unit price |
-| `orderedProducts[].quantity` | int32 | Yes | Quantity ordered |
-| `orderedProducts[].length`, `.width`, `.height` | double | No | Dimensions |
-| `orderedProducts[].weight` | double | No | Product weight |
-| `orderedProducts[].stockType` | string | Yes (table) | `local`, `warehouse` or `none`. Products must be either all `warehouse`, or a mix of `local` and `none`. Defaults to `local` when omitted. |
-| `deliveryType` | string | Yes | Allowed values: `pickup-point`, `home`, `return` |
-| `description` | string | Yes | Must be between 2 and 250 characters |
-| `stateId` | uuid | No | State identifier; possible values come from the workflow endpoint |
-| `amount` | double | Yes | ≤ 150,000 DZD including delivery fee |
-| `weight.weight` | double | Yes (within weight) | Actual weight |
-| `weight.dimensionalWeight` | double | No | Dimensional weight |
-| `externalId` | string | No | Unique reference ID, max 100 characters, unique across all parcels |
-| `hubStockId` | uuid | No | Hub where items are stored |
+| Field                                           | Type   | Required             | Official description                                                                                                                       |
+| ----------------------------------------------- | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `customer`                                      | object | Yes                  | Customer details                                                                                                                           |
+| `customer.customerId`                           | uuid   | Yes                  | Unique customer ID. A random UUID may be sent if the parcel should not be linked to an existing customer.                                  |
+| `customer.name`                                 | string | Yes                  | Customer name, 2–100 characters                                                                                                            |
+| `customer.phone`                                | object | Yes                  | Phone details                                                                                                                              |
+| `customer.phone.number1`                        | string | Yes                  | Primary phone number, valid international phone number                                                                                     |
+| `customer.phone.number2` / `number3`            | string | No                   | Secondary / tertiary phone                                                                                                                 |
+| `deliveryAddress`                               | object | No                   | Delivery address details (its two territory ids are required when provided)                                                                |
+| `deliveryAddress.cityTerritoryId`               | uuid   | Yes (within address) | City territory ID (wilaya id)                                                                                                              |
+| `deliveryAddress.districtTerritoryId`           | uuid   | Yes (within address) | District territory ID (commune id)                                                                                                         |
+| `deliveryAddress.street`                        | string | No                   | Street information                                                                                                                         |
+| `hubId`                                         | uuid   | No                   | Required when delivery type is `pickup-point`                                                                                              |
+| `orderedProducts`                               | array  | Yes                  | At least one product                                                                                                                       |
+| `orderedProducts[].productId`                   | uuid   | No                   | Required when `stockType` is `local` or `warehouse`                                                                                        |
+| `orderedProducts[].productName`                 | string | Yes                  | Product name                                                                                                                               |
+| `orderedProducts[].productSku`                  | string | No                   | Required when `stockType` is `local` or `warehouse`                                                                                        |
+| `orderedProducts[].unitPrice`                   | double | Yes                  | Unit price                                                                                                                                 |
+| `orderedProducts[].quantity`                    | int32  | Yes                  | Quantity ordered                                                                                                                           |
+| `orderedProducts[].length`, `.width`, `.height` | double | No                   | Dimensions                                                                                                                                 |
+| `orderedProducts[].weight`                      | double | No                   | Product weight                                                                                                                             |
+| `orderedProducts[].stockType`                   | string | Yes (table)          | `local`, `warehouse` or `none`. Products must be either all `warehouse`, or a mix of `local` and `none`. Defaults to `local` when omitted. |
+| `deliveryType`                                  | string | Yes                  | Allowed values: `pickup-point`, `home`, `return`                                                                                           |
+| `description`                                   | string | Yes                  | Must be between 2 and 250 characters                                                                                                       |
+| `stateId`                                       | uuid   | No                   | State identifier; possible values come from the workflow endpoint                                                                          |
+| `amount`                                        | double | Yes                  | ≤ 150,000 DZD including delivery fee                                                                                                       |
+| `weight.weight`                                 | double | Yes (within weight)  | Actual weight                                                                                                                              |
+| `weight.dimensionalWeight`                      | double | No                   | Dimensional weight                                                                                                                         |
+| `externalId`                                    | string | No                   | Unique reference ID, max 100 characters, unique across all parcels                                                                         |
+| `hubStockId`                                    | uuid   | No                   | Hub where items are stored                                                                                                                 |
 
 Official state rule: if `stateId` is omitted, the parcel is created with status `OrderReceived` and must later be updated to `ReadyToDispatch` for the hub to accept it. To create it directly ready to dispatch, pass the `stateId` corresponding to `ReadyToDispatch`. Workflow state ids are tenant-specific and must be read from `POST /api/v{version}/workflows/search`.
 

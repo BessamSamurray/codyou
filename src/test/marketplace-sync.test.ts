@@ -75,7 +75,12 @@ describe("mapPlatformOrder", () => {
     expect(body(mapped).phone).toBe("0612345678");
     expect(body(mapped).delivery_price).toBe(600);
     expect(body(mapped).items).toHaveLength(1);
-    expect(body(mapped).items[0]).toMatchObject({ name: "T-shirt", quantity: 2, price: 1500, sku: "TS-01" });
+    expect(body(mapped).items[0]).toMatchObject({
+      name: "T-shirt",
+      quantity: 2,
+      price: 1500,
+      sku: "TS-01",
+    });
     expect(body(mapped).notes).toBe("gift wrap");
     expect(body(mapped).external_id).toBe("1001");
     expect(mapped!.wilayaUnverified).toBe(false);
@@ -101,7 +106,12 @@ describe("mapPlatformOrder", () => {
     expect(mapped!.externalId).toBe("2001");
     expect(body(mapped).customer_name).toBe("Sara Mohamed");
     expect(body(mapped).delivery_price).toBe(500);
-    expect(body(mapped).items[0]).toMatchObject({ name: "Cap", quantity: 1, price: 800, sku: "CAP-1" });
+    expect(body(mapped).items[0]).toMatchObject({
+      name: "Cap",
+      quantity: 1,
+      price: 800,
+      sku: "CAP-1",
+    });
     expect(body(mapped).notes).toBe("please ring");
     expect(mapped!.wilayaUnverified).toBe(false);
   });
@@ -134,14 +144,24 @@ describe("fetchPlatformOrders", () => {
 
   it("requires WooCommerce credentials", async () => {
     await expect(
-      fetchPlatformOrders("woocommerce", { store_url: "https://s.test" }, new Date().toISOString(), 1),
+      fetchPlatformOrders(
+        "woocommerce",
+        { store_url: "https://s.test" },
+        new Date().toISOString(),
+        1,
+      ),
     ).rejects.toThrow(/consumer_key/);
   });
 
   it("throws when the platform API responds with an error", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ error: "unauthorized" }, 401));
     await expect(
-      fetchPlatformOrders("woocommerce", { store_url: "https://s.test", consumer_key: "k", consumer_secret: "s" }, new Date().toISOString(), 1),
+      fetchPlatformOrders(
+        "woocommerce",
+        { store_url: "https://s.test", consumer_key: "k", consumer_secret: "s" },
+        new Date().toISOString(),
+        1,
+      ),
     ).rejects.toThrow(/401/);
   });
 });
@@ -175,21 +195,42 @@ function createFakeAdmin(opts: { existingExternalIds?: string[] } = {}) {
 
     const chain: any = {
       select: (...args: any[]) => {
-        if (args.some((a: any) => a && typeof a === "object" && a.count === "exact")) countExact = true;
+        if (args.some((a: any) => a && typeof a === "object" && a.count === "exact"))
+          countExact = true;
         if (op === "insert") returningSingle = true;
         else op = "select";
         return chain;
       },
-      eq: (c: string, v: unknown) => { filters[c] = v; return chain; },
-      in: (c: string, v: unknown) => { filters[c] = v; return chain; },
-      gte: (c: string, v: unknown) => { filters[c] = v; return chain; },
-      lte: (c: string, v: unknown) => { filters[c] = v; return chain; },
+      eq: (c: string, v: unknown) => {
+        filters[c] = v;
+        return chain;
+      },
+      in: (c: string, v: unknown) => {
+        filters[c] = v;
+        return chain;
+      },
+      gte: (c: string, v: unknown) => {
+        filters[c] = v;
+        return chain;
+      },
+      lte: (c: string, v: unknown) => {
+        filters[c] = v;
+        return chain;
+      },
       limit: () => chain,
       order: () => chain,
       single: () => Promise.resolve(resolveResult()),
       maybeSingle: () => Promise.resolve(resolveResult()),
-      insert: (payload: any) => { op = "insert"; insertPayload = payload; returningSingle = false; return chain; },
-      delete: () => { op = "delete"; return chain; },
+      insert: (payload: any) => {
+        op = "insert";
+        insertPayload = payload;
+        returningSingle = false;
+        return chain;
+      },
+      delete: () => {
+        op = "delete";
+        return chain;
+      },
       then: (res: any, rej: any) => Promise.resolve(resolveResult()).then(res, rej),
     };
 
@@ -197,11 +238,20 @@ function createFakeAdmin(opts: { existingExternalIds?: string[] } = {}) {
       if (op === "insert") {
         if (table === "orders") {
           if (returningSingle) {
-            const row = { id: `new-${orders.length + 1}`, number: `ORD-${orders.length + 1}`, status: "new" };
+            const row = {
+              id: `new-${orders.length + 1}`,
+              number: `ORD-${orders.length + 1}`,
+              status: "new",
+            };
             orders.push({ ...insertPayload, id: row.id, number: row.number, status: "new" });
             return { data: row, error: null };
           }
-          orders.push({ ...insertPayload, id: `new-${orders.length + 1}`, number: `ORD-${orders.length + 1}`, status: "new" });
+          orders.push({
+            ...insertPayload,
+            id: `new-${orders.length + 1}`,
+            number: `ORD-${orders.length + 1}`,
+            status: "new",
+          });
           return { data: [insertPayload], error: null };
         }
         if (table === "intake_logs") intakeLogs.push(insertPayload);
@@ -217,13 +267,19 @@ function createFakeAdmin(opts: { existingExternalIds?: string[] } = {}) {
       if (table === "orders") {
         if (filters["external_order_id"]) {
           const found = orders.find(
-            (o) => o.store_id === filters["store_id"] && o.source === filters["source"] && o.external_order_id === filters["external_order_id"],
+            (o) =>
+              o.store_id === filters["store_id"] &&
+              o.source === filters["source"] &&
+              o.external_order_id === filters["external_order_id"],
           );
           return { data: found ?? null, error: null };
         }
         if (countExact) {
           const phone = filters["phone"];
-          const count = orders.filter((o) => o.store_id === filters["store_id"] && o.phone === phone && o.status === "returned").length;
+          const count = orders.filter(
+            (o) =>
+              o.store_id === filters["store_id"] && o.phone === phone && o.status === "returned",
+          ).length;
           return { data: [], count, error: null };
         }
         return { data: [], error: null }; // computeFlags dup-by-phone etc.
@@ -258,13 +314,21 @@ describe("handleMarketplaceSync", () => {
         orders: [
           SHOPIFY_VALID, // 1001 new
           { ...SHOPIFY_VALID, id: 1002 }, // duplicate (pre-seeded external id)
-          { ...SHOPIFY_VALID, id: 1003, shipping_address: { ...SHOPIFY_VALID.shipping_address, phone: "not-a-phone" } }, // rejected
+          {
+            ...SHOPIFY_VALID,
+            id: 1003,
+            shipping_address: { ...SHOPIFY_VALID.shipping_address, phone: "not-a-phone" },
+          }, // rejected
         ],
       }),
     );
 
     const res = await handleMarketplaceSync(
-      makeRequest({ source: "shopify", store_id: STORE_ID, credentials: { shop_domain: "test.myshopify.com", access_token: "tok" } }),
+      makeRequest({
+        source: "shopify",
+        store_id: STORE_ID,
+        credentials: { shop_domain: "test.myshopify.com", access_token: "tok" },
+      }),
       admin,
     );
     expect(res.status).toBe(200);
@@ -283,7 +347,10 @@ describe("handleMarketplaceSync", () => {
 
   it("returns 400 for an unknown source", async () => {
     const { admin } = createFakeAdmin();
-    const res = await handleMarketplaceSync(makeRequest({ source: "amazon", store_id: "store-1" }), admin);
+    const res = await handleMarketplaceSync(
+      makeRequest({ source: "amazon", store_id: "store-1" }),
+      admin,
+    );
     expect(res.status).toBe(400);
   });
 
@@ -291,7 +358,11 @@ describe("handleMarketplaceSync", () => {
     const { admin, orders } = createFakeAdmin();
     fetchMock.mockResolvedValueOnce(jsonResponse([WOO_VALID]));
     const res = await handleMarketplaceSync(
-      makeRequest({ source: "woocommerce", store_id: STORE_ID, credentials: { store_url: "https://s.test", consumer_key: "k", consumer_secret: "s" } }),
+      makeRequest({
+        source: "woocommerce",
+        store_id: STORE_ID,
+        credentials: { store_url: "https://s.test", consumer_key: "k", consumer_secret: "s" },
+      }),
       admin,
     );
     const body = await res.json();
@@ -304,7 +375,11 @@ describe("handleMarketplaceSync", () => {
     const { admin } = createFakeAdmin();
     // Point at a store the caller doesn't own by using a different store_id.
     const res = await handleMarketplaceSync(
-      makeRequest({ source: "shopify", store_id: OTHER_STORE_ID, credentials: { shop_domain: "x", access_token: "y" } }),
+      makeRequest({
+        source: "shopify",
+        store_id: OTHER_STORE_ID,
+        credentials: { shop_domain: "x", access_token: "y" },
+      }),
       admin,
     );
     // stores query returns null for other-store -> not owned -> storeRequired -> error response

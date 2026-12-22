@@ -10,10 +10,7 @@ interface MeshBackgroundProps {
 export function MeshBackground({ children }: MeshBackgroundProps) {
   return (
     <>
-      <div
-        className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden"
-        aria-hidden="true"
-      >
+      <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute inset-0 h-full w-full opacity-50 blur-[140px]" />
         <div
           className="absolute inset-0 h-full w-full opacity-30 blur-[140px]"
@@ -22,9 +19,7 @@ export function MeshBackground({ children }: MeshBackgroundProps) {
               "radial-gradient(circle at 20% 30%, oklch(0.69 0.115 156 / 0.25), transparent 45%), radial-gradient(circle at 80% 70%, oklch(0.47 0.095 154 / 0.25), transparent 45%), radial-gradient(circle at 50% 50%, oklch(0.69 0.115 156 / 0.15), transparent 60%)",
           }}
         />
-        <div
-          className="absolute top-[-12%] left-[-12%] h-[300px] w-[300px] rounded-full bg-accent/25 blur-[120px] animate-mesh-float"
-        />
+        <div className="absolute top-[-12%] left-[-12%] h-[300px] w-[300px] rounded-full bg-accent/25 blur-[120px] animate-mesh-float" />
         <div
           className="absolute bottom-[-12%] right-[-12%] h-[360px] w-[360px] rounded-full bg-primary/15 blur-[140px] animate-mesh-float"
           style={{ animationDelay: "6s" }}

@@ -276,7 +276,9 @@ function AuthPage() {
                 src={LOGIN_LOGO_DATA_URI}
                 alt="COD YOU"
                 className="h-10 w-10 shrink-0 object-contain"
-               decoding="async" loading="lazy"/>
+                decoding="async"
+                loading="lazy"
+              />
               <span
                 className="font-headline text-title-lg text-on-surface"
                 data-design-text-token="title-lg"
@@ -607,7 +609,15 @@ function AuthPage() {
               <img
                 key={idx}
                 src={_img.src}
-                alt={idx === 0 ? t.auth.loginHero1Alt : idx === 1 ? t.auth.loginHero2Alt : idx === 2 ? t.auth.loginHero3Alt : t.auth.loginHero4Alt}
+                alt={
+                  idx === 0
+                    ? t.auth.loginHero1Alt
+                    : idx === 1
+                      ? t.auth.loginHero2Alt
+                      : idx === 2
+                        ? t.auth.loginHero3Alt
+                        : t.auth.loginHero4Alt
+                }
                 data-slide-img={idx}
                 loading="eager"
                 decoding="async"
@@ -664,7 +674,13 @@ function AuthPage() {
                   className="font-headline text-[12px] leading-5 text-on-surface transition-opacity duration-300 sm:text-label-md"
                   data-design-text-token="label-md"
                 >
-                  {slide === 0 ? t.auth.slide1Badge : slide === 1 ? t.auth.slide2Badge : slide === 2 ? t.auth.slide3Badge : t.auth.slide4Badge}
+                  {slide === 0
+                    ? t.auth.slide1Badge
+                    : slide === 1
+                      ? t.auth.slide2Badge
+                      : slide === 2
+                        ? t.auth.slide3Badge
+                        : t.auth.slide4Badge}
                 </span>
               </div>
 
@@ -765,14 +781,26 @@ function AuthPage() {
                   className="font-headline text-[28px] leading-[1.2] text-on-primary sm:text-headline-lg"
                   data-design-text-token="headline-lg"
                 >
-                  {slide === 0 ? t.auth.slide1Title : slide === 1 ? t.auth.slide2Title : slide === 2 ? t.auth.slide3Title : t.auth.slide4Title}
+                  {slide === 0
+                    ? t.auth.slide1Title
+                    : slide === 1
+                      ? t.auth.slide2Title
+                      : slide === 2
+                        ? t.auth.slide3Title
+                        : t.auth.slide4Title}
                 </h2>
                 <p
                   id="hero-slide-desc"
                   className="font-body text-[14px] leading-6 text-primary-container sm:text-body-md"
                   data-design-text-token="body-md"
                 >
-                  {slide === 0 ? t.auth.slide1Desc : slide === 1 ? t.auth.slide2Desc : slide === 2 ? t.auth.slide3Desc : t.auth.slide4Desc}
+                  {slide === 0
+                    ? t.auth.slide1Desc
+                    : slide === 1
+                      ? t.auth.slide2Desc
+                      : slide === 2
+                        ? t.auth.slide3Desc
+                        : t.auth.slide4Desc}
                 </p>
               </div>
 

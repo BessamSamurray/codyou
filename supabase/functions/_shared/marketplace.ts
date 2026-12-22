@@ -124,12 +124,18 @@ export function mapPlatformOrder(source: MarketplaceSource, raw: any): MappedOrd
     const shipping = raw?.shipping_address ?? {};
     const billing = raw?.billing_address ?? {};
     const customer = raw?.customer ?? {};
-    const firstName = firstNonEmpty(shipping.first_name, billing.first_name, customer.first_name) ?? "";
+    const firstName =
+      firstNonEmpty(shipping.first_name, billing.first_name, customer.first_name) ?? "";
     const lastName = firstNonEmpty(shipping.last_name, billing.last_name, customer.last_name) ?? "";
     const name =
       [firstName, lastName].filter(Boolean).join(" ") || customer.email || "Shopify customer";
     const phone = String(
-      firstNonEmpty(shipping.phone, billing.phone, customer.phone, customer.default_address?.phone) ?? "",
+      firstNonEmpty(
+        shipping.phone,
+        billing.phone,
+        customer.phone,
+        customer.default_address?.phone,
+      ) ?? "",
     );
     const province = firstNonEmpty(
       shipping.province,
@@ -235,7 +241,13 @@ async function runMarketplaceSync(
     : new Date(Date.now() - DEFAULT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
   const sinceIso = since.toISOString();
   const requestedMax = Number(body["max_orders"] ?? DEFAULT_MAX_ORDERS);
-  const maxOrders = Math.max(1, Math.min(Number.isFinite(requestedMax) && requestedMax > 0 ? requestedMax : DEFAULT_MAX_ORDERS, 1000));
+  const maxOrders = Math.max(
+    1,
+    Math.min(
+      Number.isFinite(requestedMax) && requestedMax > 0 ? requestedMax : DEFAULT_MAX_ORDERS,
+      1000,
+    ),
+  );
   const maxPages = Math.max(1, Math.min(Math.ceil(maxOrders / PAGE_SIZES[source]), MAX_PAGES));
 
   const { orders, truncated } = await fetchPlatformOrders(source, creds, sinceIso, maxPages);
@@ -259,7 +271,9 @@ async function runMarketplaceSync(
       result.skipped++;
       continue;
     }
-    const validation = validateOrderBody(mapped.body, { allowUnverifiedWilaya: mapped.wilayaUnverified });
+    const validation = validateOrderBody(mapped.body, {
+      allowUnverifiedWilaya: mapped.wilayaUnverified,
+    });
     if (!validation.ok) {
       result.failed++;
       await logIntake(admin, storeId, source, "rejected", validation.message, raw, null);

@@ -1167,7 +1167,8 @@ const enExtras = {
     airtableSyncDone: "Created {created} · duplicates {duplicates} · failed {failed}",
     airtableDisconnect: "Disconnect",
     importApiTitle: "Import via API",
-    importApiDesc: "Bulk-import recent orders from Shopify or WooCommerce using your API credentials.",
+    importApiDesc:
+      "Bulk-import recent orders from Shopify or WooCommerce using your API credentials.",
     importShopDomain: "Shop domain",
     importAccessToken: "Access token",
     importStoreUrl: "Store URL",
@@ -1346,19 +1347,23 @@ const enExtras = {
     trustCarriers: "8 delivery carriers",
     copyright: "COD YOU © 2026",
     signInHeading: "Sign in now",
-    signInSubtitle: "Manage your orders and shipments with 8 Algerian delivery carriers from a single interface.",
+    signInSubtitle:
+      "Manage your orders and shipments with 8 Algerian delivery carriers from a single interface.",
     slide1Badge: "Instant connection with Meta CAPI and Google Sheets",
     slide1Title: "Faster confirmations. Fewer returns. Clearer profits.",
-    slide1Desc: "Everything an Algerian merchant needs to manage cash-on-delivery e-commerce professionally.",
+    slide1Desc:
+      "Everything an Algerian merchant needs to manage cash-on-delivery e-commerce professionally.",
     slide2Badge: "AI-powered automatic order confirmation",
     slide2Title: "A complete confirmation team in one interface.",
-    slide2Desc: "Automatic order distribution to confirmers with real-time response and confirmation tracking.",
+    slide2Desc:
+      "Automatic order distribution to confirmers with real-time response and confirmation tracking.",
     slide3Badge: "58 wilayas coverage with 8 carriers",
     slide3Title: "Smart shipping to more than 58 Algerian wilayas.",
     slide3Desc: "Connect your store with Yalidine, ZR Express, Maystro and more with one click.",
     slide4Badge: "Accurate net profit and settlement calculation",
     slide4Title: "Track your net profits and delivery settlements.",
-    slide4Desc: "Automatically calculate ad spend, shipping, and returns costs to know your real daily profit.",
+    slide4Desc:
+      "Automatically calculate ad spend, shipping, and returns costs to know your real daily profit.",
     slidesAriaLabel: "Slides",
     slideDotAriaLabel: "Slide {n}",
     autoplayPaused: "Autoplay paused",
