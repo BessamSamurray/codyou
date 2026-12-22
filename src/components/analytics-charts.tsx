@@ -39,20 +39,20 @@ export function MonthlySalesChart({
             <AreaChart data={monthly} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
               <defs>
                 <linearGradient id="revenueColor" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2c6e49" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#2c6e49" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="label"
-                stroke="#707971"
+                stroke="var(--color-outline)"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                stroke="#707971"
+                stroke="var(--color-outline)"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
@@ -64,7 +64,7 @@ export function MonthlySalesChart({
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#2c6e49"
+                stroke="var(--color-primary)"
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#revenueColor)"
@@ -111,7 +111,7 @@ export function TopWilayasChart({
               <CartesianGrid strokeDasharray="3 3" horizontal={false} />
               <XAxis
                 type="number"
-                stroke="#707971"
+                stroke="var(--color-outline)"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
@@ -119,13 +119,13 @@ export function TopWilayasChart({
               <YAxis
                 dataKey="name"
                 type="category"
-                stroke="#707971"
+                stroke="var(--color-outline)"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
               />
               <ChartTooltip content={<ChartTooltipContent />} />
-              <Bar dataKey="bar" fill="#52b788" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="bar" fill="var(--color-accent)" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ChartContainer>
         </div>
