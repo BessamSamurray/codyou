@@ -172,6 +172,16 @@ export interface TranslationBundle {
     ctaBody: string;
     ctaButton: string;
     ctaImageAlt: string;
+    trustEyebrow: string;
+    trustHeading: string;
+    trustSecureLabel: string;
+    trustSecureDesc: string;
+    trustWilayasLabel: string;
+    trustWilayasDesc: string;
+    trustCarriersLabel: string;
+    trustCarriersDesc: string;
+    trustSupportLabel: string;
+    trustSupportDesc: string;
     pricingEyebrow: string;
     perMonth: string;
     planStarterBadge: string;

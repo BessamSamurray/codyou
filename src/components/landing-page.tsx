@@ -389,6 +389,64 @@ export function LandingPage() {
         </section>
 
         <section
+          id="trust"
+          className="mx-auto flex max-w-[1200px] scroll-mt-24 flex-col gap-6 px-6 py-12"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="font-headline text-label-md text-primary">
+                {t.landing.trustEyebrow}
+              </span>
+              <h2 className="font-headline text-headline-lg text-on-surface">
+                {t.landing.trustHeading}
+              </h2>
+            </div>
+          </div>
+          <div
+            data-testid="trust-badges"
+            className="grid grid-cols-2 gap-gutter-lg md:grid-cols-4 lg:grid-cols-6"
+          >
+            {[
+              {
+                label: t.landing.trustSecureLabel,
+                desc: t.landing.trustSecureDesc,
+                icon: "lock",
+              },
+              {
+                label: t.landing.trustWilayasLabel,
+                desc: t.landing.trustWilayasDesc,
+                icon: "map",
+              },
+              {
+                label: t.landing.trustCarriersLabel,
+                desc: t.landing.trustCarriersDesc,
+                icon: "local_shipping",
+              },
+              {
+                label: t.landing.trustSupportLabel,
+                desc: t.landing.trustSupportDesc,
+                icon: "support_agent",
+              },
+            ].map((badge) => (
+              <article
+                key={badge.label}
+                className="flex items-center gap-3 rounded-xl border cod-glass p-4"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
+                  <MaterialIcon name={badge.icon} className="text-[20px]" />
+                </span>
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-headline text-title-md text-on-surface">{badge.label}</span>
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {badge.desc}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section
           id="features"
           className="mx-auto flex max-w-[1200px] scroll-mt-24 flex-col gap-6 px-6 py-12"
         >
