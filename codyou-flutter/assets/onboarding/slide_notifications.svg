@@ -1,0 +1,79 @@
+<svg viewBox="0 0 340 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full max-w-[320px] h-auto" role="img" aria-label="رسم توضيحي لهاتف مع جرس ومجموعة بطاقات إشعارات لطلب جديد وشحنة متأخرة ومخزون منخفض">
+          <!-- Soft Mint Backdrop Halo -->
+          <circle cx="170" cy="154" r="116" fill="#DDF5E7" opacity="0.7"></circle>
+          <circle cx="170" cy="154" r="86" fill="#C6EED7" opacity="0.5"></circle>
+
+          <!-- Phone Frame (Centered) -->
+          <g transform="translate(96, 24)">
+            <rect x="0" y="0" width="148" height="252" rx="28" fill="#2c6e49"></rect>
+            <rect x="7" y="7" width="134" height="238" rx="22" fill="#FFFFFF"></rect>
+            <!-- Dynamic Island -->
+            <rect x="49" y="15" width="50" height="12" rx="6" fill="#2c6e49"></rect>
+            <!-- Subtle App Screen Background Tint -->
+            <rect x="16" y="36" width="116" height="190" rx="14" fill="#F2FBF6"></rect>
+            <!-- Home Bar inside Phone -->
+            <rect x="52" y="233" width="44" height="4" rx="2" fill="#DDF5E7"></rect>
+          </g>
+
+          <!-- Floating Bell Badge (Top Right of Phone) -->
+          <g transform="translate(222, 24)">
+            <circle cx="30" cy="30" r="28" fill="#FFFFFF" stroke="#B7E4C7" stroke-width="2"></circle>
+            <circle cx="30" cy="30" r="22" fill="#2c6e49"></circle>
+            <!-- Bell Body -->
+            <path d="M30 18 C25.5 18 22 21.5 22 26 V32 L19.5 35.5 H40.5 L38 32 V26 C38 21.5 34.5 18 30 18 Z" fill="#FFFFFF"></path>
+            <!-- Bell Clapper -->
+            <path d="M27.5 36.5 C27.5 38 28.6 39 30 39 C31.4 39 32.5 38 32.5 36.5 Z" fill="#ADF2C3"></path>
+            <!-- Active Notification Dot -->
+            <circle cx="43" cy="17" r="6" fill="#52b788" stroke="#FFFFFF" stroke-width="2"></circle>
+          </g>
+
+          <!-- Notification Card 1: New Order (Top, Green/Mint) -->
+          <g transform="translate(52, 72)">
+            <rect x="0" y="0" width="212" height="48" rx="13" fill="#FFFFFF" stroke="#52b788" stroke-width="2"></rect>
+            <!-- Icon Circle -->
+            <rect x="164" y="9" width="30" height="30" rx="9" fill="#ADF2C3"></rect>
+            <!-- Shopping Bag / Order Icon -->
+            <rect x="172" y="18" width="14" height="13" rx="2.5" fill="#2c6e49"></rect>
+            <path d="M175.5 18 V16.5 C175.5 14.8 177 13.5 179 13.5 C181 13.5 182.5 14.8 182.5 16.5 V18" stroke="#2c6e49" stroke-width="2" fill="none"></path>
+            <!-- Text Bars (RTL aligned) -->
+            <rect x="82" y="14" width="70" height="7" rx="3.5" fill="#2c6e49"></rect>
+            <rect x="52" y="27" width="100" height="5" rx="2.5" fill="#C6EED7"></rect>
+            <!-- New Dot -->
+            <circle cx="20" cy="24" r="5" fill="#52b788"></circle>
+          </g>
+
+          <!-- Notification Card 2: Late Shipment (Middle, Amber Accent) -->
+          <g transform="translate(68, 130)">
+            <rect x="0" y="0" width="212" height="48" rx="13" fill="#FFFFFF" stroke="#B7E4C7" stroke-width="1.75"></rect>
+            <!-- Icon Circle -->
+            <rect x="164" y="9" width="30" height="30" rx="9" fill="#FFF1D6"></rect>
+            <!-- Clock / Late Icon -->
+            <circle cx="179" cy="24" r="7.5" stroke="#D9822B" stroke-width="2" fill="none"></circle>
+            <path d="M179 20.5 V24.5 L181.5 26" stroke="#D9822B" stroke-width="2" stroke-linecap="round"></path>
+            <!-- Text Bars -->
+            <rect x="88" y="14" width="64" height="7" rx="3.5" fill="#2c6e49"></rect>
+            <rect x="64" y="27" width="88" height="5" rx="2.5" fill="#DDF5E7"></rect>
+            <!-- Alert Pill -->
+            <rect x="14" y="18" width="24" height="12" rx="6" fill="#FFF1D6"></rect>
+          </g>
+
+          <!-- Notification Card 3: Low Stock (Bottom, Mint/Teal) -->
+          <g transform="translate(52, 188)">
+            <rect x="0" y="0" width="212" height="48" rx="13" fill="#FFFFFF" stroke="#B7E4C7" stroke-width="1.75"></rect>
+            <!-- Icon Circle -->
+            <rect x="164" y="9" width="30" height="30" rx="9" fill="#E3F5EB"></rect>
+            <!-- Box / Low Stock Icon -->
+            <rect x="171.5" y="17.5" width="15" height="13" rx="2.5" fill="#52b788"></rect>
+            <line x1="171.5" y1="22" x2="186.5" y2="22" stroke="#FFFFFF" stroke-width="1.75"></line>
+            <!-- Text Bars -->
+            <rect x="94" y="14" width="58" height="7" rx="3.5" fill="#2c6e49"></rect>
+            <rect x="58" y="27" width="94" height="5" rx="2.5" fill="#DDF5E7"></rect>
+            <!-- Low Stock Pill -->
+            <rect x="14" y="18" width="22" height="12" rx="6" fill="#ADF2C3"></rect>
+          </g>
+
+          <!-- Small Mint Accent Dots -->
+          <circle cx="48" cy="144" r="5" fill="#52b788" opacity="0.45"></circle>
+          <circle cx="292" cy="198" r="6" fill="#ADF2C3"></circle>
+          <circle cx="282" cy="96" r="4" fill="#52b788" opacity="0.5"></circle>
+        </svg>

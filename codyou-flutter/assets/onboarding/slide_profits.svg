@@ -1,0 +1,74 @@
+<svg viewBox="0 0 340 310" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full max-w-[330px] h-auto" role="img" aria-label="رسم توضيحي لمخطط أعمدة صاعد مع كومة عملات وكأس صغير وسهم أرباح أخضر">
+          <!-- Soft Mint Backdrop Halo -->
+          <circle cx="170" cy="162" r="118" fill="#DDF5E7" opacity="0.7"></circle>
+          <circle cx="170" cy="162" r="88" fill="#C6EED7" opacity="0.5"></circle>
+
+          <!-- Chart Card Frame -->
+          <g transform="translate(52, 64)">
+            <rect x="0" y="0" width="220" height="176" rx="22" fill="#FFFFFF" stroke="#B7E4C7" stroke-width="2"></rect>
+
+            <!-- Subtle Horizontal Grid Lines -->
+            <line x1="22" y1="48" x2="198" y2="48" stroke="#E8F7EE" stroke-width="1.5"></line>
+            <line x1="22" y1="84" x2="198" y2="84" stroke="#E8F7EE" stroke-width="1.5"></line>
+            <line x1="22" y1="120" x2="198" y2="120" stroke="#E8F7EE" stroke-width="1.5"></line>
+
+            <!-- Base Axis Line -->
+            <line x1="20" y1="152" x2="200" y2="152" stroke="#B7E4C7" stroke-width="2" stroke-linecap="round"></line>
+
+            <!-- Rising Bar 1 -->
+            <rect x="30" y="114" width="28" height="38" rx="6" fill="#ADF2C3"></rect>
+            <!-- Rising Bar 2 -->
+            <rect x="70" y="92" width="28" height="60" rx="6" fill="#74C69D"></rect>
+            <!-- Rising Bar 3 -->
+            <rect x="110" y="68" width="28" height="84" rx="6" fill="#52b788"></rect>
+            <!-- Rising Bar 4 (Tallest) -->
+            <rect x="150" y="42" width="28" height="110" rx="6" fill="#2c6e49"></rect>
+
+            <!-- Green Profit Arrow Sweeping Upward -->
+            <path d="M32 100 C66 94, 102 68, 166 26" stroke="#2c6e49" stroke-width="4" stroke-linecap="round"></path>
+            <!-- Arrowhead -->
+            <path d="M150 24 L170 22 L166 42" stroke="#2c6e49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          </g>
+
+          <!-- Small Trophy Badge (Top Left Floating) -->
+          <g transform="translate(36, 36)">
+            <circle cx="30" cy="30" r="28" fill="#FFFFFF" stroke="#B7E4C7" stroke-width="2"></circle>
+            <circle cx="30" cy="30" r="22" fill="#EFF9F3"></circle>
+            <!-- Trophy Cup -->
+            <path d="M22 20 H38 V27 C38 31.4 34.4 35 30 35 C25.6 35 22 31.4 22 27 V20 Z" fill="#2c6e49"></path>
+            <!-- Trophy Handles -->
+            <path d="M22 22 H18.5 C17.5 22 17 23 17 24.5 C17 26.5 18.5 28 21.5 28" stroke="#52b788" stroke-width="2" stroke-linecap="round" fill="none"></path>
+            <path d="M38 22 H41.5 C42.5 22 43 23 43 24.5 C43 26.5 41.5 28 38.5 28" stroke="#52b788" stroke-width="2" stroke-linecap="round" fill="none"></path>
+            <!-- Trophy Stem & Base -->
+            <rect x="28.2" y="34.5" width="3.6" height="5" fill="#2c6e49"></rect>
+            <rect x="23" y="39" width="14" height="3.5" rx="1.75" fill="#52b788"></rect>
+          </g>
+
+          <!-- Coin Stack (Bottom Right beside Chart) -->
+          <g transform="translate(226, 170)">
+            <!-- Ground Shadow -->
+            <ellipse cx="38" cy="76" rx="34" ry="7" fill="#52b788" opacity="0.22"></ellipse>
+
+            <!-- Coin 1 (Bottom) -->
+            <ellipse cx="38" cy="64" rx="28" ry="10" fill="#2c6e49"></ellipse>
+            <rect x="10" y="56" width="56" height="8" fill="#2c6e49"></rect>
+            <ellipse cx="38" cy="56" rx="28" ry="10" fill="#52b788"></ellipse>
+
+            <!-- Coin 2 (Middle) -->
+            <ellipse cx="38" cy="48" rx="28" ry="10" fill="#2c6e49"></ellipse>
+            <rect x="10" y="40" width="56" height="8" fill="#2c6e49"></rect>
+            <ellipse cx="38" cy="40" rx="28" ry="10" fill="#74C69D"></ellipse>
+
+            <!-- Coin 3 (Top) -->
+            <ellipse cx="38" cy="32" rx="28" ry="10" fill="#2c6e49"></ellipse>
+            <rect x="10" y="24" width="56" height="8" fill="#2c6e49"></rect>
+            <ellipse cx="38" cy="24" rx="28" ry="10" fill="#ADF2C3" stroke="#2c6e49" stroke-width="2"></ellipse>
+            <!-- Inner Coin Emblem -->
+            <ellipse cx="38" cy="24" rx="15" ry="5" fill="#52b788" opacity="0.35"></ellipse>
+          </g>
+
+          <!-- Small Mint Accent Dots -->
+          <circle cx="288" cy="96" r="6" fill="#ADF2C3"></circle>
+          <circle cx="48" cy="222" r="5" fill="#52b788" opacity="0.45"></circle>
+          <circle cx="288" cy="144" r="4" fill="#52b788" opacity="0.55"></circle>
+        </svg>

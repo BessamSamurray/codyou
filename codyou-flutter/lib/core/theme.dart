@@ -42,6 +42,7 @@ TextStyle alex({
   double? height,
   Color? color,
   double? spacing,
+  TextDecoration? decoration,
 }) {
   return GoogleFonts.alexandria(
     fontSize: size,
@@ -49,6 +50,7 @@ TextStyle alex({
     height: height,
     color: color,
     letterSpacing: spacing,
+    decoration: decoration,
   );
 }
 
@@ -58,6 +60,7 @@ TextStyle plex({
   double? height,
   Color? color,
   double? spacing,
+  TextDecoration? decoration,
 }) {
   return GoogleFonts.ibmPlexSansArabic(
     fontSize: size,
@@ -65,6 +68,7 @@ TextStyle plex({
     height: height,
     color: color,
     letterSpacing: spacing,
+    decoration: decoration,
   );
 }
 
