@@ -239,9 +239,9 @@ function ConfirmationPage() {
                   <button
                     type="button"
                     onClick={openNextWhatsApp}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-success-container px-4 py-2.5 font-headline text-label-md text-on-success-container transition-colors hover:bg-success-container/80"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90"
                   >
-                    <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+                    <span className="material-symbols-outlined text-[18px]">chat</span>
                     WhatsApp ({waQueue.length})
                   </button>
                 )}
@@ -249,7 +249,7 @@ function ConfirmationPage() {
                   type="button"
                   onClick={startBulkWhatsApp}
                   disabled={selectedOrders.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#25D366] px-4 py-2.5 font-headline text-[#0B3D2E] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   <span className="material-symbols-outlined text-[18px]">chat</span>
                   WhatsApp
@@ -301,7 +301,7 @@ function ConfirmationPage() {
                     <button
                       type="button"
                       onClick={() => openWhatsAppFor(order)}
-                      className="inline-flex items-center justify-center gap-1 rounded-md bg-success-container px-3 py-2.5 font-body text-label-md text-on-success-container transition-colors hover:bg-success-container/80"
+                      className="inline-flex items-center justify-center gap-1 rounded-md bg-[#25D366] px-3 py-2.5 font-body text-[#0B3D2E] transition-opacity hover:opacity-90"
                       aria-label="WhatsApp"
                       title="WhatsApp"
                     >

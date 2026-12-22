@@ -690,7 +690,7 @@ export function PendingOrderCard({
             href={buildWhatsAppLink(phone, message)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-accent-container bg-accent-container transition-colors duration-state-change hover:bg-primary-container"
+            className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-[#0B3D2E] bg-[#25D366] transition-opacity duration-state-change hover:opacity-90"
           >
             <span className="material-symbols-outlined text-[16px]">chat</span>
             {t.orders.whatsapp}
