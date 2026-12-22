@@ -4,10 +4,15 @@ name: macOS smoke
 # and execute jobs (the IPA builds were being cancelled with zero steps).
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label to test"
+        required: false
+        default: "macos-latest"
 
 jobs:
   echo:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 10
     steps:
       - name: Report image
