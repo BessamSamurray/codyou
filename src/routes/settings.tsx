@@ -69,7 +69,7 @@ function Toggle({
 }
 
 function SettingsPage() {
-  const { t, lang } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const { storeId, storeName, storeWilaya, storePhone, refreshStore } = useAuth();
   const queryClient = useQueryClient();
 
@@ -315,14 +315,6 @@ function SettingsPage() {
               {t.settings.subtitleWithStore.replace("{store}", displayName)}
             </p>
           </div>
-          <button
-            type="button"
-            aria-label={t.settings.notifications}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low"
-          >
-            <span className="material-symbols-outlined text-[20px]">notifications</span>
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent" />
-          </button>
         </header>
 
         <section className="flex items-center justify-between gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
@@ -342,14 +334,6 @@ function SettingsPage() {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-5 py-2.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
-          >
-            {t.settings.saveChanges}
-          </button>
         </section>
 
         <section className="grid grid-cols-1 gap-gutter-lg items-stretch lg:grid-cols-2">
@@ -399,12 +383,40 @@ function SettingsPage() {
                 className="w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-md tabular-nums text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none"
               />
             </label>
+
+            <div className="mt-auto flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-5 py-2.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+              >
+                <span className="material-symbols-outlined text-[18px]">save</span>
+                {t.settings.saveChanges}
+              </button>
+            </div>
           </article>
 
           <article className="flex h-full flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
             <h3 className="font-headline text-title-lg text-on-surface">
               {t.settings.preferences}
             </h3>
+
+            <div className="flex items-center justify-between gap-4 rounded-lg bg-surface-container-low p-3.5">
+              <span className="font-headline text-label-lg text-on-surface">
+                {t.common.language}
+              </span>
+              <select
+                value={lang}
+                onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
+                aria-label={t.common.language}
+                className="rounded-md border border-outline-variant bg-surface px-3 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
+              >
+                <option value="ar">{t.common.languageArabic}</option>
+                <option value="fr">{t.common.languageFrench}</option>
+                <option value="en">{t.common.languageEnglish}</option>
+              </select>
+            </div>
 
             <Toggle
               checked={autoConfirm}
@@ -496,7 +508,7 @@ function SettingsPage() {
                       type="button"
                       dir="ltr"
                       onClick={() => insertPlaceholder(placeholder)}
-                      className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1 font-mono text-mono-sm text-on-surface-variant transition-colors hover:bg-surface-container"
+                      className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1 font-mono text-mono-md text-on-surface-variant transition-colors hover:bg-surface-container"
                     >
                       {placeholder}
                     </button>
@@ -543,7 +555,7 @@ function SettingsPage() {
         {dailyStatus && !dailyStatus.configured && (
           <div
             role="status"
-            className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 font-body text-body-sm text-on-surface-variant"
+            className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 font-body text-body-md text-on-surface-variant"
           >
             {t.settings.dailyAutoNotConfigured}
           </div>
@@ -602,7 +614,7 @@ function SettingsPage() {
                 type="button"
                 onClick={saveDailySummary}
                 disabled={dailySaving}
-                className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-primary-hover disabled:opacity-60"
+                className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success disabled:opacity-60"
               >
                 {t.settings.dailyAutoSave}
               </button>
@@ -618,7 +630,7 @@ function SettingsPage() {
 
             {dailyStatus?.settings.lastResult && (
               <p
-                className={`font-body text-body-sm ${
+                className={`font-body text-body-md ${
                   dailyStatus.settings.lastResult.ok ? "text-on-surface-variant" : "text-error"
                 }`}
               >
