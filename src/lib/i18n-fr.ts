@@ -878,6 +878,9 @@ const frBase = {
     smsOnDeliveryHint: "Envoyer le suivi",
     lowStockAlert: "Alerte stock",
     lowStockAlertHint: "Notifier",
+    pushNotifications: "Notifications navigateur",
+    pushNotificationsHint:
+      "Recevoir des alertes instantanées pour les nouvelles commandes et les mises à jour de livraison",
     accountMgmt: "Compte",
     accountMgmtSub: "Désactiver",
     pauseStore: "Mettre en pause",

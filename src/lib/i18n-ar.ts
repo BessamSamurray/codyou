@@ -866,6 +866,8 @@ const arBase = {
     smsOnDeliveryHint: "إرسال رقم التتبع تلقائيًا عبر الرسائل القصيرة",
     lowStockAlert: "تنبيه انخفاض المخزون",
     lowStockAlertHint: "إرسال إشعار عند وصول الكمية إلى أقل من 10 قطع",
+    pushNotifications: "إشعارات المتصفح",
+    pushNotificationsHint: "تلقي تنبيهات فورية عند وصول طلبات جديدة أو تحديث حالة الشحن",
     accountMgmt: "إدارة الحساب والبيانات",
     accountMgmtSub: "تعطيل استقبال الطلبات مؤقتًا أو إغلاق المتجر",
     pauseStore: "إيقاف المتجر مؤقتًا",

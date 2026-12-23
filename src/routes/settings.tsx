@@ -24,6 +24,7 @@ import {
   readFlag,
   writeFlag,
 } from "@/lib/preferences";
+import { isSubscribed, requestPermissionAndSubscribe, unsubscribeFromPush } from "@/lib/push";
 
 export const Route = createFileRoute("/settings")({
   component: () => (
@@ -42,11 +43,13 @@ function Toggle({
   onChange,
   label,
   hint,
+  disabled,
 }: {
   checked: boolean;
   onChange: (value: boolean) => void;
   label: string;
   hint: string;
+  disabled?: boolean;
 }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-surface-container-low p-3.5">
@@ -57,6 +60,7 @@ function Toggle({
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
         className="h-5 w-5 rounded border-outline-variant text-primary focus:ring-primary"
       />
@@ -75,6 +79,8 @@ function SettingsPage() {
   const [autoConfirm, setAutoConfirm] = useState(() => readFlag(PREF_AUTO_CONFIRM, true));
   const [smsOnDelivery, setSmsOnDelivery] = useState(() => readFlag(PREF_SMS_ON_DELIVERY, true));
   const [lowStockAlert, setLowStockAlert] = useState(() => readFlag(PREF_LOW_STOCK_ALERT, true));
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushLoading, setPushLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const { templates, refresh: refreshTemplates } = useWhatsAppTemplates(storeId);
@@ -106,6 +112,17 @@ function SettingsPage() {
     setPhone(storePhone ?? "");
   }, [storeName, storeWilaya, storePhone]);
 
+  // Keep push subscription state in sync on mount.
+  useEffect(() => {
+    let mounted = true;
+    isSubscribed().then((subscribed) => {
+      if (mounted) setPushEnabled(subscribed);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [storeId]);
+
   // Keep the editor aligned with the selected template and any saved overrides.
   useEffect(() => {
     setTemplateDraft(templates[templateKind] ?? templateDefaults[templateKind]);
@@ -122,6 +139,24 @@ function SettingsPage() {
   const updateLowStockAlert = (value: boolean) => {
     setLowStockAlert(value);
     writeFlag(PREF_LOW_STOCK_ALERT, value);
+  };
+
+  const togglePush = async () => {
+    if (!storeId) return;
+    setPushLoading(true);
+    try {
+      if (pushEnabled) {
+        await unsubscribeFromPush(storeId);
+        setPushEnabled(false);
+      } else {
+        const { subscribed } = await requestPermissionAndSubscribe(storeId);
+        setPushEnabled(subscribed);
+      }
+    } catch {
+      // ignore errors, state stays as-is
+    } finally {
+      setPushLoading(false);
+    }
   };
 
   const selectTemplateKind = (kind: WhatsAppTemplateKind) => {
@@ -388,6 +423,13 @@ function SettingsPage() {
               onChange={updateLowStockAlert}
               label={t.settings.lowStockAlert}
               hint={t.settings.lowStockAlertHint}
+            />
+            <Toggle
+              checked={pushEnabled}
+              onChange={togglePush}
+              label={t.settings.pushNotifications}
+              hint={t.settings.pushNotificationsHint}
+              disabled={pushLoading}
             />
           </article>
         </section>

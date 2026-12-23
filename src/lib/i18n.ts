@@ -946,6 +946,8 @@ export interface TranslationBundle {
     smsOnDeliveryHint: string;
     lowStockAlert: string;
     lowStockAlertHint: string;
+    pushNotifications: string;
+    pushNotificationsHint: string;
     accountMgmt: string;
     accountMgmtSub: string;
     pauseStore: string;

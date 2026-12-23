@@ -869,6 +869,8 @@ const enBase = {
     smsOnDeliveryHint: "Send tracking via SMS",
     lowStockAlert: "Low stock alert",
     lowStockAlertHint: "Notify under 10 units",
+    pushNotifications: "Browser push notifications",
+    pushNotificationsHint: "Receive instant alerts for new orders and delivery status updates",
     accountMgmt: "Account management",
     accountMgmtSub: "Temporarily disable or close",
     pauseStore: "Pause store",

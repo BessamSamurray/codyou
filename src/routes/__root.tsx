@@ -16,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initSentry } from "../lib/sentry";
+import { registerServiceWorker } from "../lib/push";
 import { supabase } from "../integrations/supabase/client";
 import { AuthContext, type AuthState } from "../lib/auth-context";
 import { LanguageProvider } from "../hooks/language-provider";
@@ -306,6 +307,7 @@ function RootComponent() {
 
   useEffect(() => {
     void initSentry();
+    void registerServiceWorker();
   }, []);
 
   useEffect(() => {
