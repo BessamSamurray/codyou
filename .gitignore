@@ -25,6 +25,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Supabase CLI local state
+supabase/.temp/
+
 # Capacitor / iOS build artifacts (project files are committed; build outputs are not)
 ios/App/build/
 ios/App/App/public/
