@@ -73,6 +73,118 @@ const CONNECTABLE: Record<
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
 
+type CarrierCardStyle = {
+  card: string;
+  pillReady: string;
+  pillConnected: string;
+  name: string;
+  sub: string;
+  button: string;
+  iconWrap?: string;
+  icon?: string;
+};
+
+const CARD_STYLES: Record<string, CarrierCardStyle> = {
+  yalidine: {
+    card: "bg-[#D72E31] border-[#B82225] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_18px_-6px_rgba(215,46,49,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-red-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  zrexpress: {
+    card: "bg-[#FFCB05] border-[#E2B400] text-[#111827] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_6px_18px_-6px_rgba(255,203,5,0.45)]",
+    pillReady: "bg-[#111827]/10 border-[#111827]/15 text-[#111827]",
+    pillConnected: "bg-[#111827] border-[#111827] text-[#FFCB05]",
+    name: "text-[#111827]",
+    sub: "text-[#374151]",
+    button: "bg-[#111827] hover:bg-[#1F2937] border-[#111827] text-white",
+  },
+  dhd: {
+    card: "bg-[#EC6708] border-[#C95605] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_18px_-6px_rgba(236,103,8,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-orange-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  noest: {
+    card: "bg-[#003462] border-[#002649] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_18px_-6px_rgba(0,52,98,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-blue-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  maystro: {
+    card: "bg-[#0099D5] border-[#0082B5] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_18px_-6px_rgba(0,153,213,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-sky-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  ecotrack: {
+    card: "bg-[#001A5F] border-[#001245] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_18px_-6px_rgba(0,26,95,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-blue-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  guepex: {
+    card: "bg-[#1B365D] border-[#E63946]/45 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_18px_-6px_rgba(27,54,93,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-slate-200",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  ecomdelivery: {
+    card: "bg-[#251073] border-[#1B0B56] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_18px_-6px_rgba(37,16,115,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-indigo-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  osenexpress: {
+    card: "bg-[#0A1A8C] border-[#07136B] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_18px_-6px_rgba(10,26,140,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-indigo-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  terminaldelivery: {
+    card: "bg-[#111111] border-[#D49B1A]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_18px_-6px_rgba(0,0,0,0.45)]",
+    pillReady: "bg-[#F5B81D]/15 border-[#F5B81D]/35 text-[#F5B81D]",
+    pillConnected: "bg-[#F5B81D]/15 border-[#F5B81D]/35 text-[#F5B81D]",
+    name: "text-white",
+    sub: "text-neutral-300",
+    button: "bg-[#F5B81D]/15 hover:bg-[#F5B81D]/25 border-[#F5B81D]/35 text-[#F5B81D]",
+  },
+  zimou: {
+    card: "bg-[#C81018] border-[#A60B12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_18px_-6px_rgba(200,16,24,0.45)]",
+    pillReady: "bg-white/15 border-white/20 text-white",
+    pillConnected: "bg-white/15 border-white/20 text-white",
+    name: "text-white",
+    sub: "text-red-100",
+    button: "bg-white/15 hover:bg-white/25 border-white/25 text-white",
+  },
+  procolis: {
+    card: "bg-[#ADF2C3] border-[#84DF9F] text-[#002110] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_6px_18px_-6px_rgba(82,183,136,0.3)]",
+    pillReady: "bg-[#002110]/10 border-[#002110]/15 text-[#002110]",
+    pillConnected: "bg-[#002110]/10 border-[#002110]/15 text-[#002110]",
+    name: "text-[#002110]",
+    sub: "text-[#14452B]",
+    button: "bg-[#002110]/10 hover:bg-[#002110]/15 border-[#002110]/15 text-[#002110]",
+    iconWrap: "bg-[#002110]/10",
+    icon: "deployed_code",
+  },
+};
+
 function carrierKeyForName(name: string): string {
   const byConnectable = CONNECTABLE[name]?.key;
   if (byConnectable) return byConnectable;
@@ -374,8 +486,6 @@ function DeliveryPage() {
             {visibleRates.map((r) => {
               const active = r.total > 0;
               const logo = carrierLogoUrl(r.name);
-              const connectable = CONNECTABLE[r.name];
-              const live = isLive(r.name);
               return (
                 <article
                   key={r.name}
@@ -447,24 +557,6 @@ function DeliveryPage() {
                         </span>
                       </div>
                     )}
-                    {connectable && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormError(null);
-                          setCredValues({});
-                          setConnectCarrierName(r.name);
-                          setConnectOpen(true);
-                        }}
-                        className={`w-full rounded-full border px-3 py-1.5 font-headline text-[11.5px] font-semibold transition-colors ${
-                          live
-                            ? "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
-                            : "border-outline-variant text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
-                        }`}
-                      >
-                        {live ? t.delivery.reconnect : t.delivery.connect}
-                      </button>
-                    )}
                   </div>
                 </article>
               );
@@ -531,6 +623,85 @@ function DeliveryPage() {
             </table>
           </section>
         )}
+
+        <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+          {CARRIERS.map((c) => {
+            const { total, rate } = statsFor(c.name);
+            const live = isLive(c.name);
+            const connectable = CONNECTABLE[c.name];
+            const key = carrierKeyForName(c.name);
+            const style = CARD_STYLES[key];
+            const logo = `/images/carriers/${key}.png`;
+            const isProcolis = key === "procolis";
+            return (
+              <article
+                key={c.name}
+                className={`flex h-full min-h-[156px] flex-col justify-between gap-4 rounded-2xl border p-5 transition-transform duration-150 hover:-translate-y-0.5 ${style?.card ?? "bg-surface-container-lowest border-outline-variant text-on-surface shadow-sm"}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  {isProcolis ? (
+                    <div
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${style?.iconWrap ?? "bg-white/10"}`}
+                    >
+                      <span
+                        className={`material-symbols-outlined text-[26px] ${style?.name ?? "text-on-surface"}`}
+                      >
+                        {style?.icon ?? "local_shipping"}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                      <img
+                        src={logo}
+                        alt={c.name}
+                        className="h-full w-full object-cover"
+
+                        decoding="async"
+                      />
+                    </div>
+                  )}
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 font-body text-[11px] font-medium ${live ? (style?.pillConnected ?? "bg-white/15 border-white/20 text-white") : (style?.pillReady ?? "bg-white/15 border-white/20 text-white")}`}
+                  >
+                    {live ? t.delivery.connected : t.delivery.ready}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <h3
+                    className={`font-headline text-[16px] font-bold leading-tight ${style?.name ?? "text-on-surface"}`}
+                  >
+                    {c.name}
+                  </h3>
+                  <div className="flex items-end justify-between gap-2">
+                    <p
+                      className={`font-body text-[12.5px] tabular-nums ${style?.sub ?? "text-on-surface-variant"}`}
+                    >
+                      {total > 0
+                        ? t.delivery.shipmentRate
+                            .replace("{count}", String(total))
+                            .replace("{rate}", String(rate))
+                        : t.delivery.noShipments}
+                    </p>
+                    {connectable && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormError(null);
+                          setCredValues({});
+                          setConnectCarrierName(c.name);
+                          setConnectOpen(true);
+                        }}
+                        className={`shrink-0 rounded-full border px-3 py-1.5 font-headline text-[11.5px] font-semibold transition-colors whitespace-nowrap ${style?.button ?? "bg-primary text-on-primary border-primary hover:bg-success"}`}
+                      >
+                        {live ? t.delivery.reconnect : t.delivery.connect}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </section>
       </div>
 
       {connectOpen && (

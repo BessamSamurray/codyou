@@ -148,9 +148,7 @@ describe("ZR Express connect form", () => {
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "تحديث الاتصال" })).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getAllByText("متصل")).toHaveLength(1));
   });
 
   it("shows the safe Arabic message returned by the Edge Function", async () => {
