@@ -41,32 +41,55 @@ async function generateVapidJwt(audience: string, ttl: number): Promise<string> 
     false,
     ["sign"],
   );
-  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(signingInput));
-  return `${signingInput}.${base64UrlEncode(sig)}";
+  const sig = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    new TextEncoder().encode(signingInput),
+  );
+  return `${signingInput}.${base64UrlEncode(sig)}`;
 }
 
 async function encryptPayload(
   payload: string,
   subscription: { endpoint: string; p256dh_key: string; auth_key: string },
 ): Promise<{ ciphertext: Uint8Array; salt: string; pubkey: string; authSecret: string }> {
-  const ikm = await crypto.subtle.importKey("raw", new TextEncoder().encode(payload), { name: "HKDF", hash: "SHA-256" }, false, ["deriveKey"]);
+  const ikm = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(payload),
+    { name: "HKDF", hash: "SHA-256" },
+    false,
+    ["deriveKey"],
+  );
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const context = new Uint8Array([
-    0, 0,
+    0,
+    0,
     ...new TextEncoder().encode("aesgcm"),
-    0, 0, 0, 16,
+    0,
+    0,
+    0,
+    16,
     ...salt,
     ...(await base64UrlDecode(subscription.p256dh_key)).slice(0, 65),
   ]);
   const prk = await crypto.subtle.deriveKey(
-    { name: "HKDF", hash: "SHA-256", salt, info: new TextEncoder().encode("Content-Encoding: aesgcm\0") },
+    {
+      name: "HKDF",
+      hash: "SHA-256",
+      salt,
+      info: new TextEncoder().encode("Content-Encoding: aesgcm\0"),
+    },
     ikm,
     { name: "AES-GCM", length: 16 },
     false,
     ["encrypt"],
   );
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: context }, prk, new TextEncoder().encode(payload));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: context },
+    prk,
+    new TextEncoder().encode(payload),
+  );
 
   const authInfo = new TextEncoder().encode("WebPush: info\0");
   const authSecret = await crypto.subtle.deriveKey(
@@ -77,7 +100,18 @@ async function encryptPayload(
     ["sign"],
   );
   const exportedAuth = new Uint8Array(await crypto.subtle.exportKey("raw", authSecret));
-  const exportedPub = new Uint8Array(await crypto.subtle.exportKey("raw", await crypto.subtle.importKey("raw", await base64UrlDecode(subscription.p256dh_key), { name: "ECDH", namedCurve: "P-256" }, false, [])));
+  const exportedPub = new Uint8Array(
+    await crypto.subtle.exportKey(
+      "raw",
+      await crypto.subtle.importKey(
+        "raw",
+        await base64UrlDecode(subscription.p256dh_key),
+        { name: "ECDH", namedCurve: "P-256" },
+        false,
+        [],
+      ),
+    ),
+  );
 
   return {
     ciphertext: new Uint8Array(ciphertext),
@@ -102,12 +136,21 @@ Deno.serve(async (req) => {
   const { data: userData, error: userError } = await admin.auth.getUser(authHeader.slice(7));
   if (userError || !userData.user) return jsonError("Invalid token", 401, cors);
 
-  const { data: store } = await admin.from("stores").select("id").eq("owner_id", userData.user.id).limit(1).maybeSingle();
+  const { data: store } = await admin
+    .from("stores")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .limit(1)
+    .maybeSingle();
   if (!store) return jsonError("Store not found", 404, cors);
   const storeId = store.id;
 
   let body: any;
-  try { body = await req.json(); } catch { return jsonError("Invalid JSON body", 400, cors); }
+  try {
+    body = await req.json();
+  } catch {
+    return jsonError("Invalid JSON body", 400, cors);
+  }
   const { title, body: bodyText, data: pushData } = body;
   if (!title || !bodyText) return jsonError("title and body are required", 400, cors);
 

@@ -1466,7 +1466,11 @@ const arExtras = {
     trustSupportDesc: "فريق دعم جاهز لمساعدتك دائمًا",
     pricingHeading: "خطط شهرية بالدينار الجزائري",
     pricePerMonth: "{amount} دج / شهر",
-    planStarterBullets: ["حتى 50 طلبًا / شهر", "تتبع الطلبات وحساب الأرباح", "ربط شركة توصيل واحدة"],
+    planStarterBullets: [
+      "حتى 50 طلبًا / شهر",
+      "تتبع الطلبات وحساب الأرباح",
+      "ربط شركة توصيل واحدة",
+    ],
     planProBullets: ["حتى 500 طلبًا / شهر", "كل ميزات Starter", "فريق التأكيد وربط المتاجر"],
     planBusinessBullets: [
       "طلبات غير محدودة",
