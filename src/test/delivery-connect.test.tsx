@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/hooks/language-provider";
 
 const invokeMock = vi.fn();
 let connectionRow: { status: string } | null = null;
+let shipmentRows: any[] = [];
 
 vi.mock("@tanstack/react-router", async () => {
   const actual =
@@ -26,10 +27,17 @@ vi.mock("@/components/dashboard-shell", () => ({
 vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: (table: string) => {
-      const rows = table === "carrier_connections" && connectionRow ? [connectionRow] : [];
+      const rows =
+        table === "carrier_connections" && connectionRow
+          ? [connectionRow]
+          : table === "shipments"
+            ? shipmentRows
+            : [];
       const chain: any = {
         select: () => chain,
         eq: () => chain,
+        order: () => chain,
+        range: () => Promise.resolve({ data: rows, error: null }),
         maybeSingle: () => Promise.resolve({ data: connectionRow, error: null }),
       };
       chain.then = (resolve: any, reject: any) =>
@@ -91,6 +99,7 @@ describe("ZR Express connect form", () => {
   beforeEach(() => {
     invokeMock.mockReset();
     connectionRow = null;
+    shipmentRows = [];
   });
 
   it("opens the connect form from the ZR Express card", async () => {
@@ -185,5 +194,42 @@ describe("ZR Express connect form", () => {
     fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("تعذر الوصول إلى خدمة الربط");
+  });
+});
+
+describe("Delivery performance by carrier", () => {
+  beforeEach(() => {
+    invokeMock.mockReset();
+    connectionRow = null;
+    shipmentRows = [
+      { id: "s1", carrier: "zrexpress", status: "delivered", collected: true, cod_amount: 1000 },
+      { id: "s2", carrier: "zrexpress", status: "shipped", collected: false, cod_amount: 500 },
+      { id: "s3", carrier: "Yalidine", status: "delivered", collected: false, cod_amount: 0 },
+    ];
+  });
+
+  const tiles = () => Array.from(document.querySelectorAll("article[data-status]"));
+
+  it("renders each carrier tile with its live delivery rate", async () => {
+    renderPage();
+
+    expect(await screen.findByText("1 / 2")).toBeInTheDocument();
+    expect(screen.getByText("1 / 1")).toBeInTheDocument();
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+    // Average of the two active carriers: (50 + 100) / 2.
+    expect(screen.getByText("متوسط 75.0%")).toBeInTheDocument();
+    expect(tiles()).toHaveLength(12);
+    expect(tiles().filter((tile) => tile.getAttribute("data-status") === "active")).toHaveLength(2);
+  });
+
+  it("filters the grid down to carriers with shipments", async () => {
+    renderPage();
+    await screen.findByText("1 / 2");
+
+    fireEvent.click(screen.getByRole("tab", { name: "النشطة (2)" }));
+
+    await waitFor(() => expect(tiles()).toHaveLength(2));
+    expect(tiles().every((tile) => tile.getAttribute("data-status") === "active")).toBe(true);
   });
 });

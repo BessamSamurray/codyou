@@ -11,6 +11,7 @@ import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Money } from "@/components/money";
 import { isUuid } from "@/lib/utils";
 import { functionErrorMessage } from "@/lib/carrier-errors";
+import { carrierLogoUrl } from "@/lib/coddz";
 
 export const Route = createFileRoute("/delivery")({
   component: () => (
@@ -203,6 +204,27 @@ function carrierKeyForName(name: string): string {
   return n;
 }
 
+const normalizeCarrier = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+/**
+ * Shipments store the carrier as a key ("zrexpress") or a display name
+ * ("ZR Express"), so match both against each carrier's key and name.
+ */
+function shipmentsForCarrier(rows: any[], name: string): any[] {
+  const aliases = [name, carrierKeyForName(name)].map(normalizeCarrier).filter(Boolean);
+  return rows.filter((s) => {
+    const carrier = normalizeCarrier(String(s.carrier ?? ""));
+    return (
+      !!carrier &&
+      aliases.some((a) => carrier === a || carrier.startsWith(a) || a.startsWith(carrier))
+    );
+  });
+}
+
 function DeliveryPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
@@ -352,9 +374,7 @@ function DeliveryPage() {
   };
 
   const statsFor = (name: string) => {
-    const rows = (shipments as any[]).filter(
-      (s) => String(s.carrier).toLowerCase() === name.toLowerCase(),
-    );
+    const rows = shipmentsForCarrier(shipments as any[], name);
     const total = rows.length;
     const delivered = rows.filter((s) => s.status === "delivered" || s.collected === true).length;
     const rate = total ? Math.round((delivered / total) * 100) : 0;
@@ -365,7 +385,7 @@ function DeliveryPage() {
       .filter((s) => s.collected !== true && s.status !== "returned" && s.status !== "canceled")
       .reduce((sum, s) => sum + Number(s.cod_amount ?? 0), 0);
     const returned = rows.filter((s) => s.status === "returned").length;
-    return { total, rate, collectedAmount, pendingAmount, returned };
+    return { total, delivered, rate, collectedAmount, pendingAmount, returned };
   };
 
   const reconciliation = CARRIERS.map((c) => ({ name: c.name, ...statsFor(c.name) })).filter(
@@ -386,49 +406,167 @@ function DeliveryPage() {
     ? (activeRates.reduce((s, r) => s + r.rate, 0) / activeRates.length).toFixed(1)
     : "0.0";
 
+  const [carrierFilter, setCarrierFilter] = useState<"all" | "active">("all");
+  // Active carriers lead the grid, like the design; the sort is stable for the rest.
+  const visibleRates = (carrierFilter === "active" ? activeRates : rates)
+    .slice()
+    .sort((a, b) => Number(b.total > 0) - Number(a.total > 0));
+
   const hasData = (shipments as any[]).length > 0;
   const zrConnected = zrConnection?.status === "active";
 
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
-        <section className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-headline text-title-lg text-on-surface">{t.delivery.subtitle}</h2>
-              <p className="font-body text-label-md text-on-surface-variant">
-                {t.delivery.successRate}
-              </p>
-            </div>
-            <span className="rounded-full bg-accent-container px-3 py-1 font-headline text-label-md tabular-nums text-on-accent-container">
-              {t.delivery.avg} {avgRate}%
-            </span>
-          </div>
-
-          {!hasData ? (
-            <p className="py-6 text-center font-body text-body-md text-on-surface-variant">
-              {t.delivery.noData}
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <div
-                className="grid min-w-[640px] grid-cols-8 items-end gap-gutter-md pt-4"
-                style={{ height: "9rem" }}
-              >
-                {rates.map((r) => (
-                  <div key={r.name} className="flex h-full flex-col items-center justify-end gap-2">
-                    <span className="font-mono text-label-sm tabular-nums text-on-surface-variant">
-                      {r.total ? `${r.rate}%` : "—"}
-                    </span>
-                    <div
-                      className={`w-full rounded-t-md ${r.total ? "bg-primary" : "bg-surface-container-low"}`}
-                      style={{ height: r.total ? `${Math.max(r.rate, 4)}%` : "4%" }}
-                    />
-                    <span className="font-mono text-label-sm text-on-surface">{r.name}</span>
-                  </div>
-                ))}
+        <section className="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-container/50 text-primary">
+                <span
+                  className="material-symbols-outlined text-[22px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  local_shipping
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <h2 className="font-headline text-headline-md text-on-surface">
+                  {t.delivery.subtitle}
+                </h2>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  {t.delivery.successRate}
+                </p>
               </div>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div
+                role="tablist"
+                aria-label={t.delivery.filterCarriers}
+                className="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={carrierFilter === "all"}
+                  onClick={() => setCarrierFilter("all")}
+                  className={`rounded-full px-3.5 py-1.5 font-headline text-label-md transition-colors ${
+                    carrierFilter === "all"
+                      ? "bg-surface-container-lowest text-on-surface shadow-sm"
+                      : "text-on-surface-variant hover:text-on-surface"
+                  }`}
+                >
+                  {t.delivery.allCarriers} ({rates.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={carrierFilter === "active"}
+                  onClick={() => setCarrierFilter("active")}
+                  className={`rounded-full px-3.5 py-1.5 font-headline text-label-md transition-colors ${
+                    carrierFilter === "active"
+                      ? "bg-surface-container-lowest text-on-surface shadow-sm"
+                      : "text-on-surface-variant hover:text-on-surface"
+                  }`}
+                >
+                  {t.delivery.activeCarriers} ({activeRates.length})
+                </button>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-container px-3.5 py-1.5">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                <span className="font-headline text-label-md tabular-nums text-on-accent-container">
+                  {t.delivery.avg} {avgRate}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {visibleRates.map((r) => {
+              const active = r.total > 0;
+              const logo = carrierLogoUrl(r.name);
+              return (
+                <article
+                  key={r.name}
+                  data-status={active ? "active" : "inactive"}
+                  className={`flex h-full flex-col justify-between gap-3 rounded-lg p-3.5 ${
+                    active
+                      ? "border border-primary/40 bg-surface"
+                      : "border border-outline-variant bg-surface-container-lowest"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {logo ? (
+                        <img
+                          src={logo}
+                          alt={r.name}
+                          className="h-9 w-9 shrink-0 rounded-md border border-outline-variant object-cover"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-surface-container-low text-on-surface-variant">
+                          <span className="material-symbols-outlined text-[20px]">
+                            local_shipping
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex min-w-0 flex-col">
+                        <span
+                          className="truncate font-headline text-label-lg leading-tight text-on-surface"
+                          dir="ltr"
+                        >
+                          {r.name}
+                        </span>
+                        <span
+                          className={`font-body text-label-sm ${
+                            active ? "text-primary" : "text-on-surface-variant"
+                          }`}
+                        >
+                          {active ? t.delivery.activeNow : t.delivery.noShipments}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-label-md tabular-nums ${
+                        active
+                          ? "bg-primary text-on-primary"
+                          : "bg-surface-container-low text-on-surface-variant"
+                      }`}
+                    >
+                      {active ? `${r.rate}%` : "—"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <div
+                      className={`h-2 w-full overflow-hidden rounded-full ${
+                        active ? "bg-surface-container" : "bg-surface-container-low"
+                      }`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${active ? Math.min(r.rate, 100) : 0}%` }}
+                      />
+                    </div>
+                    {active && (
+                      <div className="flex items-center justify-between font-body text-label-sm text-on-surface-variant">
+                        <span>{t.delivery.deliveryRate}</span>
+                        <span className="font-mono tabular-nums" dir="ltr">
+                          {r.delivered} / {r.total}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {carrierFilter === "active" && activeRates.length === 0 && (
+            <p className="text-center font-body text-body-md text-on-surface-variant">
+              {t.delivery.noData}
+            </p>
           )}
         </section>
 

@@ -589,6 +589,11 @@ export interface TranslationBundle {
     successRate: string;
     noData: string;
     shipmentRate: string;
+    activeNow: string;
+    deliveryRate: string;
+    allCarriers: string;
+    activeCarriers: string;
+    filterCarriers: string;
     connect: string;
     reconnect: string;
     connectTitle: string;

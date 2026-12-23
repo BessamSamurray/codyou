@@ -522,6 +522,11 @@ const frBase = {
     noData:
       "Aucune expédition pour le moment. Envoyez vos commandes aux transporteurs pour voir les statistiques.",
     shipmentRate: "{count} expéditions • {rate}% livrées",
+    activeNow: "Actif maintenant",
+    deliveryRate: "Taux de livraison",
+    allCarriers: "Toutes",
+    activeCarriers: "Actives",
+    filterCarriers: "Filtrer les transporteurs",
     connect: "Connecter",
     reconnect: "Mettre à jour",
     connectTitle: "Connecter ZR Express",
