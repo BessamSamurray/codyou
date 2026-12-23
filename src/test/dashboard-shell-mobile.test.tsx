@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const navigateMock = vi.fn();
 let currentPath = "/dashboard";
@@ -97,7 +98,12 @@ vi.mock("@/hooks/use-notifications", () => ({
 import { DashboardShell } from "@/components/dashboard-shell";
 
 function renderShell(children: ReactNode = null) {
-  return render(<DashboardShell>{children}</DashboardShell>);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <DashboardShell>{children}</DashboardShell>
+    </QueryClientProvider>,
+  );
 }
 
 function mobileTabs() {

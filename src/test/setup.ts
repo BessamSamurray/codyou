@@ -1,5 +1,11 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/dom";
 import { loadTranslation } from "@/lib/i18n";
+
+// The full suite runs dozens of jsdom environments in parallel; the default
+// 1s async-query timeout flakes on slower machines. Give findBy*/waitFor
+// assertions more headroom.
+configure({ asyncUtilTimeout: 5000 });
 
 // Production loads fr/en bundles on demand; tests assert against them
 // synchronously, so preload both here (test environment only).

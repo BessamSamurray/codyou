@@ -17,6 +17,8 @@ const EXCLUDED_ROUTES = new Set([
   "/privacy",
   "/terms",
   "/__root",
+  // Opened from the header bell, not the nav rail.
+  "/notifications",
 ]);
 
 function routePathFromSource(source: string): string | null {
