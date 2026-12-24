@@ -141,6 +141,7 @@ function makeAuth(): AuthContextValue {
     storeId: "s1",
     storeName: "Test Store",
     storeWilaya: "16 - Alger",
+    userRole: null,
     storePhone: "0551234567",
     onboardingCompleted: true,
     onboardingStep: 5,

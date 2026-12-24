@@ -67,6 +67,7 @@ function makeAuth(
     storeId: "store-1",
     storeName: "متجري",
     storeWilaya: null,
+    userRole: null,
     onboardingCompleted: false,
     onboardingStep: 0,
     signOut: async () => {},

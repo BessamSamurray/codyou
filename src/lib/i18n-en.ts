@@ -1096,6 +1096,8 @@ const enExtras = {
     skipToContent: "Skip to content",
     tryAgain: "Try again",
     goHome: "Go home",
+    accessDenied: "Access denied",
+    accessDeniedDesc: "You don't have permission to access this page.",
     pageLoadErrorTitle: "This page didn't load",
     pageLoadErrorDesc: "Something went wrong on our end. You can try again or head back home.",
     notFoundTitle: "Page not found",

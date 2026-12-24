@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { User, Session } from "@supabase/supabase-js";
+import type { Role } from "@/lib/rbac";
 
 export interface AuthState {
   user: User | null;
@@ -10,6 +11,7 @@ export interface AuthState {
   storeName: string | null;
   storeWilaya: string | null;
   storePhone?: string | null;
+  userRole: Role | null;
   onboardingCompleted: boolean;
   onboardingStep: number;
 }

@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
+import { RequireRole } from "@/components/require-role";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { WILAYAS, formatDA } from "@/lib/coddz";
@@ -30,7 +31,9 @@ import { isSubscribed, requestPermissionAndSubscribe, unsubscribeFromPush } from
 export const Route = createFileRoute("/settings")({
   component: () => (
     <RequireAuth>
-      <SettingsPage />
+      <RequireRole permission="store.settings">
+        <SettingsPage />
+      </RequireRole>
     </RequireAuth>
   ),
   head: () => ({ meta: [{ title: "Settings — COD YOU" }] }),

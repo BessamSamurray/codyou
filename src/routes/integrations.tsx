@@ -6,6 +6,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
+import { RequireRole } from "@/components/require-role";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { LocalDate } from "@/components/local-date";
@@ -15,7 +16,9 @@ import { IntegrationsAppIcon } from "@/components/integrations-app-icons";
 export const Route = createFileRoute("/integrations")({
   component: () => (
     <RequireAuth>
-      <IntegrationsPage />
+      <RequireRole permission="integrations.manage">
+        <IntegrationsPage />
+      </RequireRole>
     </RequireAuth>
   ),
   head: () => ({ meta: [{ title: "Integrations — COD YOU" }] }),

@@ -1,0 +1,329 @@
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { WILAYAS, wilayaLabel } from "@/lib/coddz";
+import { useLanguage } from "@/hooks/use-language";
+
+mapboxgl.accessToken =
+  (import.meta.env as Record<string, string | undefined>)["VITE_MAPBOX_TOKEN"] ??
+  "pk.example-token-please-set-VITE_MAPBOX_TOKEN";
+
+type HeatmapPoint = {
+  code: string;
+  name: string;
+  lat: number;
+  lng: number;
+  orders: number;
+  clients: number;
+};
+
+const CUSTOM_STYLE: mapboxgl.Style = {
+  version: 8,
+  sources: {
+    algeria: {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    },
+  },
+  sprite: "",
+  glyphs: "mapbox://fonts/mapbox/{fontstack}/{range}.pbf",
+  layers: [
+    {
+      id: "background",
+      type: "background",
+      paint: {
+        "background-color": "#f5f5f0",
+      },
+    },
+    {
+      id: "land",
+      type: "fill",
+      source: "algeria",
+      paint: {
+        "fill-color": "#e8eadf",
+        "fill-opacity": 0.6,
+      },
+    },
+  ],
+};
+
+export function MapboxWilayaHeatmap({
+  points,
+  className,
+  height = "600px",
+  lang = "ar",
+}: {
+  points: HeatmapPoint[];
+  className?: string;
+  height?: string;
+  lang?: string;
+}) {
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [selectedPoint, setSelectedPoint] = useState<HeatmapPoint | null>(null);
+  const { t } = useLanguage();
+
+  const style: CSSProperties = {
+    height,
+    width: "100%",
+    ...(className ? {} : {}),
+  };
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    if (mapRef.current) return;
+
+    const map = new mapboxgl.Map({
+      container: containerRef.current,
+      style: CUSTOM_STYLE,
+      center: [3.0588, 36.7536],
+      zoom: 5.5,
+      minZoom: 4.5,
+      maxZoom: 8,
+      pitch: 0,
+      bearing: 0,
+      scrollZoom: true,
+      dragRotate: false,
+      touchZoomRotate: false,
+    });
+
+    mapRef.current = map;
+
+    map.on("load", () => {
+      setIsLoaded(true);
+
+      map.addSource("wilayas", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: points.map((p) => ({
+            type: "Feature",
+            properties: {
+              code: p.code,
+              name: p.name,
+              orders: p.orders,
+              clients: p.clients,
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [p.lng, p.lat],
+            },
+          })),
+        },
+      });
+
+      map.addLayer({
+        id: "wilaya-heatmap",
+        type: "heatmap",
+        source: "wilayas",
+        maxzoom: 8,
+        paint: {
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 5, 40, 8, 80],
+          "heatmap-weight": [
+            "interpolate",
+            ["linear"],
+            ["get", "orders"],
+            0,
+            0,
+            5,
+            0.3,
+            20,
+            0.7,
+            50,
+            1,
+          ],
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 3],
+          "heatmap-color": [
+            "interpolate",
+            ["linear"],
+            ["heatmap-density"],
+            0,
+            "rgba(232, 234, 223, 0)",
+            0.2,
+            "#dbe5db",
+            0.4,
+            "#b8c9a8",
+            0.6,
+            "#8c9e6b",
+            0.8,
+            "#4a6a3a",
+            1,
+            "#2d4a23",
+          ],
+          "heatmap-opacity": 0.85,
+        },
+      });
+
+      map.addLayer({
+        id: "wilaya-points",
+        type: "circle",
+        source: "wilayas",
+        minzoom: 6,
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 6, 8, 12],
+          "circle-color": "#2d4a23",
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2,
+          "circle-opacity": 0.9,
+        },
+      });
+
+      map.addLayer({
+        id: "wilaya-labels",
+        type: "symbol",
+        source: "wilayas",
+        minzoom: 6,
+        layout: {
+          "text-field": ["get", "code"],
+          "text-font": ["Cairo Regular", "Tajawal Regular", "Arial Unicode MS Regular"],
+          "text-size": 11,
+          "text-anchor": "center",
+          "text-offset": [0, 1.2],
+          "text-allow-overlap": true,
+          "text-ignore-placement": true,
+        },
+        paint: {
+          "text-color": "#1a2e16",
+          "text-halo-color": "#ffffff",
+          "text-halo-width": 2,
+          "text-halo-blur": 1,
+        },
+      });
+
+      map.on("click", "wilaya-points", (e) => {
+        const feature = (e as any).features?.[0];
+        if (!feature) return;
+        const props = feature.properties as Record<string, unknown> | null;
+        const code = props ? String(props["code"]) : "";
+        const point = points.find((p) => p.code === code);
+        if (point) {
+          new mapboxgl.Popup({ offset: 25, closeButton: true, closeOnClick: true })
+            .setLngLat([point.lng, point.lat])
+            .setHTML(
+              `
+              <div style="min-width: 200px; font-family: 'Tajawal', sans-serif; font-size: 14px;">
+                <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px; color: #1a2e16;">
+                  ${point.code} ${point.name}
+                </div>
+                <div style="margin-bottom: 4px; color: #4a554a;">
+                  <span style="font-weight: 600;">Orders:</span> ${point.orders.toLocaleString()}
+                </div>
+                <div style="color: #4a554a;">
+                  <span style="font-weight: 600;">Clients:</span> ${point.clients.toLocaleString()}
+                </div>
+              </div>
+            `,
+            )
+            .addTo(map);
+        }
+        setSelectedPoint(point ?? null);
+      });
+
+      map.on("click", () => {
+        setSelectedPoint(null);
+      });
+    });
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      setIsLoaded(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isLoaded) return;
+
+    const source = map.getSource("wilayas") as mapboxgl.GeoJSONSource;
+    if (source) {
+      source.setData({
+        type: "FeatureCollection",
+        features: points.map((p) => ({
+          type: "Feature",
+          properties: {
+            code: p.code,
+            name: p.name,
+            orders: p.orders,
+            clients: p.clients,
+          },
+          geometry: {
+            type: "Point",
+            coordinates: [p.lng, p.lat],
+          },
+        })),
+      });
+    }
+  }, [points, isLoaded]);
+
+  return (
+    <div className={className ?? ""} style={style} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div ref={containerRef} style={{ height: "100%", width: "100%" }} />
+      {selectedPoint && (
+        <div
+          className="absolute bottom-4 left-4 right-4 sm:bottom-4 sm:left-auto sm:right-4 sm:w-64 z-10"
+          style={{ pointerEvents: "none" }}
+        >
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-lg font-body text-on-surface">
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <span className="font-headline text-label-sm text-on-surface">
+                {selectedPoint.code} {selectedPoint.name}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 text-xs sm:text-sm opacity-90">
+              <span className="flex items-center gap-1.5 text-label-sm">
+                <span className="w-2 h-2 rounded-full bg-primary" />{" "}
+                {selectedPoint.orders.toLocaleString()} orders
+              </span>
+              <span className="flex items-center gap-1.5 text-label-sm">
+                <span className="w-2 h-2 rounded-full bg-accent" />{" "}
+                {selectedPoint.clients.toLocaleString()} clients
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function buildWilayaHeatmapData(
+  orders: Array<{ wilaya?: string | null; amount?: number | null }>,
+  clients: Array<{ wilaya?: string | null }>,
+): HeatmapPoint[] {
+  const byCode = new Map<string, HeatmapPoint>();
+  for (const w of WILAYAS) {
+    byCode.set(w.code, {
+      code: w.code,
+      name: wilayaLabel(`${w.code} - ${w.ar}`, "ar"),
+      lat: w.lat,
+      lng: w.lng,
+      orders: 0,
+      clients: 0,
+    });
+  }
+
+  for (const order of orders) {
+    const raw = String(order.wilaya ?? "");
+    const code = raw.match(/\b(\d{1,2})\b/)?.[1]?.padStart(2, "0");
+    if (!code) continue;
+    const row = byCode.get(code);
+    if (!row) continue;
+    row.orders += 1;
+  }
+
+  for (const client of clients) {
+    const raw = String(client.wilaya ?? "");
+    const code = raw.match(/\b(\d{1,2})\b/)?.[1]?.padStart(2, "0");
+    if (!code) continue;
+    const row = byCode.get(code);
+    if (!row) continue;
+    row.clients += 1;
+  }
+
+  return Array.from(byCode.values());
+}

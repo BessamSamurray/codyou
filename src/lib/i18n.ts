@@ -43,6 +43,8 @@ export interface TranslationBundle {
     pageLoadErrorDesc: string;
     notFoundTitle: string;
     notFoundDesc: string;
+    accessDenied: string;
+    accessDeniedDesc: string;
     language: string;
     languageArabic: string;
     languageFrench: string;

@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { MapboxWilayaHeatmap, buildWilayaHeatmapData } from "@/components/mapbox-wilaya-heatmap";
 import { useLanguage } from "@/hooks/use-language";
-import { useAllOrders } from "@/hooks/use-data";
+import { useAllOrders, useCustomers } from "@/hooks/use-data";
 import { WILAYAS, wilayaLabel, formatDA } from "@/lib/coddz";
-import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
 
 export const Route = createFileRoute("/wilaya-heatmap")({
   component: () => (
@@ -26,6 +26,7 @@ function WilayaHeatmapPage() {
   const { lang, t } = useLanguage();
   const copy = t.wilayaHeatmap;
   const { data: orders = [], isLoading } = useAllOrders();
+  const { data: customers = [], isLoading: customersLoading } = useCustomers();
   const [metric, setMetric] = useState<Metric>("orders");
 
   const rows = useMemo(() => {
@@ -69,6 +70,14 @@ function WilayaHeatmapPage() {
     });
   }, [orders, lang]);
 
+  const points = useMemo(() => {
+    const heatmapPoints = buildWilayaHeatmapData(
+      orders as Array<{ wilaya?: string | null; amount?: number | null }>,
+      customers as Array<{ wilaya?: string | null }>,
+    );
+    return heatmapPoints;
+  }, [orders, customers]);
+
   const activeRows = rows.filter((r) => r.orders > 0);
   const max = Math.max(1, ...activeRows.map((r) => r[metric] as number));
   const ranked = [...activeRows].sort((a, b) => (b[metric] as number) - (a[metric] as number));
@@ -77,15 +86,6 @@ function WilayaHeatmapPage() {
     .sort((a, b) => b.returnRate - a.returnRate || b.returned - a.returned)
     .slice(0, 5);
   const top = ranked.slice(0, 5);
-
-  const valuesByCode = useMemo(() => {
-    const out: Record<string, number | string> = {};
-    for (const row of rows) {
-      // Map pins show live order counts (the primary "orders map" signal).
-      out[row.code] = row.orders;
-    }
-    return out;
-  }, [rows]);
 
   const metricLabel = (m: Metric) =>
     ({
@@ -140,7 +140,7 @@ function WilayaHeatmapPage() {
           </label>
         </div>
 
-        {isLoading ? (
+        {isLoading || customersLoading ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
@@ -157,10 +157,10 @@ function WilayaHeatmapPage() {
                   {copy.orders}
                 </span>
               </div>
-              <WilayaCoverageMap
-                labels={t.wilayaHeatmap.mapLabels}
-                valuesByCode={valuesByCode}
+              <MapboxWilayaHeatmap
+                points={points}
                 className="mx-auto h-auto w-full max-w-4xl overflow-visible"
+                lang={lang}
               />
             </section>
 

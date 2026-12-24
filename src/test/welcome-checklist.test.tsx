@@ -37,6 +37,7 @@ const auth: AuthContextValue = {
   storeId: "store-1",
   storeName: "Test Store",
   storeWilaya: "16 - Alger",
+  userRole: null,
   onboardingCompleted: true,
   onboardingStep: 5,
   signOut: async () => {},

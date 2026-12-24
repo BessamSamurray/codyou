@@ -6,6 +6,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
+import { RequireRole } from "@/components/require-role";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import {
@@ -27,7 +28,9 @@ import {
 export const Route = createFileRoute("/team")({
   component: () => (
     <RequireAuth>
-      <TeamPage />
+      <RequireRole permission="store.team">
+        <TeamPage />
+      </RequireRole>
     </RequireAuth>
   ),
   head: () => ({ meta: [{ title: "Team — COD YOU" }] }),

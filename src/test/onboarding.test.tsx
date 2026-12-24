@@ -40,6 +40,7 @@ function makeAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
     storeId: "s1",
     storeName: "My Shop",
     storeWilaya: "Alger",
+    userRole: null,
     onboardingCompleted: false,
     onboardingStep: 0,
     signOut: async () => {},

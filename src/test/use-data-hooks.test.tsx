@@ -108,6 +108,7 @@ function makeAuth(): AuthContextValue {
     storeId: "s1",
     storeName: "My Shop",
     storeWilaya: "Alger",
+    userRole: null,
     onboardingCompleted: true,
     onboardingStep: 5,
     signOut: async () => {},

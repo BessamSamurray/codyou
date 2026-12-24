@@ -1092,6 +1092,8 @@ const arExtras = {
     skipToContent: "تخطَّ إلى المحتوى",
     tryAgain: "أعد المحاولة",
     goHome: "العودة للرئيسية",
+    accessDenied: "تم رفض الوصول",
+    accessDeniedDesc: "ليس لديك إذن للوصول إلى هذه الصفحة.",
     pageLoadErrorTitle: "تعذّر تحميل هذه الصفحة",
     pageLoadErrorDesc: "حدث خطأ من جانبنا. يمكنك إعادة المحاولة أو العودة للرئيسية.",
     notFoundTitle: "الصفحة غير موجودة",
@@ -1466,11 +1468,7 @@ const arExtras = {
     trustSupportDesc: "فريق دعم جاهز لمساعدتك دائمًا",
     pricingHeading: "خطط شهرية بالدينار الجزائري",
     pricePerMonth: "{amount} دج / شهر",
-    planStarterBullets: [
-      "حتى 50 طلبًا / شهر",
-      "تتبع الطلبات وحساب الأرباح",
-      "ربط شركة توصيل واحدة",
-    ],
+    planStarterBullets: ["حتى 50 طلبًا / شهر", "تتبع الطلبات وحساب الأرباح", "ربط شركة توصيل واحدة"],
     planProBullets: ["حتى 500 طلبًا / شهر", "كل ميزات Starter", "فريق التأكيد وربط المتاجر"],
     planBusinessBullets: [
       "طلبات غير محدودة",

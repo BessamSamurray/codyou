@@ -1107,6 +1107,8 @@ const frExtras = {
     skipToContent: "Aller au contenu",
     tryAgain: "Réessayer",
     goHome: "Retour à l'accueil",
+    accessDenied: "Accès refusé",
+    accessDeniedDesc: "Vous n'avez pas la permission d'accéder à cette page.",
     pageLoadErrorTitle: "Cette page n'a pas pu se charger",
     pageLoadErrorDesc:
       "Une erreur s'est produite de notre côté. Vous pouvez réessayer ou revenir à l'accueil.",

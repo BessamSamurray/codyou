@@ -18,6 +18,7 @@ import { initSentry } from "../lib/sentry";
 import { registerServiceWorker } from "../lib/push";
 import { supabase } from "../integrations/supabase/client";
 import { AuthContext, type AuthState } from "../lib/auth-context";
+import type { Role } from "../lib/rbac";
 import { LanguageProvider } from "../hooks/language-provider";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -166,6 +167,7 @@ function RootComponent() {
     storePhone: null,
     onboardingCompleted: false,
     onboardingStep: 0,
+    userRole: null,
   });
 
   const refreshStore = async (userId: string | null) => {
@@ -177,6 +179,7 @@ function RootComponent() {
         storeName: null,
         storeWilaya: null,
         storePhone: null,
+        userRole: null,
         onboardingCompleted: false,
         onboardingStep: 0,
       }));
@@ -200,6 +203,22 @@ function RootComponent() {
         onboarding_completed?: boolean | null;
         onboarding_step?: number | null;
       } | null;
+
+      // Load user role for RBAC
+      let userRole: Role | null = null;
+      if (userId) {
+        try {
+          const { data: roleData } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", userId)
+            .eq("store_id", store?.id ?? "")
+            .maybeSingle();
+          userRole = (roleData?.role as Role) ?? null;
+        } catch {
+          // Ignore role load errors; RBAC defaults to no permissions
+        }
+      }
 
       // Fill profile display_name from metadata if empty (once)
       if (user) {
@@ -268,6 +287,7 @@ function RootComponent() {
         storeName: store?.name ?? null,
         storeWilaya: store?.wilaya ?? null,
         storePhone: store?.phone ?? null,
+        userRole,
         onboardingCompleted: store?.onboarding_completed ?? false,
         onboardingStep: store?.onboarding_step ?? 0,
       }));
@@ -279,6 +299,7 @@ function RootComponent() {
         storeName: null,
         storeWilaya: null,
         storePhone: null,
+        userRole: null,
         onboardingCompleted: false,
         onboardingStep: 0,
       }));
@@ -341,6 +362,7 @@ function RootComponent() {
       storeName: null,
       storeWilaya: null,
       storePhone: null,
+      userRole: null,
       onboardingCompleted: false,
       onboardingStep: 0,
     });
