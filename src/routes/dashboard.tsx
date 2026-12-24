@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { DashboardHeroBanner } from "@/components/dashboard-hero-banner";
+import { ProductTour, type TourStep } from "@/components/product-tour";
 import { CarrierTile } from "@/components/carrier-logo";
 import { MeshBackground } from "@/components/mesh-background";
 import { WhatsAppLogo } from "@/components/whatsapp-logo";
@@ -1580,6 +1581,32 @@ function DashboardPage() {
             />
           ) : null}
         </Suspense>
+        <ProductTour
+          storageKey={`product_tour_${storeId ?? "default"}`}
+          steps={[
+            {
+              target: "h1",
+              title: "Welcome to your dashboard",
+              description:
+                "This is your command center. See daily orders, revenue, and delivery performance at a glance.",
+              placement: "bottom",
+            },
+            {
+              target: '[aria-label*="notifications" i], .notifications-trigger',
+              title: "Notifications",
+              description:
+                "Alerts for pending confirmations, returns, low stock, and stuck shipments appear here.",
+              placement: "bottom",
+            },
+            {
+              target: "nav, [role='navigation']",
+              title: "Navigation",
+              description:
+                "Access orders, shipments, products, analytics, and settings from the sidebar.",
+              placement: "right",
+            },
+          ]}
+        />
       </MeshBackground>
     </DashboardShell>
   );
