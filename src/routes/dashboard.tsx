@@ -82,18 +82,18 @@ export const Route = createFileRoute("/dashboard")({
 
 const TONE_CLASS: Record<AttentionItem["tone"], string> = {
   amber: "bg-warning-container text-on-warning-container",
-  peach: "bg-[#FFE3C8] text-[#5A2A00]",
+  peach: "bg-warning-container text-on-warning-container",
   red: "bg-error-container text-on-error-container",
   neutral: "bg-surface-container text-on-surface-variant",
 };
 
 const FLOW_COLORS: Record<OrderStatus, string> = {
-  new: "#E5A000",
-  confirmed: "#3D7BD6",
-  shipped: "#2B9CA8",
-  delivered: "#2c6e49",
-  returned: "#E05B2A",
-  canceled: "#8B9490",
+  new: "var(--status-new)",
+  confirmed: "var(--status-confirmed)",
+  shipped: "var(--status-shipped)",
+  delivered: "var(--status-delivered)",
+  returned: "var(--status-returned)",
+  canceled: "var(--status-canceled)",
 };
 
 // Realtime pushes keep these numbers live; the interval is only a safety net
@@ -205,7 +205,7 @@ export function AttentionCard({ item }: { item: AttentionItem }) {
   return (
     <article
       data-tone={item.tone}
-      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm rounded-xl border cod-glass p-4 ${isZero ? "opacity-70 text-on-surface-variant" : ""}`}
+      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-4 ${isZero ? "opacity-70 text-on-surface-variant" : ""}`}
     >
       <div className="flex items-start justify-between gap-gutter-sm">
         <div className="min-w-0">
@@ -291,7 +291,7 @@ export function KpiCard({
   );
 
   const className =
-    "flex flex-col gap-gutter-sm rounded-xl border cod-glass p-4 transition-colors hover:bg-surface-container-low";
+    "flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-4 transition-colors hover:bg-surface-container-low";
   if (to) {
     return (
       <Link to={to} onClick={onClick} className={className}>
@@ -410,7 +410,10 @@ export function WelcomeChecklist({
   };
 
   return (
-    <section aria-label={t.dashboard.welcomeTasks} className="rounded-xl border cod-glass p-5">
+    <section
+      aria-label={t.dashboard.welcomeTasks}
+      className="rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5"
+    >
       <div className="flex flex-col gap-gutter-lg sm:flex-row sm:items-start">
         {showIllustration && (
           <Illustration
@@ -532,7 +535,7 @@ function StatusFlowCard({
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border cod-glass p-5">
+    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.orderFlow}</h2>
       <div
         dir="ltr"
@@ -613,7 +616,7 @@ export function PendingOrderCard({
   const phone = String(order.phone ?? "").trim();
 
   return (
-    <article className="flex flex-col gap-gutter-sm rounded-xl border cod-glass p-4">
+    <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-4">
       <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
         <div className="flex flex-wrap items-center gap-gutter-sm">
           <span dir="ltr" className="font-mono text-mono-md text-on-surface tabular-nums">
@@ -712,7 +715,7 @@ export function PendingOrderCard({
 function CollectionCard({ summary, copy }: { summary: CollectionSummary; copy: MorningCopy }) {
   const carriers: CarrierPending[] = summary.carriers.slice(0, 4);
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border cod-glass p-5">
+    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.collection}</h2>
       <div className="flex items-center justify-between gap-gutter-md">
         <span className="font-body text-label-md text-on-surface-variant">{copy.collected}</span>
@@ -754,7 +757,7 @@ function CollectionCard({ summary, copy }: { summary: CollectionSummary; copy: M
 
 function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: MorningCopy }) {
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border cod-glass p-5">
+    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.topProducts}</h2>
       {rows.length ? (
         <ul className="flex flex-col gap-gutter-md">
@@ -813,7 +816,7 @@ function TodaysTasksCard({
 }) {
   const pending = tasks.filter((task) => task.count > 0);
   return (
-    <article className="rounded-xl border cod-glass p-5 shadow-sm">
+    <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
       <div className="flex items-start justify-between gap-gutter-md">
         <div>
           <h2 className="font-headline text-title-lg text-on-surface">{t.dashboard.todayTasks}</h2>
@@ -876,7 +879,7 @@ function TodaysTasksCard({
 
 function ActivityTimeline({ activities, copy }: { activities: ActivityItem[]; copy: MorningCopy }) {
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border cod-glass p-5">
+    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.latestActivity}</h2>
       {activities.length ? (
         <ol className="flex flex-col gap-gutter-md">
@@ -1207,7 +1210,7 @@ function DashboardPage() {
       label: copy.sales,
       value: <AnimatedNumber value={hasOrders ? currentKpis.revenue : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.revenue, previousKpis.revenue) : 0,
-      color: "#2c6e49",
+      color: "var(--primary)",
       to: "/analytics",
       secondary: hasOrders
         ? copy.inProgress
@@ -1225,7 +1228,7 @@ function DashboardPage() {
       label: copy.netProfit,
       value: <AnimatedNumber value={hasOrders ? currentKpis.netProfit : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.netProfit, previousKpis.netProfit) : 0,
-      color: "#52b788",
+      color: "var(--accent)",
       to: "/analytics",
     },
     {
@@ -1233,7 +1236,7 @@ function DashboardPage() {
       label: copy.confirmRate,
       value: <AnimatedNumber value={hasOrders ? currentConfirmRate : 0} format="percent1" />,
       trend: hasOrders ? percentChange(currentConfirmRate, previousConfirmRate) : 0,
-      color: "#3D7BD6",
+      color: "var(--status-confirmed)",
       to: "/confirmation",
     },
     {
@@ -1241,7 +1244,7 @@ function DashboardPage() {
       label: t.dashboard.deliveryRate,
       value: <AnimatedNumber value={hasOrders ? currentKpis.deliveryRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate) : 0,
-      color: "#2B9CA8",
+      color: "var(--status-shipped)",
       to: "/shipments",
     },
     {
@@ -1249,7 +1252,7 @@ function DashboardPage() {
       label: t.dashboard.returnRate,
       value: <AnimatedNumber value={hasOrders ? currentKpis.returnRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.returnRate, previousKpis.returnRate) : 0,
-      color: "#E05B2A",
+      color: "var(--status-returned)",
       goodWhenDown: true,
       to: "/shipments",
       onClick: () => {
@@ -1385,7 +1388,7 @@ function DashboardPage() {
               onClick={() => setSummaryOpen(true)}
               aria-label={t.dashboard.dailySummary.button}
               title={t.dashboard.dailySummary.button}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border cod-glass px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
             >
               <span className="material-symbols-outlined text-[18px]">summarize</span>
               <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
@@ -1463,7 +1466,7 @@ function DashboardPage() {
                   <Link
                     key={item.id}
                     to={item.to}
-                    className="rounded-xl border cod-glass p-4 shadow-sm transition-colors hover:bg-surface-container-low"
+                    className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -1533,7 +1536,7 @@ function DashboardPage() {
                 </Link>
               </div>
               {ordersLoading ? (
-                <div className="rounded-xl border cod-glass p-6 text-center font-body text-body-md text-on-surface-variant">
+                <div className="rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-6 text-center font-body text-body-md text-on-surface-variant">
                   {t.common.loading}
                 </div>
               ) : pendingOrders.length ? (

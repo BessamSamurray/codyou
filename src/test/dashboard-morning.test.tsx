@@ -48,7 +48,7 @@ describe("Morning dashboard", () => {
     const { container } = withLanguage(<AttentionCard item={item} />);
     expect(screen.getAllByText("كل شيء تمام").length).toBeGreaterThan(0);
     expect(container.querySelector("article")).toHaveClass("opacity-70");
-    expect(container.querySelector("article")).toHaveClass("cod-glass");
+    expect(container.querySelector("article")).toHaveClass("bg-surface-container-lowest");
     expect(container.querySelector("[data-tone='red']")).not.toBeNull();
   });
 
