@@ -6,7 +6,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -23,7 +22,6 @@ import { LanguageProvider } from "../hooks/language-provider";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Illustration } from "@/components/illustration";
-import { motion, useReducedMotion } from "framer-motion";
 import type { User, Session } from "@supabase/supabase-js";
 
 function NotFoundComponent() {
@@ -151,24 +149,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
-  );
-}
-
-function RouteTransition() {
-  const location = useLocation();
-  const reduceMotion = useReducedMotion();
-  // Fade + slide transition between pages so route changes feel like one
-  // continuous app instead of hard content swaps.
-  return (
-    <motion.div
-      key={location.pathname}
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      {...(reduceMotion ? {} : { exit: { opacity: 0, y: -10 } })}
-      transition={{ duration: 0.28, ease: "easeOut" }}
-    >
-      <Outlet />
-    </motion.div>
   );
 }
 
@@ -379,7 +359,7 @@ function RootComponent() {
         <AuthContext.Provider value={value}>
           <RealtimeProvider>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <RouteTransition />
+            <Outlet />
             <Toaster position="top-center" richColors />
           </RealtimeProvider>
         </AuthContext.Provider>
