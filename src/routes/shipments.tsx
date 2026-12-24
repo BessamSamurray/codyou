@@ -302,6 +302,9 @@ function ShipmentsPage() {
           <EmptyState
             title={shipments.length === 0 ? t.shipments.noShipments : t.search.noResults}
             illustration="shipments-empty"
+            {...(shipments.length === 0
+              ? { actionLabel: t.shipments.create, onAction: () => setOpen(true) }
+              : {})}
           />
         ) : (
           <>

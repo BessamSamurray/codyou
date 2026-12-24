@@ -267,6 +267,8 @@ function ProductsPage() {
               title={t.products.emptyTitle}
               subtitle={t.products.emptySub}
               illustration="products-empty"
+              actionLabel={t.products.addProduct}
+              onAction={openNew}
             />
             {hasNextPage && (
               <button

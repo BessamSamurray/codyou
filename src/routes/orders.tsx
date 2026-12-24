@@ -701,6 +701,8 @@ function OrdersPage() {
               title={t.orders.emptyTitle}
               subtitle={t.orders.emptySub}
               illustration="orders-empty"
+              actionLabel={t.orders.newOrder}
+              onAction={() => setCreateOpen(true)}
             />
             {hasNextPage && (
               <button

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
@@ -901,6 +901,7 @@ function DashboardPage() {
   const { t, lang } = useLanguage();
   const { storeId, storeName, storeWilaya, user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const copy = t.dashboard.morning;
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -1551,6 +1552,8 @@ function DashboardPage() {
                   title={t.orders.emptyTitle}
                   subtitle={t.orders.emptySub}
                   illustration="orders-empty"
+                  actionLabel={t.orders.newOrder}
+                  onAction={() => navigate({ to: "/orders" })}
                 />
               )}
             </div>
