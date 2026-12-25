@@ -527,6 +527,8 @@ export interface TranslationBundle {
     sendSuccess: string;
     sendSuccessNoTracking: string;
     sendFailed: string;
+    smsSent: string;
+    sendSms: string;
     sendLocationsFailed: string;
     sendUnauthorized: string;
     sendNetwork: string;
@@ -969,6 +971,8 @@ export interface TranslationBundle {
     autoConfirmHint: string;
     smsOnDelivery: string;
     smsOnDeliveryHint: string;
+    smsAutoStatus: string;
+    smsAutoStatusHint: string;
     lowStockAlert: string;
     lowStockAlertHint: string;
     pushNotifications: string;

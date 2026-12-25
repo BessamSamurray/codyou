@@ -22,6 +22,7 @@ import {
 import {
   PREF_AUTO_CONFIRM,
   PREF_LOW_STOCK_ALERT,
+  PREF_SMS_AUTO_STATUS,
   PREF_SMS_ON_DELIVERY,
   readFlag,
   writeFlag,
@@ -98,6 +99,7 @@ function SettingsPage() {
   const [phone, setPhone] = useState(storePhone ?? "");
   const [autoConfirm, setAutoConfirm] = useState(() => readFlag(PREF_AUTO_CONFIRM, true));
   const [smsOnDelivery, setSmsOnDelivery] = useState(() => readFlag(PREF_SMS_ON_DELIVERY, true));
+  const [smsAutoStatus, setSmsAutoStatus] = useState(() => readFlag(PREF_SMS_AUTO_STATUS, true));
   const [lowStockAlert, setLowStockAlert] = useState(() => readFlag(PREF_LOW_STOCK_ALERT, true));
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushLoading, setPushLoading] = useState(false);
@@ -155,6 +157,10 @@ function SettingsPage() {
   const updateSmsOnDelivery = (value: boolean) => {
     setSmsOnDelivery(value);
     writeFlag(PREF_SMS_ON_DELIVERY, value);
+  };
+  const updateSmsAutoStatus = (value: boolean) => {
+    setSmsAutoStatus(value);
+    writeFlag(PREF_SMS_AUTO_STATUS, value);
   };
   const updateLowStockAlert = (value: boolean) => {
     setLowStockAlert(value);
@@ -454,6 +460,13 @@ function SettingsPage() {
                 label={t.settings.smsOnDelivery}
                 hint={t.settings.smsOnDeliveryHint}
                 tooltip="Sends an SMS with the tracking number to the customer when a shipment is created with a carrier."
+              />
+              <Toggle
+                checked={smsAutoStatus}
+                onChange={updateSmsAutoStatus}
+                label={t.settings.smsAutoStatus}
+                hint={t.settings.smsAutoStatusHint}
+                tooltip="Automatically sends an SMS to the customer when an order's status changes to shipped or delivered."
               />
               <Toggle
                 checked={lowStockAlert}

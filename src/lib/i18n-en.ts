@@ -455,6 +455,8 @@ const enBase = {
     sendSuccess: "Order sent to ZR Express. Tracking: {tracking}",
     sendSuccessNoTracking: "Order sent to ZR Express.",
     sendFailed: "Could not send the order to ZR Express. Please try again.",
+    smsSent: "SMS sent",
+    sendSms: "Send SMS",
     sendLocationsFailed: "Could not load ZR Express locations. Please try again.",
     sendUnauthorized: "Your session expired. Please sign in again.",
     sendNetwork: "Could not reach the server. Check your connection and try again.",
@@ -890,6 +892,9 @@ const enBase = {
     autoConfirmHint: "Skip call for 100% delivery customers",
     smsOnDelivery: "SMS on delivery",
     smsOnDeliveryHint: "Send tracking via SMS",
+    smsAutoStatus: "Auto SMS on status change",
+    smsAutoStatusHint:
+      "Send an SMS to the customer automatically when an order status changes to shipped or delivered.",
     lowStockAlert: "Low stock alert",
     lowStockAlertHint: "Notify under 10 units",
     pushNotifications: "Browser push notifications",

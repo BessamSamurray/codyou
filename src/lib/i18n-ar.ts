@@ -453,6 +453,8 @@ const arBase = {
     sendSuccess: "تم إرسال الطلب إلى ZR Express. رقم التتبع: {tracking}",
     sendSuccessNoTracking: "تم إرسال الطلب إلى ZR Express.",
     sendFailed: "تعذر إرسال الطلب إلى ZR Express. يرجى المحاولة مرة أخرى.",
+    smsSent: "تم إرسال الرسالة النصية",
+    sendSms: "إرسال رسالة نصية",
     sendLocationsFailed: "تعذر تحميل مواقع ZR Express. يرجى المحاولة مرة أخرى.",
     sendUnauthorized: "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.",
     sendNetwork: "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.",
@@ -887,6 +889,9 @@ const arBase = {
     autoConfirmHint: "تجاوز الاتصال الهاتفي للعملاء بنسبة استلام 100%",
     smsOnDelivery: "إشعار SMS عند تسليم الطرد للناقل",
     smsOnDeliveryHint: "إرسال رقم التتبع تلقائيًا عبر الرسائل القصيرة",
+    smsAutoStatus: "إرسال SMS تلقائي عند تغيير الحالة",
+    smsAutoStatusHint:
+      "إرسال رسالة نصية للعميل تلقائيًا عندما تتحول حالة الطلب إلى تم الشحن أو تم التوصيل",
     lowStockAlert: "تنبيه انخفاض المخزون",
     lowStockAlertHint: "إرسال إشعار عند وصول الكمية إلى أقل من 10 قطع",
     pushNotifications: "إشعارات المتصفح",
@@ -1490,11 +1495,7 @@ const arExtras = {
     trustSupportDesc: "فريق دعم جاهز لمساعدتك دائمًا",
     pricingHeading: "خطط شهرية بالدينار الجزائري",
     pricePerMonth: "{amount} دج / شهر",
-    planStarterBullets: [
-      "حتى 50 طلبًا / شهر",
-      "تتبع الطلبات وحساب الأرباح",
-      "ربط شركة توصيل واحدة",
-    ],
+    planStarterBullets: ["حتى 50 طلبًا / شهر", "تتبع الطلبات وحساب الأرباح", "ربط شركة توصيل واحدة"],
     planProBullets: ["حتى 500 طلبًا / شهر", "كل ميزات Starter", "فريق التأكيد وربط المتاجر"],
     planBusinessBullets: [
       "طلبات غير محدودة",
