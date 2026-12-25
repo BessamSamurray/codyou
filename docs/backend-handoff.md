@@ -40,19 +40,15 @@ Do not loosen RLS to let every authenticated user read all sync rows.
 
 ## 3. Rotate the exposed service-role key
 
-A service-role key was previously exposed in conversation history.
+A service-role key was previously exposed in conversation history. Rotating it still requires the Supabase dashboard; it cannot be done from this repository.
 
 Required:
 
 1. Rotate the Supabase service-role key in the Supabase dashboard.
-2. Update the `SUPABASE_SERVICE_ROLE_KEY` secret for every deployed edge function:
-   - `airtable-sync`, `airtable-connect`
-   - `carrier-connect`, `carrier-sync`, `carrier-cancel`, `carrier-send-order`, `carrier-locations`, `carrier-webhook`
-   - `daily-summary`
-   - `ingest-order`, `ingest-woocommerce`, `ingest-shopify`
+2. Update the project secret `SUPABASE_SERVICE_ROLE_KEY` (`supabase secrets set` or Lovable Secrets). Project secrets are shared by every edge function, covering the currently deployed ones: `airtable-connect`, `airtable-sync`, `carrier-cancel`, `carrier-connect`, `carrier-locations`, `carrier-send-order`, `carrier-sync`, `carrier-webhook`, `daily-summary`, `ingest-order`, `ingest-shopify`, `ingest-woocommerce`, `marketplace-sync`, `send-push`.
 3. Update Lovable server environment variables if the SSR client uses the key (`src/integrations/supabase/client.server.ts`).
 4. Re-schedule the `airtable-autosync` cron job after rotation; the old schedule may be using the revoked key.
-5. Confirm no secret value is committed anywhere in this repo.
+5. Confirm no secret value is committed anywhere in this repo. `.env` is no longer tracked (only `.env.example` is); the formerly committed `.env` held just the publishable key and project URL, which are browser-safe, but its history entries should not be reused as a place for secrets.
 
 ## 4. Customer notes table
 
