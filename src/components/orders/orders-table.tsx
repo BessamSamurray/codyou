@@ -16,6 +16,7 @@ export function OrdersTable({
   updatePending,
   canSendToCarrier,
   whatsappMessage,
+  onSendSms,
 }: {
   orders: Order[];
   selectedIds: Set<string>;
@@ -28,6 +29,7 @@ export function OrdersTable({
   updatePending: boolean;
   canSendToCarrier: (order: Order) => boolean;
   whatsappMessage: (order: Order) => string;
+  onSendSms?: (order: Order) => void;
 }) {
   const { t, lang } = useLanguage();
   return (
@@ -173,13 +175,25 @@ export function OrdersTable({
                     </button>
                   )}
                   {order.phone && (
-                    <a
-                      href={buildWhatsAppLink(order.phone, whatsappMessage(order))}
-                      className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">call</span>
-                      {t.orders.call}
-                    </a>
+                    <>
+                      <a
+                        href={buildWhatsAppLink(order.phone, whatsappMessage(order))}
+                        className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">call</span>
+                        {t.orders.call}
+                      </a>
+                      {onSendSms && (
+                        <button
+                          type="button"
+                          onClick={() => onSendSms(order)}
+                          className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1.5 font-body text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-low"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">sms</span>
+                          {t.orders.sendSms}
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </td>
