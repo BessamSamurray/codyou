@@ -1,6 +1,8 @@
 // Pure TypeScript helpers shared by edge functions and unit tests.
 // No framework/Deno-specific code. Uses Web Crypto (available in Deno + Node 18+).
 
+import { dispatchOrderEvent } from "./app-integrations.ts";
+
 export interface WilayaEntry {
   code: string;
   ar: string;
@@ -69,22 +71,135 @@ export const WILAYAS: WilayaEntry[] = [
   { code: "58", ar: "المنيعة", latin: "El Meniaa" },
 ];
 
-const ALIASES: Record<string, string> = {
-  algiers: "alger",
-  algeria: "alger",
-  bejaya: "bejaia",
-};
-
 function stripAccents(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-function normalizeName(s: string): string {
-  let out = stripAccents(s).toLowerCase().trim();
-  // remove leading "ال" / "el " / "al "
-  out = out.replace(/^(ال|el |al )/i, "");
-  out = out.replace(/\s+/g, " ").trim();
-  return out;
+function normalizeWilayaDigits(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0));
+}
+
+function normalizeWilayaName(value: string): string {
+  return stripAccents(normalizeWilayaDigits(value))
+    .toLowerCase()
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/[ىئ]/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ة/g, "ه")
+    .replace(/[\u2018\u2019`´]/g, "'")
+    .replace(
+      /\b(?:wilaya|province|state|region|daira|commune|city|centre|center|ville|capital|capitale)\b/g,
+      " ",
+    )
+    .replace(/(?:ولايه|دايره|بلديه|مدينه|العاصمه)/g, " ")
+    .trim()
+    .replace(/^(?:d['’]\s*|de\s+|du\s+|des\s+|of\s+|la\s+|le\s+|les\s+)/, "")
+    .trim()
+    .replace(/^(?:el|al|ech)\s+/, "")
+    .replace(/^ال/, "")
+    .trim();
+}
+
+function compactWilayaName(value: string): string {
+  return normalizeWilayaName(value).replace(/[^a-z0-9\u0621-\u064a]+/g, "");
+}
+
+// Keep in sync with src/lib/coddz.ts so webhooks/imports accept the same spellings.
+const WILAYA_EXTRA_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "02": ["Chelef", "Cheliff", "Chélif", "Ech Cheliff"],
+  "06": ["Bgayet", "Vgayet", "Bougie"],
+  "11": ["Tamanghasset"],
+  "16": [
+    "Algiers",
+    "Algeria",
+    "Algerie",
+    "Al Jazair",
+    "El Djazair",
+    "Alger Centre",
+    "Alger Capitale",
+    "الجزائر العاصمة",
+    "مدينة الجزائر",
+  ],
+  "21": ["Philippeville"],
+  "22": ["Sidi Belabbes", "Sidi Bel Abbes", "SBA"],
+  "23": ["Bone"],
+  "25": ["Qacentina", "Ksantina"],
+  "28": ["Msila"],
+  "29": ["Mouaskar"],
+  "30": ["Wargla"],
+  "31": ["Wahran", "Oran Ville"],
+  "32": ["Bayadh"],
+  "33": ["Ilizi"],
+  "34": ["BBA", "Borj Bou Arreridj", "Bordj Bou Ariridj"],
+  "35": ["Boumerdas"],
+  "39": ["Oued", "Oued Souf", "El Oued Souf"],
+  "42": ["Tipasa"],
+  "45": ["Naama"],
+  "47": ["Ghardaia"],
+  "48": ["Ghilizane", "Ighil Izane"],
+  "52": ["Beni Abbas"],
+  "53": ["Ain Salah"],
+  "54": ["Ain Guezzam"],
+  "55": ["Tougourt"],
+  "57": ["El Meghair", "Meghair"],
+  "58": ["El Menia", "Menia", "Meniaa"],
+};
+
+const WILAYA_CODE_BY_NAME = new Map<string, string>();
+const WILAYA_BY_CODE = new Map<string, WilayaEntry>(WILAYAS.map((w) => [w.code, w]));
+
+function registerWilayaName(name: string, code: string): void {
+  const key = compactWilayaName(name);
+  if (key && !WILAYA_CODE_BY_NAME.has(key)) WILAYA_CODE_BY_NAME.set(key, code);
+}
+
+for (const w of WILAYAS) {
+  registerWilayaName(w.latin, w.code);
+  registerWilayaName(w.ar, w.code);
+}
+for (const [code, names] of Object.entries(WILAYA_EXTRA_NAMES)) {
+  for (const name of names) registerWilayaName(name, code);
+}
+
+function wilayaCodeFromDigits(raw: string): string | null {
+  const trimmed = normalizeWilayaDigits(raw).trim();
+  const stripped = trimmed.replace(
+    /^(?:wilaya|province|state|region|daira|commune|ولاية|دائرة|بلدية)\s*/i,
+    "",
+  );
+  const match =
+    stripped.match(/^(?:dz[\s\-:]*)?0?(\d{1,2})$/i) ??
+    stripped.match(/(?:^|[^\d])(?:dz[\s\-:]*)?0?(\d{1,2})(?!\d)/i);
+  if (!match) return null;
+  const value = Number(match[1]);
+  if (!Number.isInteger(value) || value < 1 || value > WILAYAS.length) return null;
+  return String(value).padStart(2, "0");
+}
+
+function wilayaCodeFromName(raw: string): string | null {
+  const candidates = [raw, ...raw.split(/[/|,;–—-]+/).map((part) => part.trim())];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const code = WILAYA_CODE_BY_NAME.get(compactWilayaName(candidate));
+    if (code) return code;
+  }
+  return null;
+}
+
+/**
+ * Resolves a wilaya spelling (code, DZ code, Latin/Arabic name, combined label)
+ * to the canonical Latin wilaya name used by stored orders. Returns null for
+ * unknown values instead of guessing via substring matches.
+ */
+export function matchWilaya(input: unknown): string | null {
+  if (input === null || input === undefined) return null;
+  const raw = normalizeWilayaDigits(String(input)).trim();
+  if (!raw) return null;
+  const code = wilayaCodeFromDigits(raw) ?? wilayaCodeFromName(raw);
+  return code ? (WILAYA_BY_CODE.get(code)?.latin ?? null) : null;
 }
 
 export function normalizePhone(raw: string): string | null {
@@ -118,57 +233,6 @@ export function formatReceivedValue(value: unknown): string {
   } catch {
     return String(value);
   }
-}
-
-function matchWilayaPart(input: unknown): string | null {
-  if (input === null || input === undefined) return null;
-  const raw = String(input).trim();
-  if (!raw) return null;
-
-  // ISO-style codes: DZ-16, DZ16, dz 16, DZ-01, ...
-  // Strip the leading DZ plus any spaces/hyphens, then use the numeric path.
-  const numeric = raw.replace(/^dz[\s-]*/i, "").replace(/[\s-]/g, "");
-  if (/^\d{1,2}$/.test(numeric)) {
-    const code = numeric.padStart(2, "0");
-    const w = WILAYAS.find((x) => x.code === code);
-    return w ? w.latin : null;
-  }
-
-  const norm = normalizeName(raw);
-  const aliased = ALIASES[norm] ?? norm;
-  // try exact / contains on ar and latin
-  for (const w of WILAYAS) {
-    const arN = normalizeName(w.ar);
-    const latN = normalizeName(w.latin);
-    if (aliased === arN || aliased === latN) return w.latin;
-  }
-  // contains
-  for (const w of WILAYAS) {
-    const arN = normalizeName(w.ar);
-    const latN = normalizeName(w.latin);
-    if (arN.includes(aliased) || aliased.includes(arN)) return w.latin;
-    if (latN.includes(aliased) || aliased.includes(latN)) return w.latin;
-  }
-  return null;
-}
-
-export function matchWilaya(input: unknown): string | null {
-  if (input === null || input === undefined) return null;
-  const raw = String(input).trim();
-  if (!raw) return null;
-
-  // Combined values such as "Algiers / الجزائر" or "Adrar - أدرار":
-  // try every part so a store's bilingual label still resolves.
-  const parts = raw
-    .split("/")
-    .flatMap((part) => part.split(" - "))
-    .map((part) => part.trim())
-    .filter(Boolean);
-  for (const part of parts.length > 0 ? parts : [raw]) {
-    const match = matchWilayaPart(part);
-    if (match) return match;
-  }
-  return null;
 }
 
 export async function sha256Hex(message: string): Promise<string> {
@@ -534,6 +598,14 @@ export async function createOrder(
       rawPayload,
       orderId,
     );
+  }
+
+  // Notify active Telegram/WhatsApp/Sheets/Zapier integrations about orders
+  // created by API, marketplace, Airtable or storefront imports.
+  try {
+    await dispatchOrderEvent(client, storeId, { event: "order.created", orderId });
+  } catch {
+    // Notification failures must never fail order intake.
   }
 
   return {

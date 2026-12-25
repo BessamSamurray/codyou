@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { ENDPOINTS } from "./endpoints";
-import { copy } from "./shared";
+import { copy, errorMessage } from "./shared";
 import { MarketplaceImportCard } from "./marketplace-import-card";
 
 export function WebhookTab({
@@ -19,12 +19,16 @@ export function WebhookTab({
   const isShopify = type === "shopify";
   const label = isShopify ? "Shopify" : "WooCommerce";
 
-  const { data: integration } = useQuery({
+  const {
+    data: integration,
+    isError: loadError,
+    refetch,
+  } = useQuery({
     queryKey: ["integration", storeId, type],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("integrations")
-        .select("*")
+        .select("id, status")
         .eq("store_id", storeId)
         .eq("type", type)
         .maybeSingle();
@@ -52,31 +56,40 @@ export function WebhookTab({
         p_secret: secret.trim(),
       });
       if (error) throw error;
-      // ensure integration row exists & active
-      await supabase
+      // Preserve an already-active integration; a fresh one stays paused until
+      // the merchant explicitly activates it from the status toggle.
+      const nextStatus = integration?.status === "active" ? "active" : "paused";
+      const { error: upsertError } = await supabase
         .from("integrations")
-        .upsert({ store_id: storeId, type, status: "active" }, { onConflict: "store_id,type" });
+        .upsert({ store_id: storeId, type, status: nextStatus }, { onConflict: "store_id,type" });
+      if (upsertError) throw upsertError;
       qc.invalidateQueries({ queryKey: ["integration", storeId, type] });
       toast.success(t.integrations.secretSaved);
       setSecret("");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t.integrations.error);
+      toast.error(errorMessage(e, t.integrations.error));
     } finally {
       setSaving(false);
     }
   };
 
   const toggle = async () => {
+    if (!integration) {
+      toast.error(t.integrations.secretRequired);
+      return;
+    }
     setToggling(true);
     try {
-      const newStatus = integration?.status === "active" ? "paused" : "active";
+      const newStatus = integration.status === "active" ? "paused" : "active";
       const { error: togErr } = await supabase
         .from("integrations")
-        .upsert({ store_id: storeId, type, status: newStatus }, { onConflict: "store_id,type" });
+        .update({ status: newStatus })
+        .eq("store_id", storeId)
+        .eq("type", type);
       if (togErr) throw togErr;
       qc.invalidateQueries({ queryKey: ["integration", storeId, type] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t.integrations.error);
+      toast.error(errorMessage(e, t.integrations.error));
     } finally {
       setToggling(false);
     }
@@ -109,13 +122,29 @@ export function WebhookTab({
           </code>
           <button
             type="button"
-            onClick={() => copy(webhookUrl, t)}
+            onClick={() => void copy(webhookUrl, t)}
             className="shrink-0 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
           >
             {t.integrations.copy}
           </button>
         </div>
       </section>
+
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 font-body text-body-md text-error"
+        >
+          <span>{t.integrations.loadError}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="rounded-md border border-outline-variant px-3 py-1.5 font-headline text-label-sm text-on-surface hover:bg-surface-container-low"
+          >
+            {t.common.retry}
+          </button>
+        </div>
+      )}
 
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <div className="flex flex-col gap-gutter-sm sm:flex-row sm:items-center sm:justify-between">
@@ -124,6 +153,7 @@ export function WebhookTab({
             type="button"
             onClick={toggle}
             disabled={toggling}
+            aria-label={`${label} ${t.integrations.state}`}
             className={`rounded-full px-4 py-1.5 font-headline text-label-md ${
               integration?.status === "active"
                 ? "bg-accent-container text-on-accent-container"

@@ -5,6 +5,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { asJsonObject } from "@/hooks/data/shared";
 import {
+  errorMessage,
   readInvokeError,
   relativeWhen,
   stringRecord,
@@ -14,6 +15,8 @@ import {
   type AirtableTableOption,
   type SyncCounts,
 } from "./shared";
+
+const REQUIRED_MAPPING_KEYS = ["customerName", "phone", "wilaya", "product", "amount"] as const;
 
 export function AirtableTab({ storeId }: { storeId: string }) {
   const { t, lang } = useLanguage();
@@ -27,9 +30,16 @@ export function AirtableTab({ storeId }: { storeId: string }) {
   const [busy, setBusy] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<string | null>(null);
+  const [syncFailed, setSyncFailed] = useState(false);
+  const [syncFailedCount, setSyncFailedCount] = useState(0);
+  const [syncErrors, setSyncErrors] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const { data: connection } = useQuery({
+  const {
+    data: connection,
+    isError: connectionError,
+    refetch: refetchConnection,
+  } = useQuery({
     queryKey: ["airtable_connection", storeId],
     enabled: !!storeId,
     queryFn: async () => {
@@ -49,7 +59,11 @@ export function AirtableTab({ storeId }: { storeId: string }) {
   // Latest Airtable sync run (manual or the 10-minute auto-sync); airtable-sync
   // writes a carrier_logs row for every attempt. The security-definer RPC
   // exposes only the newest sync row to the store's owner/manager.
-  const { data: lastSync } = useQuery<AirtableSyncStatus | null>({
+  const {
+    data: lastSync,
+    isError: lastSyncError,
+    refetch: refetchLastSync,
+  } = useQuery<AirtableSyncStatus | null>({
     queryKey: ["airtable_sync_status", storeId],
     enabled: !!storeId && isConnected,
     refetchInterval: 60_000,
@@ -180,6 +194,10 @@ export function AirtableTab({ storeId }: { storeId: string }) {
       toast.error(t.integrations.airtableTable);
       return;
     }
+    if (REQUIRED_MAPPING_KEYS.some((key) => !mapping[key]?.trim())) {
+      toast.error(t.integrations.airtableMappingRequired);
+      return;
+    }
     setBusy(true);
     try {
       await invoke({ action: "save", baseId, tableId, mapping });
@@ -195,6 +213,9 @@ export function AirtableTab({ storeId }: { storeId: string }) {
   const syncNow = async () => {
     setSyncing(true);
     setSyncResult(null);
+    setSyncFailed(false);
+    setSyncFailedCount(0);
+    setSyncErrors([]);
     try {
       const { data, error } = await supabase.functions.invoke("airtable-sync", {
         body: { store_id: storeId },
@@ -205,13 +226,19 @@ export function AirtableTab({ storeId }: { storeId: string }) {
         .replace("{created}", String(result.created ?? 0))
         .replace("{duplicates}", String(result.duplicates ?? 0))
         .replace("{failed}", String(result.failed ?? 0));
+      const failedCount = result.failed ?? 0;
+      const failed = failedCount > 0;
       setSyncResult(msg);
-      toast.success(msg);
-      await queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
-      await queryClient.invalidateQueries({ queryKey: ["airtable_sync_status", storeId] });
+      setSyncFailed(failed);
+      setSyncFailedCount(failedCount);
+      setSyncErrors(result.errors ?? []);
+      if (failed) toast.error(msg);
+      else toast.success(msg);
     } catch (e) {
       void showFunctionError(e);
     } finally {
+      await queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
+      await queryClient.invalidateQueries({ queryKey: ["airtable_sync_status", storeId] });
       setSyncing(false);
     }
   };
@@ -222,7 +249,7 @@ export function AirtableTab({ storeId }: { storeId: string }) {
       .update({ status: "paused" })
       .eq("store_id", storeId)
       .eq("carrier", "airtable");
-    if (error) toast.error(t.integrations.error);
+    if (error) toast.error(errorMessage(error, t.integrations.error));
     else await queryClient.invalidateQueries({ queryKey: ["airtable_connection", storeId] });
   };
 
@@ -288,6 +315,25 @@ export function AirtableTab({ storeId }: { storeId: string }) {
       <p className="font-body text-body-md text-on-surface-variant">
         {t.integrations.appAirtableDesc}
       </p>
+
+      {(connectionError || lastSyncError) && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-error"
+        >
+          <span>{t.integrations.loadError}</span>
+          <button
+            type="button"
+            onClick={() => {
+              void refetchConnection();
+              void refetchLastSync();
+            }}
+            className="rounded-md border border-outline-variant px-3 py-1 font-headline text-label-sm text-on-surface hover:bg-surface-container-lowest"
+          >
+            {t.common.retry}
+          </button>
+        </div>
+      )}
 
       <label className="flex flex-col gap-1.5">
         <span className="font-headline text-label-md text-on-surface">
@@ -456,9 +502,22 @@ export function AirtableTab({ storeId }: { storeId: string }) {
         </p>
       )}
       {syncResult && (
-        <p role="status" className="font-body text-body-md text-on-surface">
+        <p
+          role={syncFailed ? "alert" : "status"}
+          className={`font-body text-body-md ${syncFailed ? "text-error" : "text-on-surface"}`}
+        >
           {syncResult}
         </p>
+      )}
+      {syncErrors.length > 0 && (
+        <div role="alert" className="font-body text-body-sm text-error">
+          <p>{t.integrations.importPartialErrors.replace("{count}", String(syncFailedCount))}</p>
+          <ul className="mt-1 list-disc space-y-0.5 ps-5">
+            {syncErrors.slice(0, 5).map((message, i) => (
+              <li key={`${i}-${message}`}>{message}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

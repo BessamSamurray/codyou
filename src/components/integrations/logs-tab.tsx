@@ -26,17 +26,22 @@ export function LogsTab({ storeId }: { storeId: string }) {
     Database["public"]["Tables"]["intake_logs"]["Row"] | null
   >(null);
   const payloadDialogRef = useModalA11y<HTMLDivElement>(Boolean(selected), () => setSelected(null));
-  const { data: logs = [], isLoading } = useQuery({
+  const {
+    data: logs = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["intake_logs", storeId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("intake_logs")
-        .select("*")
+        .select("id, source, status, error, payload, created_at")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as unknown as Database["public"]["Tables"]["intake_logs"]["Row"][];
     },
   });
 
@@ -48,6 +53,20 @@ export function LogsTab({ storeId }: { storeId: string }) {
           <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </p>
+        ) : isError ? (
+          <div
+            role="alert"
+            className="mt-4 flex flex-col items-center gap-2 text-center font-body text-body-md text-error"
+          >
+            <p>{t.integrations.loadError}</p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="rounded-md border border-outline-variant px-3 py-1.5 font-headline text-label-sm text-on-surface hover:bg-surface-container-low"
+            >
+              {t.common.retry}
+            </button>
+          </div>
         ) : logs.length === 0 ? (
           <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
             {t.integrations.noLogs}

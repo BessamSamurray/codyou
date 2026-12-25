@@ -24,6 +24,8 @@ export interface MarketplaceSyncResult {
   failed: number;
   skipped: number;
   truncated: boolean;
+  /** Cursor for importing the next older batch when `truncated` is true. */
+  nextSince: string | null;
   errors: string[];
 }
 
@@ -35,14 +37,30 @@ interface MappedOrder {
 
 const DEFAULT_LOOKBACK_DAYS = 30;
 const DEFAULT_MAX_ORDERS = 200;
+const MAX_ORDERS_CEILING = 1000;
+export const SHOPIFY_API_VERSION = "2026-10";
 const PAGE_SIZES: Record<MarketplaceSource, number> = { shopify: 250, woocommerce: 100 };
 const MAX_PAGES = 50;
 
 function normalizeDomain(value: string): string {
-  return String(value ?? "")
+  const cleaned = String(value ?? "")
     .trim()
-    .replace(/^https?:\/\//, "")
+    .replace(/^https?:\/\//i, "")
     .replace(/\/+$/, "");
+  if (!/^[a-z0-9][a-z0-9.-]*(?::\d+)?(?:\/[^\s]*)?$/i.test(cleaned)) {
+    throw new Error("Invalid store domain");
+  }
+  return cleaned;
+}
+
+/** Extracts the rel="next" URL from a Shopify Link header. */
+export function nextLinkFromHeader(link: string | null): string | null {
+  if (!link) return null;
+  for (const part of link.split(",")) {
+    const match = part.match(/<([^>]+)>\s*;\s*rel="?next"?/i);
+    if (match?.[1]) return match[1];
+  }
+  return null;
 }
 
 /**
@@ -55,63 +73,90 @@ export async function fetchPlatformOrders(
   creds: Record<string, string>,
   sinceIso: string,
   maxPages: number,
+  maxOrders: number = DEFAULT_MAX_ORDERS,
 ): Promise<{ orders: any[]; truncated: boolean }> {
   const pageSize = PAGE_SIZES[source];
+  const limit = Math.max(1, Math.floor(maxOrders));
   const orders: any[] = [];
   let truncated = false;
 
-  for (let page = 1; page <= maxPages; page++) {
-    let url: string;
-    const headers: Record<string, string> = { Accept: "application/json" };
-
-    if (source === "shopify") {
-      const shopDomain = creds["shop_domain"] ?? "";
-      const accessToken = creds["access_token"] ?? "";
-      if (!shopDomain || !accessToken) {
-        throw new Error("Shopify requires shop_domain and access_token");
-      }
-      const domain = normalizeDomain(shopDomain);
-      const params = new URLSearchParams({
-        status: "any",
-        created_at_min: sinceIso,
-        limit: String(pageSize),
-        page: String(page),
-      });
-      url = `https://${domain}/admin/api/2024-01/orders.json?${params.toString()}`;
-      headers["X-Shopify-Access-Token"] = accessToken;
-    } else {
-      const storeUrl = creds["store_url"] ?? "";
-      const consumerKey = creds["consumer_key"] ?? "";
-      const consumerSecret = creds["consumer_secret"] ?? "";
-      if (!storeUrl || !consumerKey || !consumerSecret) {
-        throw new Error("WooCommerce requires store_url, consumer_key and consumer_secret");
-      }
-      const base = normalizeDomain(storeUrl);
-      const params = new URLSearchParams({
-        per_page: String(pageSize),
-        page: String(page),
-        date_after: sinceIso,
-        status: "any",
-      });
-      url = `https://${base}/wp-json/wc/v3/orders?${params.toString()}`;
-      headers["Authorization"] = `Basic ${btoa(`${consumerKey}:${consumerSecret}`)}`;
+  if (source === "shopify") {
+    const shopDomain = creds["shop_domain"] ?? "";
+    const accessToken = creds["access_token"] ?? "";
+    if (!shopDomain || !accessToken) {
+      throw new Error("Shopify requires shop_domain and access_token");
     }
+    const domain = normalizeDomain(shopDomain);
+    const params = new URLSearchParams({
+      status: "any",
+      created_at_min: sinceIso,
+      limit: String(pageSize),
+    });
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "X-Shopify-Access-Token": accessToken,
+    };
+    let nextUrl: string | null =
+      `https://${domain}/admin/api/${SHOPIFY_API_VERSION}/orders.json?${params.toString()}`;
 
+    for (let page = 1; page <= maxPages && nextUrl; page++) {
+      const response = await fetch(nextUrl, { headers });
+      if (!response.ok) {
+        throw new Error(`${source} API responded ${response.status}`);
+      }
+      const payload = (await response.json()) as any;
+      const batch: any[] = Array.isArray(payload?.orders) ? payload.orders : [];
+      orders.push(...batch);
+      const linkNext = nextLinkFromHeader(response.headers.get("link"));
+      if (orders.length >= limit) {
+        truncated = orders.length > limit || Boolean(linkNext);
+        break;
+      }
+      if (!linkNext || batch.length === 0) break;
+      nextUrl = linkNext;
+    }
+    if (orders.length > limit) orders.length = limit;
+    return { orders, truncated };
+  }
+
+  const storeUrl = creds["store_url"] ?? "";
+  const consumerKey = creds["consumer_key"] ?? "";
+  const consumerSecret = creds["consumer_secret"] ?? "";
+  if (!storeUrl || !consumerKey || !consumerSecret) {
+    throw new Error("WooCommerce requires store_url, consumer_key and consumer_secret");
+  }
+  const base = normalizeDomain(storeUrl);
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    Authorization: `Basic ${btoa(`${consumerKey}:${consumerSecret}`)}`,
+  };
+  const params = new URLSearchParams({
+    per_page: String(pageSize),
+    page: "1",
+    date_after: sinceIso,
+    status: "any",
+  });
+
+  for (let page = 1; page <= maxPages; page++) {
+    params.set("page", String(page));
+    const url = `https://${base}/wp-json/wc/v3/orders?${params.toString()}`;
     const response = await fetch(url, { headers });
     if (!response.ok) {
       throw new Error(`${source} API responded ${response.status}`);
     }
     const payload = (await response.json()) as any;
-    const batch =
-      source === "shopify" ? (payload?.orders ?? []) : Array.isArray(payload) ? payload : [];
+    const batch: any[] = Array.isArray(payload) ? payload : [];
     orders.push(...batch);
-    if (batch.length < pageSize) break;
-    if (orders.length >= DEFAULT_MAX_ORDERS) {
-      truncated = true;
+    const totalPages = Number(response.headers.get("x-wp-totalpages"));
+    const hasNextPage =
+      Number.isFinite(totalPages) && totalPages > 0 ? page < totalPages : batch.length >= pageSize;
+    if (orders.length >= limit) {
+      truncated = orders.length > limit || hasNextPage;
       break;
     }
+    if (batch.length < pageSize) break;
   }
-
+  if (orders.length > limit) orders.length = limit;
   return { orders, truncated };
 }
 
@@ -182,7 +227,14 @@ export function mapPlatformOrder(source: MarketplaceSource, raw: any): MappedOrd
 
   // WooCommerce
   const status = String(raw?.status ?? "").toLowerCase();
-  if (status === "trash" || status === "failed" || status === "refunded") return null;
+  if (
+    status === "trash" ||
+    status === "failed" ||
+    status === "refunded" ||
+    status === "cancelled"
+  ) {
+    return null;
+  }
 
   const billing = raw?.billing ?? {};
   const shipping = raw?.shipping ?? {};
@@ -245,12 +297,18 @@ async function runMarketplaceSync(
     1,
     Math.min(
       Number.isFinite(requestedMax) && requestedMax > 0 ? requestedMax : DEFAULT_MAX_ORDERS,
-      1000,
+      MAX_ORDERS_CEILING,
     ),
   );
   const maxPages = Math.max(1, Math.min(Math.ceil(maxOrders / PAGE_SIZES[source]), MAX_PAGES));
 
-  const { orders, truncated } = await fetchPlatformOrders(source, creds, sinceIso, maxPages);
+  const { orders, truncated } = await fetchPlatformOrders(
+    source,
+    creds,
+    sinceIso,
+    maxPages,
+    maxOrders,
+  );
 
   const result: MarketplaceSyncResult = {
     source,
@@ -260,12 +318,20 @@ async function runMarketplaceSync(
     failed: 0,
     skipped: 0,
     truncated,
+    nextSince: null,
     errors: [],
   };
+
+  let oldestCreatedAt: Date | null = null;
 
   for (const raw of orders) {
     if (result.created + result.duplicates + result.failed + result.skipped >= maxOrders) break;
     result.fetched++;
+    const rawCreated = raw?.created_at ?? raw?.date_created_gmt ?? raw?.date_created;
+    if (rawCreated) {
+      const parsed = new Date(String(rawCreated));
+      if (Number.isFinite(parsed.getTime())) oldestCreatedAt = parsed;
+    }
     const mapped = mapPlatformOrder(source, raw);
     if (!mapped) {
       result.skipped++;
@@ -309,6 +375,10 @@ async function runMarketplaceSync(
     }
   }
 
+  if (truncated && oldestCreatedAt) {
+    result.nextSince = new Date(oldestCreatedAt.getTime() - 1000).toISOString();
+  }
+
   await writeCarrierLog(admin, {
     storeId,
     carrier: source,
@@ -328,7 +398,18 @@ export async function handleMarketplaceSync(req: Request, admin: any): Promise<R
     if (source !== "shopify" && source !== "woocommerce") {
       return jsonError("Unknown source", 400, cors);
     }
-    const auth = await authenticateStore(req, admin, body["store_id"]);
+    const sinceRaw = body["since"];
+    if (
+      sinceRaw !== undefined &&
+      sinceRaw !== null &&
+      String(sinceRaw).trim() !== "" &&
+      Number.isNaN(new Date(String(sinceRaw)).getTime())
+    ) {
+      return jsonError("Invalid since", 400, cors);
+    }
+    const auth = await authenticateStore(req, admin, body["store_id"], {
+      roles: ["owner", "manager"],
+    });
     const result = await runMarketplaceSync(admin, auth.storeId, source, body);
     return jsonOk(result, 200, cors);
   });

@@ -116,13 +116,131 @@ describe("mapPlatformOrder", () => {
     expect(mapped!.wilayaUnverified).toBe(false);
   });
 
-  it("skips trashed/refunded WooCommerce orders", () => {
+  it("skips trashed/refunded/cancelled WooCommerce orders", () => {
     expect(mapPlatformOrder("woocommerce", { ...WOO_VALID, status: "trash" })).toBeNull();
     expect(mapPlatformOrder("woocommerce", { ...WOO_VALID, status: "refunded" })).toBeNull();
+    expect(mapPlatformOrder("woocommerce", { ...WOO_VALID, status: "cancelled" })).toBeNull();
+  });
+});
+
+describe("nextLinkFromHeader", () => {
+  it("extracts the rel=next URL from a Link header", async () => {
+    const { nextLinkFromHeader } = await import("../../supabase/functions/_shared/marketplace");
+    expect(
+      nextLinkFromHeader(
+        '<https://shop.test/admin/api/2026-10/orders.json?page_info=abc>; rel="next", <https://shop.test/prev>; rel="previous"',
+      ),
+    ).toBe("https://shop.test/admin/api/2026-10/orders.json?page_info=abc");
+    expect(nextLinkFromHeader('<https://shop.test/prev>; rel="previous"')).toBeNull();
+    expect(nextLinkFromHeader(null)).toBeNull();
   });
 });
 
 describe("fetchPlatformOrders", () => {
+  it("uses the current Shopify API version and follows Link cursor pagination", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ orders: [SHOPIFY_VALID] }), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json",
+            link: '<https://test.myshopify.com/admin/api/2026-10/orders.json?page_info=next1&limit=250>; rel="next"',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ orders: [{ ...SHOPIFY_VALID, id: 1002 }] }));
+
+    const { orders, truncated } = await fetchPlatformOrders(
+      "shopify",
+      { shop_domain: "test.myshopify.com", access_token: "tok" },
+      new Date(Date.now() - 86400000).toISOString(),
+      5,
+    );
+    expect(orders).toHaveLength(2);
+    expect(truncated).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const firstUrl = String(fetchMock.mock.calls[0]?.[0]);
+    expect(firstUrl).toContain("/admin/api/2026-10/orders.json");
+    expect(firstUrl).toContain("limit=250");
+    expect(firstUrl).toContain("created_at_min=");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("page_info=next1");
+  });
+
+  it("caps Shopify results at maxOrders and reports truncation", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          orders: [SHOPIFY_VALID, { ...SHOPIFY_VALID, id: 1002 }, { ...SHOPIFY_VALID, id: 1003 }],
+        }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json",
+            link: '<https://test.myshopify.com/admin/api/2026-10/orders.json?page_info=next1>; rel="next"',
+          },
+        },
+      ),
+    );
+    const { orders, truncated } = await fetchPlatformOrders(
+      "shopify",
+      { shop_domain: "test.myshopify.com", access_token: "tok" },
+      new Date(Date.now() - 86400000).toISOString(),
+      5,
+      2,
+    );
+    expect(orders.map((o) => o.id)).toEqual([1001, 1002]);
+    expect(truncated).toBe(true);
+  });
+
+  it("uses the x-wp-totalpages header for WooCommerce pagination", async () => {
+    const firstPage = Array.from({ length: 100 }, (_, i) => ({ ...WOO_VALID, id: 3000 + i }));
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(firstPage), {
+          status: 200,
+          headers: { "Content-Type": "application/json", "x-wp-totalpages": "2" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ ...WOO_VALID, id: 4001 }]), {
+          status: 200,
+          headers: { "Content-Type": "application/json", "x-wp-totalpages": "2" },
+        }),
+      );
+    const { orders, truncated } = await fetchPlatformOrders(
+      "woocommerce",
+      { store_url: "https://s.test", consumer_key: "k", consumer_secret: "s" },
+      new Date(Date.now() - 86400000).toISOString(),
+      5,
+    );
+    expect(orders).toHaveLength(101);
+    expect(truncated).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("per_page=100");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("page=2");
+  });
+
+  it("caps WooCommerce results at maxOrders and reports truncation", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([WOO_VALID, { ...WOO_VALID, id: 2002 }, { ...WOO_VALID, id: 2003 }]),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json", "x-wp-totalpages": "3" },
+        },
+      ),
+    );
+    const { orders, truncated } = await fetchPlatformOrders(
+      "woocommerce",
+      { store_url: "https://s.test", consumer_key: "k", consumer_secret: "s" },
+      new Date(Date.now() - 86400000).toISOString(),
+      5,
+      2,
+    );
+    expect(orders.map((o) => o.id)).toEqual([2001, 2002]);
+    expect(truncated).toBe(true);
+  });
+
   it("unwraps the Shopify { orders } envelope and stops on a short page", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ orders: [SHOPIFY_VALID] }));
     const { orders, truncated } = await fetchPlatformOrders(
@@ -171,7 +289,7 @@ describe("fetchPlatformOrders", () => {
 const STORE_ID = "123e4567-e89b-12d3-a456-426614174000";
 const OTHER_STORE_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
-function createFakeAdmin(opts: { existingExternalIds?: string[] } = {}) {
+function createFakeAdmin(opts: { existingExternalIds?: string[]; memberRole?: string } = {}) {
   const userId = "user-1";
   const storeId = STORE_ID;
   const orders: any[] = (opts.existingExternalIds ?? []).map((ext, i) => ({
@@ -261,8 +379,16 @@ function createFakeAdmin(opts: { existingExternalIds?: string[] } = {}) {
       if (op === "delete") return { data: [], error: null };
       // select
       if (table === "stores") {
-        const owned = filters["id"] === storeId && filters["owner_id"] === userId;
+        const owned =
+          !opts.memberRole && filters["id"] === storeId && filters["owner_id"] === userId;
         return { data: owned ? { id: storeId } : null, error: null };
+      }
+      if (table === "user_roles") {
+        const member = filters["store_id"] === storeId && filters["user_id"] === userId;
+        return {
+          data: member && opts.memberRole ? { role: opts.memberRole } : null,
+          error: null,
+        };
       }
       if (table === "orders") {
         if (filters["external_order_id"]) {
@@ -384,5 +510,85 @@ describe("handleMarketplaceSync", () => {
     );
     // stores query returns null for other-store -> not owned -> storeRequired -> error response
     expect(res.ok).toBe(false);
+  });
+
+  it("rejects team members without owner or manager role", async () => {
+    for (const role of ["agent", "stock_keeper"]) {
+      const { admin } = createFakeAdmin({ memberRole: role });
+      const res = await handleMarketplaceSync(
+        makeRequest({
+          source: "shopify",
+          store_id: STORE_ID,
+          credentials: { shop_domain: "test.myshopify.com", access_token: "tok" },
+        }),
+        admin,
+      );
+      expect(res.status).toBe(403);
+    }
+  });
+
+  it("allows a store manager to run an import", async () => {
+    const { admin } = createFakeAdmin({ memberRole: "manager" });
+    fetchMock.mockResolvedValueOnce(jsonResponse({ orders: [] }));
+    const res = await handleMarketplaceSync(
+      makeRequest({
+        source: "shopify",
+        store_id: STORE_ID,
+        credentials: { shop_domain: "test.myshopify.com", access_token: "tok" },
+      }),
+      admin,
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).fetched).toBe(0);
+  });
+
+  it("rejects an invalid since date", async () => {
+    const { admin } = createFakeAdmin();
+    const res = await handleMarketplaceSync(
+      makeRequest({
+        source: "shopify",
+        store_id: STORE_ID,
+        credentials: { shop_domain: "test.myshopify.com", access_token: "tok" },
+        since: "not-a-date",
+      }),
+      admin,
+    );
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns nextSince when the import is truncated", async () => {
+    const { admin } = createFakeAdmin();
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          orders: [
+            { ...SHOPIFY_VALID, id: 5001, created_at: "2026-01-02T10:00:00.000Z" },
+            { ...SHOPIFY_VALID, id: 5002, created_at: "2026-01-01T10:00:00.000Z" },
+          ],
+        }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json",
+            link: '<https://test.myshopify.com/admin/api/2026-10/orders.json?page_info=next1>; rel="next"',
+          },
+        },
+      ),
+    );
+    const res = await handleMarketplaceSync(
+      makeRequest({
+        source: "shopify",
+        store_id: STORE_ID,
+        credentials: { shop_domain: "test.myshopify.com", access_token: "tok" },
+        max_orders: 2,
+      }),
+      admin,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.created).toBe(2);
+    expect(body.truncated).toBe(true);
+    expect(body.nextSince).toBe("2026-01-01T09:59:59.000Z");
   });
 });

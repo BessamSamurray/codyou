@@ -98,7 +98,12 @@ async function syncStore(admin: any, storeId: string): Promise<SyncResult> {
       storeId,
       carrier: CARRIER,
       action: "sync",
-      status: "ok",
+      status: failed === 0 ? "ok" : "error",
+      ...(failed === 0
+        ? {}
+        : {
+            message: errors[0] ? `${failed} failed: ${errors[0]}` : `${failed} failed`,
+          }),
     });
     return { created, duplicates, failed, fetched, errors };
   } catch (error) {
@@ -175,6 +180,7 @@ Deno.serve((req) =>
       req,
       admin,
       body["store_id"] ?? req.headers.get("x-carrier-store-id"),
+      { roles: ["owner", "manager"] },
     );
     const result = await syncStore(admin, auth.storeId);
     return jsonOk(result, 200, cors);

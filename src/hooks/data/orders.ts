@@ -7,6 +7,7 @@ import { getStoredT } from "@/lib/i18n";
 import { phoneVariants } from "@/lib/coddz";
 import { algeriaRangeBounds } from "@/lib/utils";
 import { orderFilterKey, type OrderQueryParams } from "@/lib/order-filters";
+import { dispatchOrderEvent } from "@/lib/integration-events";
 import type { TransitEvent } from "@/lib/carrier-scorecard";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -315,6 +316,11 @@ export function useSaveOrder() {
         } catch {
           // Ignore storage errors (private mode / quota / unavailable).
         }
+        dispatchOrderEvent(storeId, {
+          orderId: order.id,
+          event: "order.updated",
+          toStatus: status,
+        });
         return;
       }
 
@@ -385,6 +391,11 @@ export function useSaveOrder() {
         user_id: user?.id ?? null,
       });
       if (evErr) toast.warning(evErr.message ?? t.common.eventLogError);
+      dispatchOrderEvent(storeId, {
+        orderId: orderId,
+        event: "order.created",
+        toStatus: status,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
@@ -471,6 +482,12 @@ export function useRecordReturn() {
         user_id: user?.id ?? null,
       });
       if (evErr2) toast.warning(evErr2.message ?? t.common.eventLogError);
+      dispatchOrderEvent(storeId, {
+        orderId: input.id,
+        event: "order.returned",
+        ...(fromStatus ? { fromStatus } : {}),
+        toStatus: "returned",
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
@@ -508,6 +525,12 @@ export function useUpdateOrderStatus() {
         user_id: user?.id ?? null,
       });
       if (evErr) toast.warning(evErr.message ?? t.common.eventLogError);
+      dispatchOrderEvent(storeId, {
+        orderId: id,
+        event: "order.status_changed",
+        ...(fromStatus ? { fromStatus } : {}),
+        toStatus: status,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders", storeId] });

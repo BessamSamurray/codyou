@@ -1,16 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { RequireRole } from "@/components/require-role";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { IntegrationsIllustration } from "@/components/integrations-illustration";
-import { IntegrationsAppIcon } from "@/components/integrations-app-icons";
+import {
+  IntegrationsAppIcon,
+  type IntegrationsAppIconId,
+} from "@/components/integrations-app-icons";
 import { AirtableTab } from "@/components/integrations/airtable-tab";
 import { ApiTab } from "@/components/integrations/api-tab";
+import { AppIntegrationTab } from "@/components/integrations/app-tab";
+import {
+  APP_CONFIGS,
+  APP_INTEGRATION_TYPES,
+  type AppIntegrationType,
+} from "@/components/integrations/app-configs";
 import { LogsTab } from "@/components/integrations/logs-tab";
 import { WebhookTab } from "@/components/integrations/webhook-tab";
 
@@ -25,163 +32,150 @@ export const Route = createFileRoute("/integrations")({
   head: () => ({ meta: [{ title: "Integrations — COD YOU" }] }),
 });
 
-const TABS = [
-  { key: "api" },
-  { key: "shopify" },
-  { key: "woocommerce" },
-  { key: "airtable" },
-  { key: "logs" },
-] as const;
+const BASE_TABS = ["api", "shopify", "woocommerce", "airtable"] as const;
 
-type TabKey = (typeof TABS)[number]["key"];
+type TabKey = (typeof BASE_TABS)[number] | AppIntegrationType | "logs";
+
+const TABS: readonly TabKey[] = [...BASE_TABS, ...APP_INTEGRATION_TYPES, "logs"];
+
+function isAppTab(key: TabKey): key is AppIntegrationType {
+  return (APP_INTEGRATION_TYPES as readonly string[]).includes(key);
+}
 
 function IntegrationsPage() {
   const { t } = useLanguage();
-  const { storeId, user } = useAuth();
-  const { data: role } = useQuery({
-    queryKey: ["user_role", storeId, user?.id],
-    enabled: !!storeId && !!user?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("store_id", storeId!)
-        .eq("user_id", user!.id)
-        .maybeSingle();
-      if (error) throw error;
-      return data?.role ?? "agent";
-    },
-  });
-
-  const isManager = role === "owner" || role === "manager";
-
+  const { storeId } = useAuth();
   const [tab, setTab] = useState<TabKey>("api");
 
-  const apps = [
-    {
-      key: "google-sheets",
-      icon: "sheets" as const,
-      name: t.integrations.appGoogleSheets,
-      desc: t.integrations.appGoogleSheetsDesc,
-      cta: t.integrations.designCtaGoogleSheets,
-      connect: false,
-      onSelect: () => {},
-    },
-    {
-      key: "meta-pixel",
-      icon: "meta" as const,
-      name: t.integrations.appMetaPixel,
-      desc: t.integrations.appMetaPixelDesc,
-      cta: t.integrations.designCtaMetaPixel,
-      connect: false,
-      onSelect: () => {},
-    },
+  const openTab = (next: TabKey) => {
+    setTab(next);
+    document.getElementById("integration-tabs")?.scrollIntoView?.({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const tabLabel = (key: TabKey): string => {
+    if (isAppTab(key)) return t.integrations[APP_CONFIGS[key].nameKey];
+    switch (key) {
+      case "api":
+        return t.integrations.api;
+      case "shopify":
+        return t.integrations.shopify;
+      case "woocommerce":
+        return t.integrations.woocommerce;
+      case "airtable":
+        return t.integrations.airtable;
+      case "logs":
+        return t.integrations.logs;
+    }
+  };
+
+  const apps: Array<{
+    key: string;
+    icon: IntegrationsAppIconId;
+    name: string;
+    desc: string;
+    cta: string;
+    tab: TabKey;
+  }> = [
     {
       key: "airtable",
-      icon: "airtable" as const,
+      icon: "airtable",
       name: t.integrations.appAirtable,
       desc: t.integrations.appAirtableDesc,
       cta: t.integrations.designCtaAirtable,
-      onSelect: () => setTab("airtable"),
-      connect: true,
+      tab: "airtable",
     },
     {
       key: "shopify",
-      icon: "shopify" as const,
+      icon: "shopify",
       name: t.integrations.appShopify,
       desc: t.integrations.appShopifyDesc,
       cta: t.integrations.designCtaShopify,
-      connect: false,
-      onSelect: () => setTab("shopify"),
-    },
-    {
-      key: "tiktok",
-      icon: "tiktok" as const,
-      name: t.integrations.appTiktok,
-      desc: t.integrations.appTiktokDesc,
-      cta: t.integrations.designCtaTiktok,
-      connect: true,
-      onSelect: () => {},
-    },
-    {
-      key: "snapchat",
-      icon: "snapchat" as const,
-      name: t.integrations.appSnapchat,
-      desc: t.integrations.appSnapchatDesc,
-      cta: t.integrations.designCtaSnapchat,
-      connect: true,
-      onSelect: () => {},
-    },
-    {
-      key: "google-ads",
-      icon: "google-ads" as const,
-      name: t.integrations.appGoogleAds,
-      desc: t.integrations.appGoogleAdsDesc,
-      cta: t.integrations.designCtaGoogleAds,
-      connect: true,
-      onSelect: () => {},
-    },
-    {
-      key: "whatsapp",
-      icon: "whatsapp" as const,
-      name: t.integrations.appWhatsapp,
-      desc: t.integrations.appWhatsappDesc,
-      cta: t.integrations.designCtaWhatsapp,
-      connect: true,
-      onSelect: () => {},
-    },
-    {
-      key: "telegram",
-      icon: "telegram" as const,
-      name: t.integrations.appTelegram,
-      desc: t.integrations.appTelegramDesc,
-      cta: t.integrations.designCtaTelegram,
-      connect: true,
-      onSelect: () => {},
+      tab: "shopify",
     },
     {
       key: "woocommerce",
-      icon: "woocommerce" as const,
+      icon: "woocommerce",
       name: t.integrations.appWooCommerce,
       desc: t.integrations.appWooCommerceDesc,
       cta: t.integrations.designCtaWooCommerce,
-      connect: true,
-      onSelect: () => setTab("woocommerce"),
+      tab: "woocommerce",
+    },
+    {
+      key: "google-sheets",
+      icon: "sheets",
+      name: t.integrations.appGoogleSheets,
+      desc: t.integrations.appGoogleSheetsDesc,
+      cta: t.integrations.designCtaGoogleSheets,
+      tab: "google_sheets",
+    },
+    {
+      key: "meta-pixel",
+      icon: "meta",
+      name: t.integrations.appMetaPixel,
+      desc: t.integrations.appMetaPixelDesc,
+      cta: t.integrations.designCtaMetaPixel,
+      tab: "meta_pixel",
+    },
+    {
+      key: "tiktok",
+      icon: "tiktok",
+      name: t.integrations.appTiktok,
+      desc: t.integrations.appTiktokDesc,
+      cta: t.integrations.designCtaTiktok,
+      tab: "tiktok",
+    },
+    {
+      key: "snapchat",
+      icon: "snapchat",
+      name: t.integrations.appSnapchat,
+      desc: t.integrations.appSnapchatDesc,
+      cta: t.integrations.designCtaSnapchat,
+      tab: "snapchat",
+    },
+    {
+      key: "google-ads",
+      icon: "google-ads",
+      name: t.integrations.appGoogleAds,
+      desc: t.integrations.appGoogleAdsDesc,
+      cta: t.integrations.designCtaGoogleAds,
+      tab: "google_ads",
+    },
+    {
+      key: "whatsapp",
+      icon: "whatsapp",
+      name: t.integrations.appWhatsapp,
+      desc: t.integrations.appWhatsappDesc,
+      cta: t.integrations.designCtaWhatsapp,
+      tab: "whatsapp",
+    },
+    {
+      key: "telegram",
+      icon: "telegram",
+      name: t.integrations.appTelegram,
+      desc: t.integrations.appTelegramDesc,
+      cta: t.integrations.designCtaTelegram,
+      tab: "telegram",
     },
     {
       key: "zapier",
-      icon: "zapier" as const,
+      icon: "zapier",
       name: t.integrations.appZapier,
       desc: t.integrations.appZapierDesc,
       cta: t.integrations.designCtaZapier,
-      connect: true,
-      onSelect: () => {},
+      tab: "zapier",
     },
     {
       key: "chargily",
-      icon: "chargily" as const,
+      icon: "chargily",
       name: t.integrations.appChargily,
       desc: t.integrations.appChargilyDesc,
       cta: t.integrations.designCtaChargily,
-      connect: true,
-      onSelect: () => {},
+      tab: "chargily",
     },
   ];
-
-  if (!isManager) {
-    return (
-      <DashboardShell>
-        <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-          <span className="rounded-full bg-error-container px-3 py-1 font-body text-label-sm text-on-error-container">
-            {t.integrations.notAuthorized}
-          </span>
-          <h1 className="font-headline text-headline-lg text-on-surface">
-            {t.integrations.notAuthorizedSub}
-          </h1>
-        </div>
-      </DashboardShell>
-    );
-  }
 
   return (
     <DashboardShell
@@ -373,12 +367,8 @@ function IntegrationsPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={app.onSelect}
-                  className={`rounded-md px-3.5 py-2 font-headline text-label-md shrink-0 transition-colors duration-state-change self-start sm:self-auto ${
-                    app.connect
-                      ? "bg-primary text-on-primary hover:bg-success"
-                      : "bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary"
-                  }`}
+                  onClick={() => openTab(app.tab)}
+                  className="rounded-md px-3.5 py-2 font-headline text-label-md shrink-0 transition-colors duration-state-change self-start sm:self-auto bg-primary text-on-primary hover:bg-success"
                 >
                   {app.cta}
                 </button>
@@ -388,20 +378,21 @@ function IntegrationsPage() {
         </section>
 
         {/* Integration tabs (API / webhooks / logs) */}
-        <>
+        <section id="integration-tabs" className="flex scroll-mt-24 flex-col gap-gutter-xl">
           <div className="flex flex-wrap gap-gutter-sm border-b border-outline-variant">
-            {TABS.map((tabItem) => (
+            {TABS.map((tabKey) => (
               <button
-                key={tabItem.key}
+                key={tabKey}
                 type="button"
-                onClick={() => setTab(tabItem.key)}
+                aria-pressed={tab === tabKey}
+                onClick={() => setTab(tabKey)}
                 className={`rounded-t-md px-4 py-2 font-headline text-label-md transition-colors ${
-                  tab === tabItem.key
+                  tab === tabKey
                     ? "bg-accent-container text-on-accent-container"
                     : "text-on-surface-variant hover:bg-surface-container-low"
                 }`}
               >
-                {t.integrations[tabItem.key]}
+                {tabLabel(tabKey)}
               </button>
             ))}
           </div>
@@ -410,8 +401,11 @@ function IntegrationsPage() {
           {tab === "shopify" && <WebhookTab storeId={storeId!} type="shopify" />}
           {tab === "woocommerce" && <WebhookTab storeId={storeId!} type="woocommerce" />}
           {tab === "airtable" && <AirtableTab storeId={storeId!} />}
+          {isAppTab(tab) && (
+            <AppIntegrationTab key={tab} storeId={storeId!} config={APP_CONFIGS[tab]} />
+          )}
           {tab === "logs" && <LogsTab storeId={storeId!} />}
-        </>
+        </section>
       </div>
     </DashboardShell>
   );

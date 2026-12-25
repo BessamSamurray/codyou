@@ -6,17 +6,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { LocalDate } from "@/components/local-date";
 import { ENDPOINTS } from "./endpoints";
-import { copy, pickString } from "./shared";
+import { copy, errorMessage, pickString } from "./shared";
 
 export function ApiTab({ storeId }: { storeId: string }) {
   const { t } = useLanguage();
   const qc = useQueryClient();
-  const { data: keys = [], isLoading } = useQuery({
+  const {
+    data: keys = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["api_keys", storeId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("api_keys")
-        .select("*")
+        .select("id, name, key_prefix, created_at, last_used_at, revoked_at")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -29,6 +34,8 @@ export function ApiTab({ storeId }: { storeId: string }) {
   const [keyName, setKeyName] = useState("");
   const [creating, setCreating] = useState(false);
   const [newKey, setNewKey] = useState<string | null>(null);
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
 
   const createKey = async () => {
     if (!keyName.trim()) {
@@ -43,27 +50,33 @@ export function ApiTab({ storeId }: { storeId: string }) {
       });
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
-      setNewKey(pickString(row, "api_key", "key"));
+      const createdKey = pickString(row, "api_key", "key");
+      if (!createdKey) throw new Error(t.integrations.error);
+      setNewKey(createdKey);
       qc.invalidateQueries({ queryKey: ["api_keys", storeId] });
       toast.success(t.integrations.keyCreated);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t.integrations.error);
+      toast.error(errorMessage(e, t.integrations.error));
     } finally {
       setCreating(false);
     }
   };
 
   const revoke = async (id: string) => {
+    setRevokingId(id);
     try {
       const { error } = await supabase
         .from("api_keys")
         .update({ revoked_at: new Date().toISOString() })
         .eq("id", id);
       if (error) throw error;
+      setConfirmRevokeId(null);
       qc.invalidateQueries({ queryKey: ["api_keys", storeId] });
       toast.success(t.integrations.keyRevoked);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t.integrations.error);
+      toast.error(errorMessage(e, t.integrations.error));
+    } finally {
+      setRevokingId(null);
     }
   };
 
@@ -81,7 +94,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
           </code>
           <button
             type="button"
-            onClick={() => copy(ENDPOINTS.api, t)}
+            onClick={() => void copy(ENDPOINTS.api, t)}
             className="shrink-0 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
           >
             {t.integrations.copy}
@@ -110,6 +123,20 @@ export function ApiTab({ storeId }: { storeId: string }) {
           <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </p>
+        ) : isError ? (
+          <div
+            role="alert"
+            className="mt-4 flex flex-col items-center gap-2 text-center font-body text-body-md text-error"
+          >
+            <p>{t.integrations.loadError}</p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="rounded-md border border-outline-variant px-3 py-1.5 font-headline text-label-sm text-on-surface hover:bg-surface-container-low"
+            >
+              {t.common.retry}
+            </button>
+          </div>
         ) : keys.length === 0 ? (
           <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
             {t.integrations.noKeys}
@@ -164,15 +191,34 @@ export function ApiTab({ storeId }: { storeId: string }) {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {!k.revoked_at && (
-                        <button
-                          type="button"
-                          onClick={() => revoke(k.id)}
-                          className="rounded-md bg-error-container px-3 py-1.5 font-headline text-label-sm text-on-error-container"
-                        >
-                          {t.integrations.revoke}
-                        </button>
-                      )}
+                      {!k.revoked_at &&
+                        (confirmRevokeId === k.id ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void revoke(k.id)}
+                              disabled={revokingId === k.id}
+                              className="rounded-md bg-error-container px-3 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60"
+                            >
+                              {revokingId === k.id ? "..." : t.integrations.revokeConfirm}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRevokeId(null)}
+                              className="rounded-md bg-surface-container-low px-3 py-1.5 font-headline text-label-sm text-on-surface"
+                            >
+                              {t.integrations.cancel}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRevokeId(k.id)}
+                            className="rounded-md bg-error-container px-3 py-1.5 font-headline text-label-sm text-on-error-container"
+                          >
+                            {t.integrations.revoke}
+                          </button>
+                        ))}
                     </td>
                   </tr>
                 ))}
@@ -281,7 +327,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
                 </code>
                 <button
                   type="button"
-                  onClick={() => copy(newKey, t)}
+                  onClick={() => void copy(newKey, t)}
                   className="w-full rounded-md bg-primary py-2 font-headline text-label-md text-on-primary"
                 >
                   {t.integrations.copy}

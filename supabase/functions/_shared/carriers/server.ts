@@ -1,6 +1,7 @@
 // Pure server helpers for carrier Edge Functions. No framework/Deno-specific code.
 // Callers create the Supabase admin client and pass it in, so these helpers stay unit-testable.
 import { corsHeaders } from "../helpers.ts";
+import { dispatchOrderEvent } from "../app-integrations.ts";
 import { CarrierHttpError } from "./http.ts";
 import { CARRIER_MESSAGES, type CarrierMessageKey } from "./messages.ts";
 import type { StatusMapping } from "./types.ts";
@@ -134,11 +135,17 @@ export function bearerToken(req: Request): string {
   return token;
 }
 
-/** The Edge gateway already verified the JWT; this confirms ownership/membership of the store. */
+export interface StoreAuthOptions {
+  /** When provided, only the store owner or one of these team roles may proceed. */
+  roles?: readonly string[];
+}
+
+/** The Edge gateway already verified the JWT; this confirms ownership/role access to the store. */
 export async function authenticateStore(
   req: Request,
   admin: any,
   storeIdRaw: unknown,
+  options: StoreAuthOptions = {},
 ): Promise<StoreAuth> {
   const storeId = requireUuid(storeIdRaw);
   const token = bearerToken(req);
@@ -153,15 +160,20 @@ export async function authenticateStore(
     .eq("id", storeId)
     .eq("owner_id", userId)
     .maybeSingle();
-  if (owned) return { userId, storeId, accessToken: token };
+  if (owned) {
+    if (options.roles && !options.roles.includes("owner")) fail("storeRequired");
+    return { userId, storeId, accessToken: token };
+  }
 
   const { data: role } = await admin
     .from("user_roles")
-    .select("id")
+    .select("role")
     .eq("store_id", storeId)
     .eq("user_id", userId)
     .maybeSingle();
-  if (!role) fail("storeRequired");
+  const roleName = typeof role?.role === "string" ? role.role : "";
+  if (!roleName) fail("storeRequired");
+  if (options.roles && !options.roles.includes(roleName)) fail("storeRequired");
   return { userId, storeId, accessToken: token };
 }
 
@@ -331,5 +343,16 @@ export async function applyStatusUpdate(
       to_status: "delivered",
       note: "ZR Express",
     });
+    void dispatchOrderEvent(
+      admin,
+      storeId,
+      {
+        event: "order.status_changed",
+        orderId,
+        toStatus: "delivered",
+        ...(typeof currentStatus === "string" ? { fromStatus: currentStatus } : {}),
+      },
+      fetch,
+    ).catch(() => undefined);
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CARRIER_RATE_LIMIT_PER_MINUTE,
+  authenticateStore,
   carrierCorsHeaders,
   carrierErrorResponse,
   checkRateLimit,
@@ -96,6 +97,90 @@ describe("carrier server helpers", () => {
     }
     expect(carrierCorsHeaders("http://localhost:5173")["Access-Control-Allow-Origin"]).toBe(
       "http://localhost:5173",
+    );
+  });
+});
+
+describe("authenticateStore roles", () => {
+  const STORE = "5c809fd6-dfca-4f72-a88a-10dd333339de";
+  const USER = "user-1";
+
+  function makeAdmin(opts: { owner?: boolean; role?: string } = {}) {
+    const query = (table: string) => {
+      const filters: Record<string, unknown> = {};
+      const chain: any = {
+        select: () => chain,
+        eq: (column: string, value: unknown) => {
+          filters[column] = value;
+          return chain;
+        },
+        maybeSingle: () => {
+          if (table === "stores") {
+            return Promise.resolve({
+              data:
+                opts.owner && filters["id"] === STORE && filters["owner_id"] === USER
+                  ? { id: STORE }
+                  : null,
+              error: null,
+            });
+          }
+          if (table === "user_roles") {
+            return Promise.resolve({
+              data:
+                opts.role && filters["store_id"] === STORE && filters["user_id"] === USER
+                  ? { role: opts.role }
+                  : null,
+              error: null,
+            });
+          }
+          return Promise.resolve({ data: null, error: null });
+        },
+      };
+      return chain;
+    };
+    return {
+      auth: { getUser: () => Promise.resolve({ data: { user: { id: USER } }, error: null }) },
+      from: (table: string) => query(table),
+    };
+  }
+
+  const req = new Request("https://example.test/sync", {
+    method: "POST",
+    headers: { authorization: "Bearer test-token" },
+  });
+
+  it("allows the store owner by default", async () => {
+    await expect(authenticateStore(req, makeAdmin({ owner: true }), STORE)).resolves.toMatchObject({
+      userId: USER,
+      storeId: STORE,
+    });
+  });
+
+  it("applies explicit role allowlists to the owner too", async () => {
+    const admin = makeAdmin({ owner: true });
+    await expect(
+      authenticateStore(req, admin, STORE, { roles: ["owner", "manager"] }),
+    ).resolves.toMatchObject({ userId: USER });
+    await expect(authenticateStore(req, admin, STORE, { roles: ["manager"] })).rejects.toThrow(
+      CARRIER_MESSAGES.storeRequired,
+    );
+  });
+
+  it("allows only listed team roles", async () => {
+    const manager = makeAdmin({ role: "manager" });
+    await expect(
+      authenticateStore(req, manager, STORE, { roles: ["owner", "manager"] }),
+    ).resolves.toMatchObject({ userId: USER });
+    for (const role of ["agent", "stock_keeper"]) {
+      await expect(
+        authenticateStore(req, makeAdmin({ role }), STORE, { roles: ["owner", "manager"] }),
+      ).rejects.toThrow(CARRIER_MESSAGES.storeRequired);
+    }
+  });
+
+  it("rejects callers who are not store members", async () => {
+    await expect(authenticateStore(req, makeAdmin(), STORE)).rejects.toThrow(
+      CARRIER_MESSAGES.storeRequired,
     );
   });
 });

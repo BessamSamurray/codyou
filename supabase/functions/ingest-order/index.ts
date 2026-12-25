@@ -12,6 +12,7 @@ import {
   rateLimit,
   computeFlags,
 } from "../_shared/helpers.ts";
+import { handleChargilyWebhook } from "../_shared/chargily.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -27,6 +28,10 @@ Deno.serve(async (req) => {
   }
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+  if (new URL(req.url).searchParams.get("provider") === "chargily") {
+    return handleChargilyWebhook(req, admin);
+  }
 
   // auth via api key
   let apiKeyRaw = req.headers.get("x-api-key");

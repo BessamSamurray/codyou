@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { readInvokeError, relativeWhen, type MarketplaceImportResult } from "./shared";
-
 export function MarketplaceImportCard({
   storeId,
   source,
@@ -24,7 +23,11 @@ export function MarketplaceImportCard({
   const [result, setResult] = useState<MarketplaceImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: recent = [] } = useQuery({
+  const {
+    data: recent = [],
+    isError: recentError,
+    refetch: refetchRecent,
+  } = useQuery({
     queryKey: ["marketplace_syncs", storeId, source],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -50,14 +53,19 @@ export function MarketplaceImportCard({
 
   const readError = (e: unknown): Promise<string> => readInvokeError(e, t.integrations.importError);
 
-  const doImport = async () => {
+  const doImport = async (since?: string | null) => {
     if (!credsComplete) return;
     setImporting(true);
     setError(null);
     setResult(null);
     try {
       const { data, error: fnError } = await supabase.functions.invoke("marketplace-sync", {
-        body: { source, store_id: storeId, credentials },
+        body: {
+          source,
+          store_id: storeId,
+          credentials,
+          ...(since ? { since } : {}),
+        },
       });
       if (fnError) throw fnError;
       const r = (data ?? {}) as MarketplaceImportResult;
@@ -67,7 +75,12 @@ export function MarketplaceImportCard({
         .replace("{duplicates}", String(r?.duplicates ?? 0))
         .replace("{failed}", String(r?.failed ?? 0))
         .replace("{skipped}", String(r?.skipped ?? 0));
-      toast.success(msg);
+      const allFailed =
+        Number(r?.failed ?? 0) > 0 &&
+        Number(r?.created ?? 0) === 0 &&
+        Number(r?.duplicates ?? 0) === 0;
+      if (allFailed) toast.error(msg);
+      else toast.success(msg);
       await qc.invalidateQueries({ queryKey: ["orders", storeId] });
       await qc.invalidateQueries({ queryKey: ["marketplace_syncs", storeId, source] });
     } catch (e) {
@@ -168,7 +181,7 @@ export function MarketplaceImportCard({
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={doImport}
+          onClick={() => void doImport()}
           disabled={importing || !credsComplete}
           className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary disabled:opacity-60"
         >
@@ -183,14 +196,60 @@ export function MarketplaceImportCard({
               .replace("{skipped}", String(result.skipped ?? 0))}
           </span>
         )}
+        {result?.truncated && result.nextSince && (
+          <button
+            type="button"
+            onClick={() => void doImport(result.nextSince)}
+            disabled={importing}
+            className="rounded-md border border-outline-variant px-4 py-2 font-headline text-label-md text-on-surface hover:bg-surface-container-low disabled:opacity-60"
+          >
+            {importing ? t.integrations.importing : t.integrations.importMore}
+          </button>
+        )}
       </div>
-      {error && <p className="mt-2 font-body text-body-md text-error">{error}</p>}
+      {result?.truncated && result.nextSince && (
+        <p role="status" className="mt-2 font-body text-body-sm text-warning">
+          {t.integrations.importTruncated.replace(
+            "{count}",
+            String(result.fetched ?? result.created ?? 0),
+          )}
+        </p>
+      )}
+      {result && (result.errors?.length ?? 0) > 0 && (
+        <div role="alert" className="mt-2 font-body text-body-md text-error">
+          <p>{t.integrations.importPartialErrors.replace("{count}", String(result.failed ?? 0))}</p>
+          <ul className="mt-1 list-disc space-y-0.5 ps-5 font-body text-body-sm">
+            {(result.errors ?? []).slice(0, 5).map((message, i) => (
+              <li key={`${i}-${message}`}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="mt-2 font-body text-body-md text-error">
+          {error}
+        </p>
+      )}
 
       <div className="mt-5 border-t border-outline-variant pt-4">
         <h3 className="font-headline text-title-md text-on-surface">
           {t.integrations.importRecent}
         </h3>
-        {recent.length === 0 ? (
+        {recentError ? (
+          <div
+            role="alert"
+            className="mt-2 flex flex-wrap items-center gap-2 font-body text-body-md text-error"
+          >
+            <span>{t.integrations.loadError}</span>
+            <button
+              type="button"
+              onClick={() => void refetchRecent()}
+              className="rounded-md border border-outline-variant px-3 py-1 font-headline text-label-sm text-on-surface hover:bg-surface-container-low"
+            >
+              {t.common.retry}
+            </button>
+          </div>
+        ) : recent.length === 0 ? (
           <p className="mt-2 font-body text-body-md text-on-surface-variant">
             {t.integrations.importNone}
           </p>

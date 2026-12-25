@@ -57,6 +57,7 @@ Deno.serve((req) =>
       req,
       admin,
       body["store_id"] ?? req.headers.get("x-carrier-store-id"),
+      { roles: ["owner", "manager"] },
     );
     const action = String(body["action"] ?? "listBases");
 

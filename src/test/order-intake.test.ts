@@ -81,7 +81,16 @@ describe("matchWilaya", () => {
     expect(matchWilaya("Algiers")).toBe("Alger");
     expect(matchWilaya("الجزائر العاصمة")).toBe("Alger");
     expect(matchWilaya("Bejaia")).toBe("Béjaïa");
+    expect(matchWilaya("Tipasa")).toBe("Tipaza");
+    expect(matchWilaya("Sidi Belabbes")).toBe("Sidi Bel Abbès");
+    expect(matchWilaya("Tizi-Ouzou")).toBe("Tizi Ouzou");
+    expect(matchWilaya("المسيلة")).toBe("M'Sila");
     expect(matchWilaya("Bordj Bou Arreridj")).toBe("Bordj Bou Arréridj");
+  });
+  it("does not substring-match unrelated place names", () => {
+    expect(matchWilaya("Bab El Oued")).toBeNull();
+    expect(matchWilaya("Oued Rhiou")).toBeNull();
+    expect(matchWilaya("DZ-65")).toBeNull();
   });
   it("rejects unknown", () => {
     expect(matchWilaya("Atlantis")).toBeNull();

@@ -25,6 +25,8 @@ export interface SyncCounts {
   created?: number;
   duplicates?: number;
   failed?: number;
+  fetched?: number;
+  errors?: string[];
 }
 
 export interface AirtableSyncStatus {
@@ -35,11 +37,27 @@ export interface AirtableSyncStatus {
 
 export interface MarketplaceImportResult extends SyncCounts {
   skipped?: number;
+  truncated?: boolean;
+  nextSince?: string | null;
 }
 
-export function copy(text: string, t: T) {
-  navigator.clipboard?.writeText(text);
-  toast.success(t.integrations.copied);
+export async function copy(text: string, t: T): Promise<void> {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
+    await navigator.clipboard.writeText(text);
+    toast.success(t.integrations.copied);
+  } catch {
+    toast.error(t.integrations.error);
+  }
+}
+
+export function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return fallback;
 }
 
 export async function readInvokeError(error: unknown, fallback: string): Promise<string> {

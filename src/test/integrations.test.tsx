@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext } from "@/lib/auth-context";
 import type { AuthContextValue } from "@/lib/auth-context";
@@ -31,6 +31,11 @@ vi.mock("@/components/dashboard-shell", () => ({
 
 const fakeTables: Record<string, any[]> = {};
 
+const tableError = (table: string) =>
+  Array.isArray(fakeTables["__error"]) && fakeTables["__error"].includes(table)
+    ? { message: "boom" }
+    : null;
+
 vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: (table: string) => {
@@ -40,12 +45,12 @@ vi.mock("@/integrations/supabase/client", () => {
         eq: () => chain,
         order: () => chain,
         range: (f: number, t: number) =>
-          Promise.resolve({ data: rows.slice(f, t + 1), error: null }),
-        limit: (n: number) => Promise.resolve({ data: rows.slice(0, n), error: null }),
+          Promise.resolve({ data: rows.slice(f, t + 1), error: tableError(table) }),
+        limit: (n: number) => Promise.resolve({ data: rows.slice(0, n), error: tableError(table) }),
         maybeSingle: () =>
           Promise.resolve({
             data: rows[0] ?? (table === "user_roles" ? { role: "owner" } : null),
-            error: null,
+            error: tableError(table),
           }),
         single: () => Promise.resolve({ data: null, error: null }),
         insert: () => ({
@@ -55,7 +60,7 @@ vi.mock("@/integrations/supabase/client", () => {
         delete: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
       };
       chain.then = (res: any, rej: any) =>
-        Promise.resolve({ data: rows, error: null }).then(res, rej);
+        Promise.resolve({ data: rows, error: tableError(table) }).then(res, rej);
       return chain;
     },
     rpc: (fn: string) => {
@@ -78,6 +83,8 @@ vi.mock("@/integrations/supabase/client", () => {
 
 import { Route as IntegrationsRoute } from "@/routes/integrations";
 import { supabase } from "@/integrations/supabase/client";
+
+const invokeMock = supabase.functions.invoke as unknown as ReturnType<typeof vi.fn>;
 
 function makeAuth(): AuthContextValue {
   return {
@@ -110,12 +117,16 @@ function renderPage() {
   );
 }
 
+beforeEach(() => {
+  for (const key of Object.keys(fakeTables)) delete fakeTables[key];
+});
+
 describe("Integrations page tabs", () => {
   it("renders the manager view with API tab content by default", async () => {
     renderPage();
 
     expect(await screen.findByText("منظومة الربط الذكي للتجار")).toBeInTheDocument();
-    expect(screen.getByText("أتمتة كاملة لمتجرك عبر 12 تطبيقاً موثوقاً")).toBeInTheDocument();
+    expect(screen.getByText("اربط متجرك بكل أدواتك خلال دقائق")).toBeInTheDocument();
     expect(screen.getByText("مفاتيح API")).toBeInTheDocument();
     expect(screen.getByText("نقطة النهاية (Endpoint)")).toBeInTheDocument();
     expect(await screen.findByText("لا توجد مفاتيح")).toBeInTheDocument();
@@ -123,6 +134,16 @@ describe("Integrations page tabs", () => {
     expect(screen.getByRole("button", { name: "API" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Shopify" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "WooCommerce" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Airtable" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Google Sheets" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Meta Pixel & CAPI" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "TikTok Events API" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Snapchat CAPI" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Google Ads" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "WhatsApp Business" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Telegram Bot" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Zapier & Webhooks" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Chargily Pay" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "السجلات" })).toBeInTheDocument();
   });
 
@@ -149,17 +170,49 @@ describe("Integrations page tabs", () => {
     expect(await screen.findByText("لا توجد سجلات")).toBeInTheDocument();
   });
 
-  it("keeps the Stitch design hero, workflow and app grid", async () => {
+  it("keeps the Stitch design hero, workflow and app grid with every app ready", async () => {
     renderPage();
 
     expect(await screen.findByText("منظومة الربط الذكي للتجار")).toBeInTheDocument();
-    expect(screen.getByText("أتمتة كاملة لمتجرك عبر 12 تطبيقاً موثوقاً")).toBeInTheDocument();
-    expect(screen.getByText("التطبيقات والمنصات المتاحة")).toBeInTheDocument();
+    expect(screen.getByText("اربط متجرك بكل أدواتك خلال دقائق")).toBeInTheDocument();
+    expect(screen.getByText("التطبيقات والمنصات")).toBeInTheDocument();
+    expect(screen.getByText("12 تطبيقاً جاهزاً")).toBeInTheDocument();
     expect(screen.getByText("1. اختر التطبيق")).toBeInTheDocument();
     expect(screen.getByText("2. ألصق مفتاح الربط")).toBeInTheDocument();
     expect(screen.getByText("3. مزامنة تلقائية")).toBeInTheDocument();
-    expect(screen.getByText("Google Sheets")).toBeInTheDocument();
-    expect(screen.getByText("Meta Pixel & CAPI")).toBeInTheDocument();
+    expect(screen.getByText("Google Sheets", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Meta Pixel & CAPI", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Chargily Pay", { selector: "span" })).toBeInTheDocument();
+
+    expect(screen.queryByRole("button", { name: "قريباً" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ربط واستيراد" })).toBeEnabled();
+    const setupButtons = screen.getAllByRole("button", { name: "إعداد" });
+    expect(setupButtons).toHaveLength(11);
+    for (const button of setupButtons) expect(button).toBeEnabled();
+  });
+
+  it("opens the matching tab when a ready app card is clicked", async () => {
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+
+    fireEvent.click(screen.getByRole("button", { name: "ربط واستيراد" }));
+
+    expect(
+      await screen.findByText("رمز الوصول الشخصي (Personal Access Token)"),
+    ).toBeInTheDocument();
+    expect(scrollSpy).toHaveBeenCalled();
+  });
+
+  it("shows an error with retry when the API keys query fails", async () => {
+    fakeTables["__error"] = ["api_keys"] as any;
+    renderPage();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("تعذّر تحميل البيانات. حاول مرة أخرى.");
+    expect(screen.getByRole("button", { name: "إعادة المحاولة" })).toBeInTheDocument();
   });
 
   it("creates an API key from the create modal", async () => {
@@ -184,9 +237,176 @@ describe("Integrations page tabs", () => {
   });
 });
 
-describe("Marketplace import card", () => {
-  const invokeMock = supabase.functions.invoke as unknown as ReturnType<typeof vi.fn>;
+describe("App integration tabs", () => {
+  beforeEach(() => {
+    for (const key of Object.keys(fakeTables)) delete fakeTables[key];
+    invokeMock.mockClear();
+    invokeMock.mockResolvedValue({ data: { ok: true }, error: null });
+    Element.prototype.scrollIntoView = vi.fn();
+  });
 
+  it("opens Google Sheets from its card and saves the web app URL through integration-hub", async () => {
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+
+    const card = screen.getByText("مزامنة فورية للطلبات المؤكدة").closest("article")!;
+    fireEvent.click(within(card).getByRole("button", { name: "إعداد" }));
+
+    expect(await screen.findByText("كود Google Apps Script")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("https://script.google.com/macros/s/.../exec"), {
+      target: { value: "https://script.google.com/macros/s/abc/exec" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "حفظ والإعداد" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("integration-hub", {
+        body: {
+          store_id: "store-1",
+          app: "google_sheets",
+          action: "save",
+          settings: { web_app_url: "https://script.google.com/macros/s/abc/exec" },
+          secrets: {},
+        },
+      }),
+    );
+  });
+
+  it("tests the Telegram connection with the unsaved token and shows the result", async () => {
+    invokeMock.mockResolvedValue({ data: { ok: true, message: "Sent" }, error: null });
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+
+    fireEvent.click(screen.getByRole("button", { name: "Telegram Bot" }));
+    await screen.findByText(/رمز البوت/);
+
+    fireEvent.change(screen.getByPlaceholderText("-1001234567890"), {
+      target: { value: "-100999" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("123456:ABC-DEF..."), {
+      target: { value: "123:secret" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "اختبار الاتصال" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("integration-hub", {
+        body: {
+          store_id: "store-1",
+          app: "telegram",
+          action: "test",
+          settings: { chat_id: "-100999" },
+          secrets: { bot_token: "123:secret" },
+        },
+      }),
+    );
+    expect(await screen.findByText("Sent")).toBeInTheDocument();
+  });
+
+  it("hydrates a connected app, shows a saved secret badge and can disconnect", async () => {
+    fakeTables["integrations"] = [
+      {
+        id: "int-1",
+        status: "active",
+        settings: { chat_id: "-100777", _secret_fields: "bot_token" },
+        updated_at: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+
+    fireEvent.click(screen.getByRole("button", { name: "Telegram Bot" }));
+
+    expect(await screen.findByText("محفوظ")).toBeInTheDocument();
+    expect(screen.getByText("نشط")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("-100777")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("••••••••")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "إيقاف" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("integration-hub", {
+        body: { store_id: "store-1", app: "telegram", action: "disconnect" },
+      }),
+    );
+  });
+
+  it("creates a Chargily payment link for an unpaid order and shows the webhook URL", async () => {
+    fakeTables["integrations"] = [
+      {
+        id: "int-chargily",
+        status: "active",
+        settings: { success_url: "https://shop.test/ok", _secret_fields: "secret_key" },
+        updated_at: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    fakeTables["orders"] = [
+      {
+        id: "o1",
+        number: "1001",
+        customer_name: "Amine",
+        total: 4500,
+        status: "new",
+        flags: {},
+      },
+      {
+        id: "o2",
+        number: "1002",
+        customer_name: "Sara",
+        total: 2000,
+        status: "delivered",
+        flags: {},
+      },
+    ];
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        checkout_url: "https://pay.chargily.net/test/checkout/abc",
+        checkout_id: "ch1",
+      },
+      error: null,
+    });
+
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "Chargily Pay" }));
+
+    expect(
+      await screen.findByText(/ingest-order\?provider=chargily&store=store-1/),
+    ).toBeInTheDocument();
+    const createButton = screen.getByRole("button", { name: "إنشاء رابط الدفع" });
+    await waitFor(() => expect(createButton).toBeEnabled());
+    expect(screen.getByText(/Amine/)).toBeInTheDocument();
+    expect(screen.queryByText(/Sara/)).not.toBeInTheDocument();
+
+    fireEvent.click(createButton);
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("integration-hub", {
+        body: {
+          store_id: "store-1",
+          app: "chargily",
+          action: "create_checkout",
+          order_id: "o1",
+        },
+      }),
+    );
+    const link = await screen.findByRole("link", {
+      name: "https://pay.chargily.net/test/checkout/abc",
+    });
+    expect(link).toHaveAttribute("href", "https://pay.chargily.net/test/checkout/abc");
+  });
+
+  it("shows the Zapier inbound API endpoint", async () => {
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "Zapier & Webhooks" }));
+
+    expect(await screen.findByText("استقبال الطلبات عبر Webhook")).toBeInTheDocument();
+    expect(screen.getByText(/functions\/v1\/ingest-order/)).toBeInTheDocument();
+  });
+});
+
+describe("Marketplace import card", () => {
   beforeEach(() => {
     for (const key of Object.keys(fakeTables)) delete fakeTables[key];
     invokeMock.mockClear();
@@ -265,6 +485,54 @@ describe("Marketplace import card", () => {
 
     expect(await screen.findByText("creds expired")).toBeInTheDocument();
   });
+
+  it("offers to import older orders and lists partial failures when truncated", async () => {
+    invokeMock.mockResolvedValueOnce({
+      data: {
+        source: "shopify",
+        fetched: 200,
+        created: 199,
+        duplicates: 0,
+        failed: 1,
+        skipped: 0,
+        truncated: true,
+        nextSince: "2026-01-01T00:00:00.000Z",
+        errors: ["bad row 7"],
+      },
+      error: null,
+    });
+
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "Shopify" }));
+    await screen.findByText("عنوان الـ Webhook");
+
+    fireEvent.change(screen.getByPlaceholderText("your-store.myshopify.com"), {
+      target: { value: "test.myshopify.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("shpat_..."), { target: { value: "shpat_tok" } });
+    fireEvent.click(screen.getByRole("button", { name: "استيراد الطلبات" }));
+
+    expect(await screen.findByText("bad row 7")).toBeInTheDocument();
+    expect(screen.getByText(/تم استيراد أحدث 200 طلب/)).toBeInTheDocument();
+
+    invokeMock.mockResolvedValueOnce({
+      data: { source: "shopify", fetched: 5, created: 5, duplicates: 0, failed: 0, skipped: 0 },
+      error: null,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "استيراد الطلبات الأقدم" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenLastCalledWith("marketplace-sync", {
+        body: {
+          source: "shopify",
+          store_id: "store-1",
+          credentials: { shop_domain: "test.myshopify.com", access_token: "shpat_tok" },
+          since: "2026-01-01T00:00:00.000Z",
+        },
+      }),
+    );
+  });
 });
 
 describe("Airtable sync status badge", () => {
@@ -275,6 +543,8 @@ describe("Airtable sync status badge", () => {
 
   beforeEach(() => {
     for (const key of Object.keys(fakeTables)) delete fakeTables[key];
+    invokeMock.mockClear();
+    invokeMock.mockResolvedValue({ data: { tables: [] }, error: null });
   });
 
   async function openAirtableTab() {
@@ -324,5 +594,36 @@ describe("Airtable sync status badge", () => {
 
     await screen.findByRole("heading", { name: "Airtable" });
     expect(screen.queryByTestId("airtable-sync-status")).not.toBeInTheDocument();
+  });
+
+  it("blocks saving until the required fields are mapped", async () => {
+    fakeTables["carrier_connections"] = [activeConnection];
+    invokeMock.mockResolvedValue({
+      data: {
+        tables: [{ id: "tbl1", name: "Orders", fields: [{ id: "f1", name: "Name" }] }],
+      },
+      error: null,
+    });
+
+    await openAirtableTab();
+
+    const saveButton = await screen.findByRole("button", { name: "حفظ الاتصال" });
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    fireEvent.click(saveButton);
+
+    expect(invokeMock).not.toHaveBeenCalledWith(
+      "airtable-connect",
+      expect.objectContaining({ body: expect.objectContaining({ action: "save" }) }),
+    );
+  });
+
+  it("shows an error with retry when the connection query fails", async () => {
+    fakeTables["__error"] = ["carrier_connections"] as any;
+
+    await openAirtableTab();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("تعذّر تحميل البيانات. حاول مرة أخرى.");
+    expect(screen.getByRole("button", { name: "إعادة المحاولة" })).toBeInTheDocument();
   });
 });
