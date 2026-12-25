@@ -18,6 +18,70 @@ type HeatmapPoint = {
   clients: number;
 };
 
+const CUSTOM_STYLE: mapboxgl.Style = {
+  version: 8,
+  sources: {
+    background: { type: "raster-dem", tiles: [], tileSize: 256 },
+    algeria: {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {},
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [-8.6667, 35.2],
+                  [-1.4167, 37.0833],
+                  [12.0, 35.0],
+                  [12.0, 19.5],
+                  [7.0, 19.5],
+                  [2.0, 21.0],
+                  [-8.6667, 22.0],
+                  [-8.6667, 35.2],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+    },
+  },
+  sprite: "",
+  glyphs: "mapbox://fonts/mapbox/{fontstack}/{range}.pbf",
+  layers: [
+    {
+      id: "background",
+      type: "background",
+      paint: {
+        "background-color": "#f5f5f0",
+      },
+    },
+    {
+      id: "land",
+      type: "fill",
+      source: "algeria",
+      paint: {
+        "fill-color": "#dbe5db",
+        "fill-opacity": 0.8,
+      },
+    },
+    {
+      id: "land-outline",
+      type: "line",
+      source: "algeria",
+      paint: {
+        "line-color": "#2d4a23",
+        "line-width": 3,
+        "line-opacity": 0.8,
+      },
+    },
+  ],
+};
+
 export function MapboxWilayaHeatmap({
   points,
   className,
@@ -50,7 +114,7 @@ export function MapboxWilayaHeatmap({
     try {
       map = new mapboxgl.Map({
         container: containerRef.current,
-        style: "mapbox://styles/mapbox/light-v11",
+        style: CUSTOM_STYLE,
         center: [3.0588, 36.7536],
         zoom: 5.5,
         minZoom: 4.5,
@@ -142,14 +206,34 @@ export function MapboxWilayaHeatmap({
               ["linear"],
               ["zoom"],
               5,
-              ["interpolate", ["linear"], ["get", "orders"], 0, 4, 10, 10, 25, 50],
+              ["interpolate", ["linear"], ["get", "orders"], 0, 10, 5, 18, 20, 30, 50, 45],
               8,
-              ["interpolate", ["linear"], ["get", "orders"], 0, 8, 10, 20, 50, 100],
+              ["interpolate", ["linear"], ["get", "orders"], 0, 16, 5, 28, 20, 48, 50, 72],
+            ],
+            "circle-color": ["case", [">", ["get", "orders"], 0], "#2d4a23", "#b8c9a8"],
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": ["case", [">", ["get", "orders"], 0], 3, 2],
+            "circle-opacity": 0.95,
+          },
+        });
+
+        map.addLayer({
+          id: "wilaya-points-glow",
+          type: "circle",
+          source: "wilayas",
+          filter: [">", ["get", "orders"], 0],
+          paint: {
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              ["interpolate", ["linear"], ["get", "orders"], 1, 18, 20, 36, 50, 54],
+              8,
+              ["interpolate", ["linear"], ["get", "orders"], 1, 28, 20, 56, 50, 84],
             ],
             "circle-color": "#2d4a23",
-            "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 2,
-            "circle-opacity": 0.9,
+            "circle-opacity": 0.3,
           },
         });
 
