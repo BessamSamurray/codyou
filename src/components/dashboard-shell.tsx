@@ -7,6 +7,7 @@ import { useRealtime } from "@/components/realtime-provider";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
 import { GlobalSearch } from "@/components/global-search";
 import { BrandMark } from "@/components/brand-logo";
+import { HeaderTips } from "@/components/header-tips";
 import { useNotifications } from "@/hooks/use-notifications";
 
 type NavLabelKey =
@@ -394,7 +395,8 @@ export function DashboardShell({
                   <span className="material-symbols-outlined text-[20px]">menu</span>
                 </button>
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-headline text-title-md text-on-surface">
+                  <HeaderTips className="font-headline text-title-md text-on-surface" />
+                  <span className="truncate font-body text-label-md text-on-surface-variant">
                     {displayName}
                   </span>
                   {!storeLabel && (
@@ -444,7 +446,8 @@ export function DashboardShell({
           ) : (
             <header className="sticky top-0 z-30 hidden items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-6 py-4 lg:flex">
               <div className="min-w-0">
-                <h1 className="truncate font-headline text-headline-lg text-on-surface">
+                <HeaderTips className="font-headline text-headline-md text-on-surface" />
+                <h1 className="truncate font-body text-label-lg text-on-surface-variant">
                   {displayName}
                 </h1>
                 {!storeLabel && (

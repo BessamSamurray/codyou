@@ -496,8 +496,27 @@
   animation: mesh-float 14s ease-in-out infinite;
 }
 
+@keyframes tipFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tip-fade {
+  animation: tipFade 0.45s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-soft {
+    animation: none;
+  }
+
+  .animate-tip-fade {
     animation: none;
   }
 }
