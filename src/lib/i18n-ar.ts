@@ -435,6 +435,9 @@ const arBase = {
     address: "العنوان",
     statusLabel: "الحالة",
     deliveryFee: "سعر التوصيل",
+    deliveryPriceFetching: "جارٍ جلب سعر التوصيل من {carrier}...",
+    deliveryPriceAuto: "تم جلب سعر التوصيل تلقائيًا من {carrier}",
+    deliveryPriceFailed: "تعذر جلب سعر التوصيل من {carrier}. يمكنك إدخاله يدويًا.",
     sendToCarrier: "إرسال إلى ZR Express",
     sendTitle: "إرسال الطلب إلى ZR Express",
     sendHint: "تأكد من مطابقة الولاية والبلدية في ZR Express قبل إنشاء الطرد.",
@@ -1571,7 +1574,11 @@ const arExtras = {
     trustSupportDesc: "فريق دعم جاهز لمساعدتك دائمًا",
     pricingHeading: "خطط شهرية بالدينار الجزائري",
     pricePerMonth: "{amount} دج / شهر",
-    planStarterBullets: ["حتى 50 طلبًا / شهر", "تتبع الطلبات وحساب الأرباح", "ربط شركة توصيل واحدة"],
+    planStarterBullets: [
+      "حتى 50 طلبًا / شهر",
+      "تتبع الطلبات وحساب الأرباح",
+      "ربط شركة توصيل واحدة",
+    ],
     planProBullets: ["حتى 500 طلبًا / شهر", "كل ميزات Starter", "فريق التأكيد وربط المتاجر"],
     planBusinessBullets: [
       "طلبات غير محدودة",

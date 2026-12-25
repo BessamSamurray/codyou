@@ -26,7 +26,7 @@ in `carrier_credentials` and are loaded via `loadCarrierContext`.
 
 | Endpoint                               | Used for                                                                                   |
 | -------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST /v1/rates`                       | `testConnection` (validates credentials against the courier account)                       |
+| `POST /v1/rates`                       | `testConnection` (validates credentials against the courier account) and order delivery pricing |
 | `GET /v1/wilayas` + `GET /v1/communes` | `listTerritories` (wilaya ids are codes `1`–`58`; commune ids are `<code>:<nameFr>`)       |
 | `POST /v1/desks`                       | `listHubs` (stop desks per wilaya; 422 → home delivery only)                               |
 | `POST /v1/orders`                      | `createParcel` (`reference` = our order number/idempotency handle)                         |
@@ -39,6 +39,14 @@ Create body: `{ courier, credentials, order: { reference, recipient: { fullName,
 Create response: `{ trackingNumber, courierReference?, status, reference }`.
 We store `provider_id = trackingNumber` (the `/v1/track` key) and, for
 Terminal only, `tracking_number = courierReference` (the slip number).
+
+## Rates
+
+`POST /v1/rates` body: `{ courier, credentials, query: { toWilaya, deliveryType: "home"|"stopdesk", toCommune?, fromWilaya?, tier?, codAmount? } }`.
+Response: `{ deliveryFee, returnFee?, codFee?, total, currency, deliveryType, estimatedDays? }`.
+`deliveryFee` (DZD) is the order delivery price; `fromWilaya` is optional and
+only sent when the connection settings define it. `POST /v1/rates` is also what
+`testConnection` calls.
 
 ## Statuses
 

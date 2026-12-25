@@ -3,7 +3,7 @@
 // docs/carriers/dzship.md (sourced from the official dzship docs).
 // Credentials are the merchant's own courier credentials, sent per-request
 // and never stored by dzship; here they live in carrier_credentials.
-import { normalizePhone } from "../helpers.ts";
+import { matchWilaya, normalizePhone, WILAYAS } from "../helpers.ts";
 import { CARRIER_MESSAGES, type CarrierMessageKey } from "./messages.ts";
 import { carrierFetch, parseJson, CarrierHttpError } from "./http.ts";
 import type {
@@ -135,6 +135,14 @@ function wilayaCodeFromId(cityTerritoryId: string): number {
   return code;
 }
 
+function wilayaCodeFromName(raw: string): number {
+  const latin = matchWilaya(raw);
+  const entry = latin ? WILAYAS.find((w) => w.latin === latin) : undefined;
+  const code = entry ? Number(entry.code) : NaN;
+  if (!Number.isInteger(code) || code < 1 || code > 58) fail("invalidInput");
+  return code;
+}
+
 function communeNameFromId(districtTerritoryId: string, fallback?: string | null): string {
   const raw = String(districtTerritoryId ?? "");
   const idx = raw.indexOf(":");
@@ -239,6 +247,26 @@ export function createDzshipAdapter(config: DzshipCourierConfig): CarrierAdapter
 
     async resolveReadyStateId() {
       return null; // dzship has no workflow ready-state concept.
+    },
+
+    async quoteDelivery(ctx, input) {
+      const query: Record<string, unknown> = {
+        toWilaya: wilayaCodeFromName(input.wilaya),
+        deliveryType: input.deliveryType === "desk" ? "stopdesk" : "home",
+      };
+      const commune = input.commune?.trim();
+      if (commune) query["toCommune"] = commune;
+      const fromWilaya = Number(ctx.settings?.["fromWilaya"]);
+      if (Number.isInteger(fromWilaya) && fromWilaya >= 1 && fromWilaya <= 58) {
+        query["fromWilaya"] = fromWilaya;
+      }
+      const rate = await requestJson<{ deliveryFee?: number }>(ctx, config, "POST", "/v1/rates", {
+        ...credentialsBody(ctx, config),
+        query,
+      });
+      const price = Number(rate?.deliveryFee);
+      if (!Number.isFinite(price) || price < 0) fail("rateNotFound");
+      return { price, deliveryType: input.deliveryType };
     },
 
     async createParcel(ctx, input) {

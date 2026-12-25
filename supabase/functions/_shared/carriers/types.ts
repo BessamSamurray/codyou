@@ -65,6 +65,20 @@ export interface CreateParcelInput {
   hubId?: string | null;
 }
 
+export interface DeliveryQuoteInput {
+  wilaya: string;
+  commune?: string | null;
+  deliveryType: "home" | "desk";
+}
+
+export interface DeliveryQuote {
+  /** Price in DZD for the requested delivery type. */
+  price: number;
+  deliveryType: "home" | "desk";
+  territoryName?: string | null;
+  territoryLevel?: string | null;
+}
+
 export interface CreatedParcel {
   providerId: string;
   trackingNumber: string | null;
@@ -115,6 +129,8 @@ export interface CarrierAdapter {
   testConnection(ctx: CarrierRequestContext): Promise<ConnectionTest>;
   listTerritories(ctx: CarrierRequestContext): Promise<CarrierTerritory[]>;
   listHubs(ctx: CarrierRequestContext, cityTerritoryId?: string): Promise<CarrierHub[]>;
+  /** Effective delivery price for a route, when the carrier API exposes pricing. */
+  quoteDelivery?(ctx: CarrierRequestContext, input: DeliveryQuoteInput): Promise<DeliveryQuote>;
   resolveReadyStateId(ctx: CarrierRequestContext): Promise<string | null>;
   createParcel(ctx: CarrierRequestContext, input: CreateParcelInput): Promise<CreatedParcel>;
   getParcel(ctx: CarrierRequestContext, providerId: string): Promise<ParcelSnapshot>;

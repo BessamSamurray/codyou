@@ -437,6 +437,10 @@ const frBase = {
     address: "Adresse",
     statusLabel: "Statut",
     deliveryFee: "Frais de livraison",
+    deliveryPriceFetching: "Récupération des frais de livraison depuis {carrier}...",
+    deliveryPriceAuto: "Frais de livraison récupérés automatiquement depuis {carrier}",
+    deliveryPriceFailed:
+      "Impossible de récupérer les frais de livraison depuis {carrier}. Vous pouvez les saisir manuellement.",
     sendToCarrier: "Envoyer à ZR Express",
     sendTitle: "Envoyer la commande à ZR Express",
     sendHint: "Vérifiez la wilaya et la commune dans ZR Express avant de créer le colis.",

@@ -437,6 +437,10 @@ const enBase = {
     address: "Address",
     statusLabel: "Status",
     deliveryFee: "Delivery fee",
+    deliveryPriceFetching: "Fetching the delivery price from {carrier}...",
+    deliveryPriceAuto: "Delivery price filled automatically from {carrier}",
+    deliveryPriceFailed:
+      "Couldn't fetch the delivery price from {carrier}. You can enter it manually.",
     sendToCarrier: "Send to ZR Express",
     sendTitle: "Send order to ZR Express",
     sendHint: "Verify the ZR Express wilaya and commune before creating the parcel.",

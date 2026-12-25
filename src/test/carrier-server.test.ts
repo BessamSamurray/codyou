@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CARRIER_RATE_LIMIT_PER_MINUTE,
   authenticateStore,
@@ -6,6 +6,7 @@ import {
   carrierErrorResponse,
   checkRateLimit,
   handleCarrierRequest,
+  quoteCarrierDelivery,
   readJsonObject,
   requireUuid,
   writeCarrierLog,
@@ -182,5 +183,127 @@ describe("authenticateStore roles", () => {
     await expect(authenticateStore(req, makeAdmin(), STORE)).rejects.toThrow(
       CARRIER_MESSAGES.storeRequired,
     );
+  });
+});
+
+describe("quoteCarrierDelivery", () => {
+  const STORE = "5c809fd6-dfca-4f72-a88a-10dd333339de";
+  const TENANT = "5c809fd6-dfca-4f72-a88a-10dd333339de";
+
+  function makeAdmin(
+    opts: {
+      connection?: Record<string, unknown> | null;
+      credentials?: Record<string, unknown>;
+    } = {},
+  ) {
+    return {
+      from: (table: string) => {
+        const chain: any = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: () => {
+            if (table === "carrier_connections") {
+              return Promise.resolve({
+                data:
+                  opts.connection === undefined ? { id: "conn-1", settings: {} } : opts.connection,
+                error: null,
+              });
+            }
+            if (table === "carrier_credentials") {
+              return Promise.resolve({
+                data: { credentials: opts.credentials ?? { apiKey: "k", tenantId: TENANT } },
+                error: null,
+              });
+            }
+            return Promise.resolve({ data: null, error: null });
+          },
+        };
+        return chain;
+      },
+    };
+  }
+
+  function jsonResponse(body: unknown, status = 200): Response {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { "content-type": "application/json" },
+    });
+  }
+
+  it("loads stored credentials server-side and quotes a ZR Express rate", async () => {
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (url.includes("/territories/search")) {
+        return jsonResponse({
+          items: [{ id: "wilaya-alger", code: 16, name: "Alger", level: "wilaya", parentId: null }],
+          hasNext: false,
+        });
+      }
+      if (url.includes("/delivery-pricing/rates/wilaya-alger")) {
+        return jsonResponse({
+          toTerritoryId: "wilaya-alger",
+          toTerritoryName: "Alger",
+          toTerritoryLevel: "wilaya",
+          deliveryPrices: [{ deliveryType: "home", price: 650 }],
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    await expect(
+      quoteCarrierDelivery(
+        makeAdmin(),
+        STORE,
+        "zrexpress",
+        { wilaya: "Alger", deliveryType: "home" },
+        fetchImpl as unknown as typeof fetch,
+      ),
+    ).resolves.toEqual({
+      carrier: "zrexpress",
+      price: 650,
+      deliveryType: "home",
+      territoryName: "Alger",
+      territoryLevel: "wilaya",
+    });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>)["X-Api-Key"]).toBe("k");
+  });
+
+  it("quotes dzship-backed carriers and passes connection settings", async () => {
+    const fetchImpl = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as Record<string, any>;
+      expect(body["query"]).toMatchObject({
+        toWilaya: 31,
+        deliveryType: "stopdesk",
+        fromWilaya: 16,
+      });
+      return jsonResponse({ deliveryFee: 400, currency: "DZD" });
+    });
+    await expect(
+      quoteCarrierDelivery(
+        makeAdmin({
+          connection: { id: "conn-2", settings: { fromWilaya: 16 } },
+          credentials: { token: "osn_tok" },
+        }),
+        STORE,
+        "osenexpress",
+        { wilaya: "Oran", deliveryType: "desk" },
+        fetchImpl as unknown as typeof fetch,
+      ),
+    ).resolves.toEqual({ carrier: "osenexpress", price: 400, deliveryType: "desk" });
+  });
+
+  it("rejects unknown carriers and stores without a saved connection", async () => {
+    await expect(
+      quoteCarrierDelivery(makeAdmin(), STORE, "yalidine", {
+        wilaya: "Alger",
+        deliveryType: "home",
+      }),
+    ).rejects.toThrow(CARRIER_MESSAGES.invalidInput);
+    await expect(
+      quoteCarrierDelivery(makeAdmin({ connection: null }), STORE, "zrexpress", {
+        wilaya: "Alger",
+        deliveryType: "home",
+      }),
+    ).rejects.toThrow(CARRIER_MESSAGES.noCredentials);
   });
 });

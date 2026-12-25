@@ -192,4 +192,65 @@ describe("dzship adapter", () => {
     expect(parcel.stateRaw).toBe("delivered");
     expect(parcel.isReturn).toBe(false);
   });
+
+  describe("quoteDelivery", () => {
+    it("posts /v1/rates with the wilaya code, commune, stop desk type and fromWilaya", async () => {
+      let body: any;
+      const fetchImpl = vi.fn(async (_url: any, init: any) => {
+        body = JSON.parse(init.body as string);
+        return jsonResponse({
+          deliveryFee: 450,
+          total: 450,
+          currency: "DZD",
+          deliveryType: "stopdesk",
+        });
+      });
+      const quote = await zimouAdapter.quoteDelivery?.(
+        {
+          credentials: { token: "tok" },
+          settings: { fromWilaya: 16 },
+          fetchImpl: fetchImpl as any,
+        },
+        { wilaya: "31 - Oran", commune: "Oran", deliveryType: "desk" },
+      );
+      expect(quote).toEqual({ price: 450, deliveryType: "desk" });
+      expect(body).toMatchObject({
+        courier: "zimou",
+        credentials: { token: "tok" },
+        query: { toWilaya: 31, toCommune: "Oran", deliveryType: "stopdesk", fromWilaya: 16 },
+      });
+    });
+
+    it("maps home delivery and omits optional query fields", async () => {
+      let body: any;
+      const fetchImpl = vi.fn(async (_url: any, init: any) => {
+        body = JSON.parse(init.body as string);
+        return jsonResponse({ deliveryFee: 600 });
+      });
+      const quote = await ecomdeliveryAdapter.quoteDelivery?.(
+        ctxWith(fetchImpl as any, { apiKey: "k", apiToken: "t" }),
+        { wilaya: "Alger", deliveryType: "home" },
+      );
+      expect(quote).toEqual({ price: 600, deliveryType: "home" });
+      expect(body.query).toEqual({ toWilaya: 16, deliveryType: "home" });
+    });
+
+    it("rejects unknown wilayas and responses without a usable deliveryFee", async () => {
+      const fetchImpl = vi.fn(async () => jsonResponse({ deliveryFee: 500 }));
+      await expect(
+        zimouAdapter.quoteDelivery?.(ctxWith(fetchImpl as any, { token: "t" }), {
+          wilaya: "Wilaya inconnue",
+          deliveryType: "home",
+        }),
+      ).rejects.toThrow(CARRIER_MESSAGES.invalidInput);
+
+      const noFee = vi.fn(async () => jsonResponse({ total: 0 }));
+      await expect(
+        zimouAdapter.quoteDelivery?.(ctxWith(noFee as any, { token: "t" }), {
+          wilaya: "Oran",
+          deliveryType: "home",
+        }),
+      ).rejects.toThrow(CARRIER_MESSAGES.rateNotFound);
+    });
+  });
 });

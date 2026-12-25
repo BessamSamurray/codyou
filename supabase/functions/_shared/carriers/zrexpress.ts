@@ -16,6 +16,8 @@ import type {
   CarrierRequestContext,
   CarrierTerritory,
   CreateParcelInput,
+  DeliveryQuote,
+  DeliveryQuoteInput,
   ParcelSnapshot,
   WebhookEvent,
   WebhookSetup,
@@ -173,7 +175,7 @@ export function resolveTerritories(
   if (!city) return { resolved: false, choices: [], reason: "wilaya" };
 
   if (!communeRaw || !String(communeRaw).trim()) {
-    return { resolved: false, choices: [], reason: "commune" };
+    return { resolved: false, cityTerritoryId: city.id, choices: [], reason: "commune" };
   }
   const communes = territories.filter(
     (territory) => isLevel(territory, "commune") && territory.parentId === city.id,
@@ -184,6 +186,7 @@ export function resolveTerritories(
   if (communeCandidates.length !== 1) {
     return {
       resolved: false,
+      cityTerritoryId: city.id,
       choices: communeCandidates.length > 0 ? communeCandidates : communes,
       reason: "commune",
     };
@@ -287,6 +290,38 @@ async function findReadyStateId(ctx: CarrierRequestContext): Promise<string | nu
     if (data?.["hasNext"] !== true) break;
   }
   return null;
+}
+
+/** Returns the effective price for the requested delivery type, or null. */
+function pickDeliveryPrice(prices: unknown, deliveryType: "home" | "desk"): number | null {
+  if (!Array.isArray(prices)) return null;
+  const wanted = deliveryType === "home" ? "home" : "pickup_point";
+  for (const entry of prices) {
+    if (!entry || typeof entry !== "object") continue;
+    const value = entry as Record<string, unknown>;
+    if (slugify(String(value["deliveryType"] ?? "")) !== wanted) continue;
+    const price = Number(value["price"]);
+    if (Number.isFinite(price) && price >= 0) return price;
+  }
+  return null;
+}
+
+/** Effective rate for one territory; a 404 means "no price configured" here. */
+async function fetchTerritoryRate(
+  ctx: CarrierRequestContext,
+  territoryId: string,
+): Promise<Record<string, unknown> | null> {
+  try {
+    const { data } = await requestJson<Record<string, unknown>>(
+      ctx,
+      "GET",
+      `/delivery-pricing/rates/${encodeURIComponent(territoryId)}`,
+    );
+    return data ?? null;
+  } catch (error) {
+    if (error instanceof CarrierHttpError && error.messageKey === "notFound") return null;
+    throw error;
+  }
 }
 
 async function fetchParcel(
@@ -394,6 +429,35 @@ export const zrexpressAdapter: CarrierAdapter = {
 
   async resolveReadyStateId(ctx) {
     return findReadyStateId(ctx);
+  },
+
+  async quoteDelivery(ctx, input: DeliveryQuoteInput): Promise<DeliveryQuote> {
+    const territories = await zrexpressAdapter.listTerritories(ctx);
+    const resolution = resolveTerritories(territories, input.wilaya, input.commune ?? null);
+    // Prefer the commune price and fall back to the wilaya price when the
+    // commune is missing, ambiguous, or has no price for the requested type.
+    const territoryIds: string[] = [];
+    if (resolution.districtTerritoryId) territoryIds.push(resolution.districtTerritoryId);
+    if (resolution.cityTerritoryId && !territoryIds.includes(resolution.cityTerritoryId)) {
+      territoryIds.push(resolution.cityTerritoryId);
+    }
+    if (territoryIds.length === 0) fail("territoryMissing");
+
+    for (const territoryId of territoryIds) {
+      const data = await fetchTerritoryRate(ctx, territoryId);
+      if (!data) continue;
+      const price = pickDeliveryPrice(data["deliveryPrices"], input.deliveryType);
+      if (price === null) continue;
+      const name = data["toTerritoryName"];
+      const level = data["toTerritoryLevel"];
+      return {
+        price,
+        deliveryType: input.deliveryType,
+        territoryName: typeof name === "string" && name.trim() ? name : null,
+        territoryLevel: typeof level === "string" && level.trim() ? level : null,
+      };
+    }
+    fail("rateNotFound");
   },
 
   async createParcel(ctx, input) {

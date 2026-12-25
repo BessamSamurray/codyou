@@ -4,7 +4,14 @@ import { corsHeaders } from "../helpers.ts";
 import { dispatchOrderEvent } from "../app-integrations.ts";
 import { CarrierHttpError } from "./http.ts";
 import { CARRIER_MESSAGES, type CarrierMessageKey } from "./messages.ts";
-import type { StatusMapping } from "./types.ts";
+import { getCarrier, isKnownCarrier } from "./registry.ts";
+import type {
+  CarrierKey,
+  CarrierRequestContext,
+  DeliveryQuote,
+  DeliveryQuoteInput,
+  StatusMapping,
+} from "./types.ts";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_JSON_BYTES = 64 * 1024;
@@ -30,6 +37,10 @@ function statusFor(key: CarrierMessageKey): number {
       return 403;
     case "notFound":
       return 404;
+    case "rateNotFound":
+      return 404;
+    case "territoryMissing":
+      return 422;
     case "rateLimit":
       return 429;
     case "invalidInput":
@@ -211,6 +222,34 @@ export async function loadCarrierContext(
     credentials,
     settings: asRecord(connection.settings),
   };
+}
+
+export interface CarrierDeliveryQuote extends DeliveryQuote {
+  carrier: CarrierKey;
+}
+
+/** Quotes a delivery price from the merchant's own connected carrier account. */
+export async function quoteCarrierDelivery(
+  admin: any,
+  storeId: string,
+  carrierRaw: unknown,
+  input: DeliveryQuoteInput,
+  fetchImpl?: typeof fetch,
+): Promise<CarrierDeliveryQuote> {
+  if (typeof carrierRaw !== "string" || !isKnownCarrier(carrierRaw)) fail("invalidInput");
+  const carrier: CarrierKey = carrierRaw;
+  const adapter = getCarrier(carrier);
+  if (!adapter) fail("invalidInput");
+  const quoteDelivery = adapter.quoteDelivery;
+  if (!quoteDelivery) fail("invalidInput");
+  const loaded = await loadCarrierContext(admin, storeId, carrier);
+  const context: CarrierRequestContext = {
+    credentials: loaded.credentials,
+    settings: loaded.settings,
+    ...(fetchImpl ? { fetchImpl } : {}),
+  };
+  const quote = await quoteDelivery(context, input);
+  return { carrier, ...quote };
 }
 
 // The remote carrier_logs table only allows these two values (CHECK constraint).

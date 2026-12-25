@@ -17,6 +17,7 @@ Official pages used:
 - <https://docs.zrexpress.app/reference/generateindividuallabelsendpoint.md> (updatedAt 2026-01-14)
 - <https://docs.zrexpress.app/docs/webhooks.md>, `webhook-integration-guide.md`, `webhook-event-types.md`, `webhook-payload-reference.md`, `webhooks-vs-polling-a-comparison.md` (updatedAt 2026-01-01)
 - <https://docs.zrexpress.app/reference/createendpointendpoint.md>, `getendpointsecretendpoint.md`, `listendpointsendpoint.md` (updatedAt 2026-01-01)
+- <https://docs.zrexpress.app/reference/rates.md>, `getrateendpoint.md`, `getallratesendpoint.md` (fetched 2026-12-25)
 
 ## Base URL, version and transport
 
@@ -113,6 +114,14 @@ Request fields are the same search envelope as territories (`advancedSearch`, `k
 Response is the same `PagedList` envelope (`items`, `pageNumber`, `pageSize`, `totalCount`, `totalPages`, `hasPrevious`, `hasNext`). Each `HubResponse` has `id` (uuid), `name` (nullable), `type` (nullable), `isPickupPoint` (boolean; the prose table writes `IsPickupPoint`), `address` (`street`, `city`, `cityTerritoryId`, `district`, `districtTerritoryId`, `postalCode`, `country`, `coordinates`), `openingHours`, `phone` and `createdAt`. Example hub types include `sorting-center-hub` and `stopdesk`.
 
 Create-parcel `hubId` is required when `deliveryType` is `pickup-point`; use `isPickupPoint` and `address.cityTerritoryId` to choose a hub for the resolved wilaya.
+
+## Delivery rates
+
+- `GET /api/v{version}/delivery-pricing/rates/{toTerritoryId}` — effective delivery prices for one destination territory (the API applies supplier-specific prices first, then the assigned price list). Headers `X-Tenant` and `X-Api-Key` as everywhere else.
+- Response `GetRateResponse`: `toTerritoryId`, `toTerritoryName`, `toTerritoryLevel` (`wilaya` or `commune`), `deliveryPrices[]` of `{ deliveryType: "home" | "pickup-point" | "return", price: number }` (DZD). Example: Baraki commune `home 350, pickup-point 300, return 400`; Oran wilaya `home 500, pickup-point 450, return 500`.
+- `404` means no price is configured for that territory; `403` means the API key may not read pricing.
+- `GET /api/v{version}/delivery-pricing/rates` returns the same entries for every territory (`rates[]` with `toTerritoryCode` on wilayas).
+- Rate lookup for order pricing: use the commune territory when it resolves, otherwise (or when the commune has no price for the requested type) fall back to the wilaya territory. Map order delivery type `home` → `home` and `desk` → `pickup-point`.
 
 ## Workflows and states
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { hmacSha256Base64 } from "../../supabase/functions/_shared/helpers";
+import { CarrierHttpError } from "../../supabase/functions/_shared/carriers/http";
 import {
   zrexpressAdapter,
   resolveTerritories,
@@ -159,7 +160,171 @@ describe("ZR Express adapter", () => {
     const missing = resolveTerritories(territories, "Alger", "Commune inconnue");
     expect(missing.resolved).toBe(false);
     expect(missing.reason).toBe("commune");
+    expect(missing.cityTerritoryId).toBe("wilaya-alger");
     expect(missing.choices.length).toBeGreaterThan(0);
+    expect(resolveTerritories(territories, "Alger", "")).toMatchObject({
+      resolved: false,
+      cityTerritoryId: "wilaya-alger",
+    });
+  });
+
+  describe("quoteDelivery", () => {
+    const territories = [
+      {
+        id: "wilaya-alger",
+        code: 16,
+        name: "Alger",
+        level: "wilaya",
+        parentId: null,
+        delivery: { hasHomeDelivery: true, hasPickupPoint: true },
+      },
+      {
+        id: "commune-bab",
+        code: 1,
+        name: "Bab Ezzouar",
+        level: "commune",
+        parentId: "wilaya-alger",
+        delivery: { hasHomeDelivery: true, hasPickupPoint: true },
+      },
+    ];
+
+    function rateFetch(rates: Record<string, unknown>) {
+      const calls: Array<{ url: string; init: RequestInit }> = [];
+      const fetchImpl = vi.fn(async (url: string, init: RequestInit) => {
+        calls.push({ url, init });
+        if (url.includes("/territories/search")) {
+          return jsonResponse({ items: territories, hasNext: false });
+        }
+        const match = /\/delivery-pricing\/rates\/([^/?]+)/.exec(url);
+        const rate = match ? rates[match[1] ?? ""] : undefined;
+        if (rate) return jsonResponse(rate);
+        return jsonResponse({ title: "Not Found" }, 404);
+      });
+      return { calls, fetchImpl: fetchImpl as unknown as typeof fetch };
+    }
+
+    it("quotes the commune rate and maps home and stop desk delivery types", async () => {
+      const { calls, fetchImpl } = rateFetch({
+        "commune-bab": {
+          toTerritoryId: "commune-bab",
+          toTerritoryName: "Bab Ezzouar",
+          toTerritoryLevel: "commune",
+          deliveryPrices: [
+            { deliveryType: "home", price: 500 },
+            { deliveryType: "pickup-point", price: 350 },
+            { deliveryType: "return", price: 200 },
+          ],
+        },
+      });
+
+      await expect(
+        zrexpressAdapter.quoteDelivery?.(ctx({ fetchImpl }), {
+          wilaya: "16 - Alger",
+          commune: "Bab Ezzouar",
+          deliveryType: "home",
+        }),
+      ).resolves.toEqual({
+        price: 500,
+        deliveryType: "home",
+        territoryName: "Bab Ezzouar",
+        territoryLevel: "commune",
+      });
+
+      await expect(
+        zrexpressAdapter.quoteDelivery?.(ctx({ fetchImpl }), {
+          wilaya: "Alger",
+          commune: "Bab Ezzouar",
+          deliveryType: "desk",
+        }),
+      ).resolves.toMatchObject({ price: 350, deliveryType: "desk" });
+
+      const rateCall = calls.find((call) => call.url.includes("/delivery-pricing/rates/"));
+      const sentHeaders = rateCall?.init.headers as Record<string, string>;
+      expect(rateCall?.init.method).toBe("GET");
+      expect(sentHeaders["X-Tenant"]).toBe(UUID);
+      expect(sentHeaders["X-Api-Key"]).toBe("test-api-key");
+    });
+
+    it("falls back to the wilaya rate when the commune has no rate", async () => {
+      const { calls, fetchImpl } = rateFetch({
+        "wilaya-alger": {
+          toTerritoryId: "wilaya-alger",
+          toTerritoryName: "Alger",
+          toTerritoryLevel: "wilaya",
+          deliveryPrices: [
+            { deliveryType: "home", price: 700 },
+            { deliveryType: "pickup-point", price: 450 },
+          ],
+        },
+      });
+
+      await expect(
+        zrexpressAdapter.quoteDelivery?.(ctx({ fetchImpl }), {
+          wilaya: "Alger",
+          commune: "Bab Ezzouar",
+          deliveryType: "desk",
+        }),
+      ).resolves.toEqual({
+        price: 450,
+        deliveryType: "desk",
+        territoryName: "Alger",
+        territoryLevel: "wilaya",
+      });
+      expect(calls.some((call) => call.url.includes("/rates/commune-bab"))).toBe(true);
+      expect(calls.some((call) => call.url.includes("/rates/wilaya-alger"))).toBe(true);
+    });
+
+    it("quotes the wilaya rate directly when no commune is given", async () => {
+      const { calls, fetchImpl } = rateFetch({
+        "wilaya-alger": {
+          toTerritoryId: "wilaya-alger",
+          toTerritoryName: "Alger",
+          toTerritoryLevel: "wilaya",
+          deliveryPrices: [{ deliveryType: "home", price: 700 }],
+        },
+      });
+
+      await expect(
+        zrexpressAdapter.quoteDelivery?.(ctx({ fetchImpl }), {
+          wilaya: "Alger",
+          deliveryType: "home",
+        }),
+      ).resolves.toMatchObject({ price: 700, deliveryType: "home" });
+      expect(calls.some((call) => call.url.includes("/rates/commune-bab"))).toBe(false);
+    });
+
+    it("fails with rateNotFound when no territory has a price for the delivery type", async () => {
+      const { fetchImpl } = rateFetch({
+        "wilaya-alger": {
+          toTerritoryId: "wilaya-alger",
+          toTerritoryName: "Alger",
+          toTerritoryLevel: "wilaya",
+          deliveryPrices: [{ deliveryType: "home", price: 700 }],
+        },
+      });
+
+      const error = await zrexpressAdapter
+        .quoteDelivery?.(ctx({ fetchImpl }), {
+          wilaya: "Alger",
+          commune: "Bab Ezzouar",
+          deliveryType: "desk",
+        })
+        .catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(CarrierHttpError);
+      expect((error as CarrierHttpError).messageKey).toBe("rateNotFound");
+    });
+
+    it("fails with territoryMissing for an unknown wilaya", async () => {
+      const { fetchImpl } = rateFetch({});
+      const error = await zrexpressAdapter
+        .quoteDelivery?.(ctx({ fetchImpl }), {
+          wilaya: "Wilaya inconnue",
+          deliveryType: "home",
+        })
+        .catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(CarrierHttpError);
+      expect((error as CarrierHttpError).messageKey).toBe("territoryMissing");
+    });
   });
 
   it("maps only documented states and keeps unknown values with the raw value", () => {

@@ -509,6 +509,9 @@ export interface TranslationBundle {
     address: string;
     statusLabel: string;
     deliveryFee: string;
+    deliveryPriceFetching: string;
+    deliveryPriceAuto: string;
+    deliveryPriceFailed: string;
     sendToCarrier: string;
     sendTitle: string;
     sendHint: string;

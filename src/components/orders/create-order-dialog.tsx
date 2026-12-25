@@ -1,8 +1,11 @@
-import { useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useSaveOrder } from "@/hooks/use-data";
-import { CARRIERS, normalizeAlgerianPhone, WILAYAS } from "@/lib/coddz";
+import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { CARRIER_OPTIONS, CARRIERS, normalizeAlgerianPhone, WILAYAS } from "@/lib/coddz";
 import { algeriaDateISO } from "@/lib/utils";
 import { fieldClass } from "./field-classes";
 
@@ -10,12 +13,20 @@ const emptyForm = {
   name: "",
   phone: "",
   wilaya: "",
+  commune: "",
   product: "",
   amount: "",
+  deliveryPrice: "",
   carrier: "Yalidine",
   deliveryType: "home" as "home" | "stopdesk",
   notes: "",
 };
+
+interface CarrierRateResponse {
+  price?: number;
+  currency?: string;
+  delivery_type?: string;
+}
 
 export function CreateOrderDialog({
   dialogRef,
@@ -25,9 +36,75 @@ export function CreateOrderDialog({
   onClose: () => void;
 }) {
   const { t, lang } = useLanguage();
+  const { storeId } = useAuth();
   const saveOrder = useSaveOrder();
   const [phoneError, setPhoneError] = useState("");
   const [form, setForm] = useState({ ...emptyForm });
+  const [communeForRate, setCommuneForRate] = useState("");
+
+  const { data: connectedKeys = [] } = useQuery({
+    queryKey: ["carrier_connections_keys", storeId],
+    enabled: Boolean(storeId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("carrier_connections")
+        .select("carrier")
+        .eq("store_id", storeId!)
+        .eq("status", "active");
+      if (error) throw error;
+      return (data ?? []).map((row) => String(row.carrier));
+    },
+  });
+  const connectedSignature = connectedKeys.join(",");
+
+  useEffect(() => {
+    if (!connectedKeys.length) return;
+    setForm((prev) => {
+      const currentKey = CARRIER_OPTIONS.find((option) => option.name === prev.carrier)?.key;
+      if (currentKey && connectedKeys.includes(currentKey)) return prev;
+      const first = CARRIER_OPTIONS.find((option) => connectedKeys.includes(option.key));
+      return first ? { ...prev, carrier: first.name, deliveryPrice: "" } : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connectedSignature]);
+
+  // Only query the carrier once the commune stops changing so typing does not
+  // trigger one carrier API call per keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => setCommuneForRate(form.commune.trim()), 500);
+    return () => clearTimeout(timer);
+  }, [form.commune]);
+
+  const carrierKey = CARRIER_OPTIONS.find((option) => option.name === form.carrier)?.key ?? "";
+  const carrierConnected = Boolean(carrierKey && connectedKeys.includes(carrierKey));
+  const canQuote = Boolean(storeId && carrierConnected && form.wilaya);
+
+  const rateQuery = useQuery({
+    queryKey: ["carrier_rate", storeId, carrierKey, form.wilaya, form.deliveryType, communeForRate],
+    enabled: canQuote,
+    retry: false,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("carrier-rate", {
+        body: {
+          store_id: storeId,
+          carrier: carrierKey,
+          wilaya: form.wilaya,
+          commune: communeForRate || null,
+          delivery_type: form.deliveryType,
+        },
+      });
+      if (error) throw error;
+      return data as CarrierRateResponse;
+    },
+  });
+
+  useEffect(() => {
+    const price = rateQuery.data?.price;
+    if (typeof price !== "number" || !Number.isFinite(price)) return;
+    setForm((prev) => ({ ...prev, deliveryPrice: String(Math.round(price)) }));
+  }, [rateQuery.data]);
 
   const handleCreate = async () => {
     if (!form.name.trim()) {
@@ -40,13 +117,16 @@ export function CreateOrderDialog({
       return;
     }
     setPhoneError("");
+    const commune = form.commune.trim();
     try {
       await saveOrder.mutateAsync({
         name: form.name.trim(),
         phone,
         wilaya: form.wilaya,
+        ...(commune ? { commune } : {}),
         product: form.product,
         amount: Number(form.amount) || 0,
+        delivery_price: Number(form.deliveryPrice) || 0,
         carrier: form.carrier,
         delivery_type: form.deliveryType,
         status: "new",
@@ -129,7 +209,9 @@ export function CreateOrderDialog({
               <select
                 className={fieldClass}
                 value={form.wilaya}
-                onChange={(event) => setForm({ ...form, wilaya: event.target.value })}
+                onChange={(event) =>
+                  setForm((prev) => ({ ...prev, wilaya: event.target.value, deliveryPrice: "" }))
+                }
               >
                 <option value="">{t.orders.allWilayas}</option>
                 {WILAYAS.map((wilaya) => (
@@ -141,12 +223,31 @@ export function CreateOrderDialog({
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
+                {t.orders.commune}
+              </span>
+              <input
+                className={fieldClass}
+                placeholder={t.orders.commune}
+                value={form.commune}
+                onChange={(event) => setForm((prev) => ({ ...prev, commune: event.target.value }))}
+              />
+            </label>
+          </div>
+          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
                 {t.orders.carrier}
               </span>
               <select
                 className={fieldClass}
                 value={form.carrier}
-                onChange={(event) => setForm({ ...form, carrier: event.target.value })}
+                onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    carrier: event.target.value,
+                    deliveryPrice: "",
+                  }))
+                }
               >
                 {CARRIERS.map((carrier) => (
                   <option key={carrier} value={carrier}>
@@ -155,34 +256,38 @@ export function CreateOrderDialog({
                 ))}
               </select>
             </label>
-          </div>
-          <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-on-surface-variant">
-              {lang === "ar"
-                ? "نوع التوصيل"
-                : lang === "fr"
-                  ? "Type de livraison"
-                  : "Delivery type"}
-            </span>
-            <select
-              className={fieldClass}
-              value={form.deliveryType}
-              onChange={(event) =>
-                setForm({ ...form, deliveryType: event.target.value as "home" | "stopdesk" })
-              }
-            >
-              <option value="home">
-                {lang === "ar" ? "إلى المنزل" : lang === "fr" ? "Domicile" : "Home delivery"}
-              </option>
-              <option value="stopdesk">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
                 {lang === "ar"
-                  ? "مكتب (Stop Desk)"
+                  ? "نوع التوصيل"
                   : lang === "fr"
-                    ? "Bureau (Stop Desk)"
-                    : "Stop desk"}
-              </option>
-            </select>
-          </label>
+                    ? "Type de livraison"
+                    : "Delivery type"}
+              </span>
+              <select
+                className={fieldClass}
+                value={form.deliveryType}
+                onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    deliveryType: event.target.value as "home" | "stopdesk",
+                    deliveryPrice: "",
+                  }))
+                }
+              >
+                <option value="home">
+                  {lang === "ar" ? "إلى المنزل" : lang === "fr" ? "Domicile" : "Home delivery"}
+                </option>
+                <option value="stopdesk">
+                  {lang === "ar"
+                    ? "مكتب (Stop Desk)"
+                    : lang === "fr"
+                      ? "Bureau (Stop Desk)"
+                      : "Stop desk"}
+                </option>
+              </select>
+            </label>
+          </div>
           <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
@@ -209,6 +314,36 @@ export function CreateOrderDialog({
               />
             </label>
           </div>
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.orders.deliveryFee}
+            </span>
+            <input
+              type="number"
+              min="0"
+              className={fieldClass}
+              placeholder="0"
+              value={form.deliveryPrice}
+              onChange={(event) =>
+                setForm((prev) => ({ ...prev, deliveryPrice: event.target.value }))
+              }
+            />
+            {canQuote && rateQuery.isFetching && (
+              <span className="font-body text-label-sm text-on-surface-variant">
+                {t.orders.deliveryPriceFetching.replace("{carrier}", form.carrier)}
+              </span>
+            )}
+            {canQuote && !rateQuery.isFetching && rateQuery.isError && (
+              <span className="font-body text-label-sm text-error">
+                {t.orders.deliveryPriceFailed.replace("{carrier}", form.carrier)}
+              </span>
+            )}
+            {canQuote && !rateQuery.isFetching && rateQuery.data && (
+              <span className="font-body text-label-sm text-success">
+                {t.orders.deliveryPriceAuto.replace("{carrier}", form.carrier)}
+              </span>
+            )}
+          </label>
           <label className="flex flex-col gap-1">
             <span className="font-body text-label-md text-on-surface-variant">
               {t.orders.notes}
