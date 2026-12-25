@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -109,13 +108,13 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
     queryKey: ["carrier_connections_keys", storeId],
     enabled: Boolean(storeId),
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("carrier_connections")
         .select("carrier")
         .eq("store_id", storeId!)
         .eq("status", "active");
       if (error) throw error;
-      return (data ?? []).map((r: any) => String(r.carrier));
+      return (data ?? []).map((r) => String(r.carrier));
     },
   });
   const carrierOptions = Object.entries(CARRIER_LABELS).filter(([key]) =>

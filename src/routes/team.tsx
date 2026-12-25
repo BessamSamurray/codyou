@@ -84,7 +84,7 @@ export function TeamPage() {
     queryKey: ["team_orders", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("orders")
         .select("assigned_to, status")
         .eq("store_id", storeId!);
@@ -94,7 +94,7 @@ export function TeamPage() {
   });
 
   const confirmationsByUser = new Map<string, number>();
-  for (const o of orders as any[]) {
+  for (const o of orders) {
     if (
       o.assigned_to &&
       (o.status === "confirmed" || o.status === "shipped" || o.status === "delivered")

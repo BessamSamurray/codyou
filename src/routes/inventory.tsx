@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useDeferredValue, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
+import type { Product } from "@/lib/domain";
 
 export const Route = createFileRoute("/inventory")({
   component: () => (
@@ -20,8 +20,8 @@ export const Route = createFileRoute("/inventory")({
   head: () => ({ meta: [{ title: "Inventory — COD YOU" }] }),
 });
 
-function lowThreshold(product: any) {
-  const value = Number(product?.lowStockThreshold ?? 5);
+function lowThreshold(product: Pick<Product, "lowStockThreshold">) {
+  const value = Number(product.lowStockThreshold ?? 5);
   return Number.isFinite(value) && value > 0 ? value : 5;
 }
 
@@ -75,7 +75,7 @@ function InventoryPage() {
   } = useStockMovements();
   const adjustStock = useAdjustStock();
   const [adjustOpen, setAdjustOpen] = useState(false);
-  const [adjustProduct, setAdjustProduct] = useState<any>(null);
+  const [adjustProduct, setAdjustProduct] = useState<Product | null>(null);
   const [adjustDelta, setAdjustDelta] = useState("");
   const [adjustReason, setAdjustReason] = useState("");
   const adjustDialogRef = useModalA11y<HTMLDivElement>(adjustOpen && Boolean(adjustProduct), () =>
@@ -84,16 +84,14 @@ function InventoryPage() {
 
   const total = productStats?.total ?? products.length;
   const low =
-    productStats?.low ??
-    products.filter((p: any) => p.stock > 0 && p.stock <= lowThreshold(p)).length;
-  const out = productStats?.out ?? products.filter((p: any) => p.stock <= 0).length;
+    productStats?.low ?? products.filter((p) => p.stock > 0 && p.stock <= lowThreshold(p)).length;
+  const out = productStats?.out ?? products.filter((p) => p.stock <= 0).length;
   const stockValue =
-    productStats?.stockValue ??
-    products.reduce((sum: number, p: any) => sum + p.price * p.stock, 0);
+    productStats?.stockValue ?? products.reduce((sum, p) => sum + p.price * p.stock, 0);
 
   // Search + out-of-stock are server-side; low applies the exact per-product
   // threshold on top of the server-side stock>0 narrowing.
-  const filtered = products.filter((p: any) => {
+  const filtered = products.filter((p) => {
     if (filter === "low" && !(p.stock > 0 && p.stock <= lowThreshold(p))) return false;
     return true;
   });
@@ -114,8 +112,8 @@ function InventoryPage() {
       setAdjustDelta("");
       setAdjustReason("");
       setAdjustProduct(null);
-    } catch (e: any) {
-      toast.error(e?.message ?? t.inventory.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.inventory.error);
     }
   };
 
@@ -321,7 +319,7 @@ function InventoryPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {filtered.map((product: any, index: number) => {
+                    {filtered.map((product, index) => {
                       const threshold = lowThreshold(product);
                       const status = statusFor(product.stock, threshold, t.inventory);
                       return (
@@ -441,8 +439,8 @@ function InventoryPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {movements.map((m: any) => {
-                    const prod = products.find((p: any) => p.id === m.product_id);
+                  {movements.map((m) => {
+                    const prod = products.find((p) => p.id === m.product_id);
                     return (
                       <tr key={m.id}>
                         <td className="px-4 py-3.5 font-body text-body-md text-on-surface">

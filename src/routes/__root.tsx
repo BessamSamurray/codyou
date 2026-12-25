@@ -238,8 +238,7 @@ function RootComponent() {
       // Fill profile display_name from metadata if empty (once)
       if (user) {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const { data: profile } = await (supabase as any)
+          const { data: profile } = await supabase
             .from("profiles")
             .select("display_name")
             .eq("id", user.id)
@@ -252,8 +251,7 @@ function RootComponent() {
                 ? String(meta["name"])
                 : null;
             if (displayName) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              await (supabase as any)
+              await supabase
                 .from("profiles")
                 .update({ display_name: displayName })
                 .eq("id", user.id);
@@ -269,29 +267,30 @@ function RootComponent() {
         const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
         const storeName = meta["store_name"] ? String(meta["store_name"]) : null;
         const wilaya = meta["wilaya"] ? String(meta["wilaya"]) : null;
+        const activeStoreId = active.storeId;
         const carriers = Array.isArray(meta["carriers"]) ? (meta["carriers"] as string[]) : [];
         const currentWilaya = ownedStore.wilaya ?? null;
         const currentName = ownedStore.name ?? null;
         if ((!currentWilaya && wilaya) || (!currentName && storeName)) {
           await supabase
             .from("stores")
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            .update({ name: storeName ?? undefined, wilaya: wilaya ?? undefined } as any)
+            .update({
+              ...(storeName ? { name: storeName } : {}),
+              ...(wilaya ? { wilaya } : {}),
+            })
             .eq("id", active.storeId);
         }
         if (carriers.length) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const { data: existing } = await (supabase as any)
+          const { data: existing } = await supabase
             .from("store_delivery_companies")
             .select("company")
             .eq("store_id", active.storeId);
           const existingSet = new Set((existing ?? []).map((r: { company: string }) => r.company));
           const toInsert = carriers
             .filter((c) => !existingSet.has(c))
-            .map((c) => ({ store_id: active.storeId, company: c }));
+            .map((c) => ({ store_id: activeStoreId, company: c }));
           if (toInsert.length) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            await (supabase as any).from("store_delivery_companies").insert(toInsert);
+            await supabase.from("store_delivery_companies").insert(toInsert);
           }
         }
       }

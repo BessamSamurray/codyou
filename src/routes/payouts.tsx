@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
-import { formatDA, type Lang3 } from "@/lib/coddz";
+import { formatDA } from "@/lib/coddz";
 import { useAuth } from "@/lib/auth-context";
 import { useShipments, usePayouts, useRecordPayout, useDeletePayout } from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
@@ -138,8 +138,8 @@ function PayoutsPage() {
       });
       toast.success(t.payouts.created);
       setOpen(false);
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -148,8 +148,8 @@ function PayoutsPage() {
     try {
       await deletePayout.mutateAsync(id);
       toast.success(t.payouts.deleted);
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -163,7 +163,7 @@ function PayoutsPage() {
         t.payouts.date,
         t.payouts.note,
       ],
-      ...payouts.map((p: any) => {
+      ...payouts.map((p) => {
         const exp = payoutExpected(String(p.id), shipments);
         return [
           p.carrier,
@@ -287,7 +287,7 @@ function PayoutsPage() {
           ) : (
             <>
               <div className="flex flex-col gap-gutter-md md:hidden">
-                {awaiting.map((s: any) => (
+                {awaiting.map((s) => (
                   <article
                     key={String(s.id)}
                     className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
@@ -345,7 +345,7 @@ function PayoutsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {awaiting.map((s: any) => (
+                    {awaiting.map((s) => (
                       <tr key={String(s.id)}>
                         <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
                           <span className="flex items-center gap-2">
@@ -395,7 +395,7 @@ function PayoutsPage() {
           ) : (
             <>
               <div className="flex flex-col gap-gutter-md md:hidden">
-                {payouts.map((p: any) => {
+                {payouts.map((p) => {
                   const exp = payoutExpected(String(p.id), shipments);
                   const diff = exp - Number(p.amount ?? 0);
                   return (
@@ -482,7 +482,7 @@ function PayoutsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {payouts.map((p: any) => {
+                    {payouts.map((p) => {
                       const exp = payoutExpected(String(p.id), shipments);
                       const diff = exp - Number(p.amount ?? 0);
                       return (
@@ -556,7 +556,7 @@ function PayoutsPage() {
                     <option value="">{t.payouts.selectCarrier}</option>
                     {carriers.map((c) => (
                       <option key={c.carrier} value={c.carrier}>
-                        {`${c.carrier} (${c.count}) — ${formatDA(c.total, (lang as Lang3) || "ar")}`}
+                        {`${c.carrier} (${c.count}) — ${formatDA(c.total, lang || "ar")}`}
                       </option>
                     ))}
                   </select>
@@ -568,7 +568,7 @@ function PayoutsPage() {
                       {t.payouts.covers.replace("{count}", String(selected.size))}
                     </legend>
                     <div className="max-h-48 overflow-y-auto">
-                      {carrierShipments.map((s: any) => (
+                      {carrierShipments.map((s) => (
                         <label
                           key={String(s.id)}
                           className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-surface-container-low"

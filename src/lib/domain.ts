@@ -46,6 +46,30 @@ export interface Order {
   created_at?: string;
 }
 
+/** Minimal shipment fields used by dashboard and notification summaries. */
+export interface ShipmentSummary {
+  carrier?: string | null;
+  status?: string | null;
+  collected?: boolean | null;
+  cod_amount?: number | string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface OrderEventSummary {
+  id?: string | null;
+  order_id?: string | null;
+  user_id?: string | null;
+  type?: string | null;
+  to_status?: string | null;
+  created_at?: string | null;
+}
+
+export interface ProfileSummary {
+  id: string;
+  display_name?: string | null;
+}
+
 export function rowToProduct(row: {
   id: string;
   store_id: string | null;
@@ -154,7 +178,7 @@ export function rowToOrder(row: {
       (typeof p["tracking_number"] === "string" ? p["tracking_number"] : null),
     date: String(p["date"] || dateValue.slice(0, 10) || algeriaDateISO()),
     source: row.source ?? String(p["source"] ?? "manual"),
-    flags: (row.flags as any) ?? (p["flags"] as any) ?? null,
+    flags: (row.flags as Order["flags"]) ?? (p["flags"] as Order["flags"]) ?? null,
     created_at: row.created_at,
   };
   const notes = row.notes ?? p["notes"];

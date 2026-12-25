@@ -1,5 +1,5 @@
 import { ORDER_STATUSES, type OrderStatus } from "./coddz";
-import type { Order, Product } from "./domain";
+import type { Order, OrderEventSummary, Product, ProfileSummary, ShipmentSummary } from "./domain";
 import type { TranslationBundle } from "./i18n";
 
 export type MorningCopy = TranslationBundle["dashboard"]["morning"];
@@ -94,12 +94,31 @@ export function getPreviousStatsRange(period: DashboardPeriod, now: Date): DateR
   return { from: dateKey(from), to: dateKey(to) };
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function statsNumber(stats: unknown, key: string): number {
+  const value = Number(asRecord(stats)[key] ?? 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
 export function getStatusCounts(stats: unknown): Record<OrderStatus, number> {
-  const source = ((stats as any)?.orders_by_status ?? {}) as Record<string, unknown>;
+  const source = asRecord(asRecord(stats)["orders_by_status"]);
   const counts = {} as Record<OrderStatus, number>;
   for (const status of ORDER_STATUSES) {
     const value = Number(source[status] ?? 0);
     counts[status] = Number.isFinite(value) ? value : 0;
+  }
+  return counts;
+}
+
+export function countOrderStatuses(orders: Order[]): Record<OrderStatus, number> {
+  const counts = getStatusCounts(null);
+  for (const order of orders) {
+    if (order.status in counts) counts[order.status] += 1;
   }
   return counts;
 }
@@ -235,8 +254,8 @@ export function buildDailySeries(
   now: Date,
 ): DailyPoint[] {
   const count = Math.max(1, days);
-  const revenue = Number((stats as any)?.revenue ?? 0);
-  const netProfit = Number((stats as any)?.net_profit ?? 0);
+  const revenue = statsNumber(stats, "revenue");
+  const netProfit = statsNumber(stats, "net_profit");
   const profitRatio = revenue > 0 ? Math.min(1, Math.max(0, netProfit / revenue)) : 0;
   const start = shiftDays(startOfDay(now), -(count - 1));
   const buckets = new Map<
@@ -289,7 +308,7 @@ export function buildDailySeries(
   }));
 }
 
-export function buildCollection(orders: Order[], shipments: any[]): CollectionSummary {
+export function buildCollection(orders: Order[], shipments: ShipmentSummary[]): CollectionSummary {
   let collected = 0;
   let pending = 0;
   const carrierMap = new Map<string, number>();
@@ -381,9 +400,9 @@ export function buildActivities({
   now,
 }: {
   orders: Order[];
-  events: any[];
-  shipments: any[];
-  profiles: any[];
+  events: OrderEventSummary[];
+  shipments: ShipmentSummary[];
+  profiles: ProfileSummary[];
   copy: MorningCopy;
   now: Date;
 }): ActivityItem[] {

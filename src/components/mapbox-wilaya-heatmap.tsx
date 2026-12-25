@@ -280,8 +280,8 @@ export function MapboxWilayaHeatmap({
         });
 
         map.on("click", "wilaya-points", (e) => {
-          const feature = (e as any).features?.[0];
-          if (!feature) return;
+          const feature = e.features?.[0];
+          if (!feature || !("properties" in feature)) return;
           const props = feature.properties as Record<string, unknown> | null;
           const code = props ? String(props["code"]) : "";
           const point = points.find((p) => p.code === code);
@@ -317,7 +317,7 @@ export function MapboxWilayaHeatmap({
         });
       });
 
-      map.on("error", (e: any) => {
+      map.on("error", (e) => {
         setError(e?.error?.message ?? "Mapbox error");
         console.error("Mapbox error:", e);
       });

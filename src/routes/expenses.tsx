@@ -32,8 +32,8 @@ function ExpensesPage() {
   const [note, setNote] = useState("");
   const [platform, setPlatform] = useState("Facebook");
 
-  const totalExpenses = expenses.reduce((s: number, e: any) => s + Number(e.amount), 0);
-  const totalAds = adspend.reduce((s: number, a: any) => s + Number(a.amount), 0);
+  const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount), 0);
+  const totalAds = adspend.reduce((s, a) => s + Number(a.amount), 0);
 
   const handleAddExpense = async () => {
     const a = Number(amount);
@@ -46,8 +46,8 @@ function ExpensesPage() {
       toast.success(t.expenses.added);
       setAmount("");
       setNote("");
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -61,8 +61,8 @@ function ExpensesPage() {
       await addAdSpend.mutateAsync({ amount: a, platform });
       toast.success(t.expenses.added);
       setAmount("");
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -195,7 +195,7 @@ function ExpensesPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {expenses.map((e: any) => (
+                    {expenses.map((e) => (
                       <tr key={e.id}>
                         <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
                           <Money value={Number(e.amount)} />
@@ -277,7 +277,7 @@ function ExpensesPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
-                    {adspend.map((a: any) => (
+                    {adspend.map((a) => (
                       <tr key={a.id}>
                         <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
                           <Money value={Number(a.amount)} />

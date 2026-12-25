@@ -110,9 +110,9 @@ function CustomersPage() {
   });
 
   const handleBlacklist = async () => {
-    if (!selectedCustomer) return;
+    if (!selectedCustomer || !storeId) return;
     try {
-      const { error } = await (supabase as any).from("blacklist").insert({
+      const { error } = await supabase.from("blacklist").insert({
         store_id: storeId,
         phone: selectedCustomer.phone,
         reason: blacklistReason || null,
@@ -122,8 +122,8 @@ function CustomersPage() {
       toast.success(t.customers.blacklistAdded);
       setShowBlacklist(false);
       setBlacklistReason("");
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -291,7 +291,7 @@ function CustomersPage() {
                             {c.name || c.phone}
                           </h3>
                           <span className="shrink-0 rounded-full bg-surface-container-low px-2 py-0.5 font-body text-label-sm text-on-surface-variant">
-                            {wilayaLabel(c.wilaya, lang as any)}
+                            {wilayaLabel(c.wilaya, lang)}
                           </span>
                         </div>
                         <span

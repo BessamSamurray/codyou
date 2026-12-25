@@ -50,23 +50,29 @@ function HealthPage() {
         });
       }
 
-      try {
-        const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
-          _store_id: storeId,
-          _from: null,
-          _to: null,
-        });
-        results.push({
-          label: "Dashboard stats RPC",
-          status: error ? "error" : "ok",
-          detail: error ? error.message : "RPC responded successfully",
-        });
-      } catch (error) {
+      if (!storeId) {
         results.push({
           label: "Dashboard stats RPC",
           status: "error",
-          detail: error instanceof Error ? error.message : "Unknown error",
+          detail: "No active store",
         });
+      } else {
+        try {
+          const { error } = await supabase.rpc("get_dashboard_stats", {
+            _store_id: storeId,
+          });
+          results.push({
+            label: "Dashboard stats RPC",
+            status: error ? "error" : "ok",
+            detail: error ? error.message : "RPC responded successfully",
+          });
+        } catch (error) {
+          results.push({
+            label: "Dashboard stats RPC",
+            status: "error",
+            detail: error instanceof Error ? error.message : "Unknown error",
+          });
+        }
       }
 
       try {

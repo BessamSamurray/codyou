@@ -12,6 +12,7 @@ import { Money } from "@/components/money";
 import { isUuid } from "@/lib/utils";
 import { functionErrorMessage } from "@/lib/carrier-errors";
 import { carrierLogoUrl } from "@/lib/coddz";
+import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/delivery")({
   component: () => (
@@ -214,7 +215,7 @@ const normalizeCarrier = (value: string) =>
  * Shipments store the carrier as a key ("zrexpress") or a display name
  * ("ZR Express"), so match both against each carrier's key and name.
  */
-function shipmentsForCarrier(rows: any[], name: string): any[] {
+function shipmentsForCarrier<T extends { carrier: string | null }>(rows: T[], name: string): T[] {
   const aliases = [name, carrierKeyForName(name)].map(normalizeCarrier).filter(Boolean);
   return rows.filter((s) => {
     const carrier = normalizeCarrier(String(s.carrier ?? ""));
@@ -233,11 +234,11 @@ function DeliveryPage() {
     queryKey: ["shipments", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const all: any[] = [];
+      const all: Database["public"]["Tables"]["shipments"]["Row"][] = [];
       let offset = 0;
       const pageSize = 500;
       for (;;) {
-        const { data, error } = await (supabase as any)
+        const { data, error } = await supabase
           .from("shipments")
           .select("*")
           .eq("store_id", storeId!)
@@ -256,19 +257,19 @@ function DeliveryPage() {
     queryKey: ["store_carriers", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("store_delivery_companies")
         .select("company")
         .eq("store_id", storeId!);
       if (error) throw error;
-      return (data ?? []).map((r: any) => String(r.company).toLowerCase());
+      return (data ?? []).map((r) => String(r.company).toLowerCase());
     },
   });
   const { data: zrConnection } = useQuery({
     queryKey: ["zr_connection", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("carrier_connections")
         .select("status")
         .eq("store_id", storeId!)
@@ -283,13 +284,13 @@ function DeliveryPage() {
     queryKey: ["carrier_connections_keys", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("carrier_connections")
         .select("carrier")
         .eq("store_id", storeId!)
         .eq("status", "active");
       if (error) throw error;
-      return (data ?? []).map((r: any) => String(r.carrier));
+      return (data ?? []).map((r) => String(r.carrier));
     },
   });
 
@@ -374,7 +375,7 @@ function DeliveryPage() {
   };
 
   const statsFor = (name: string) => {
-    const rows = shipmentsForCarrier(shipments as any[], name);
+    const rows = shipmentsForCarrier(shipments, name);
     const total = rows.length;
     const delivered = rows.filter((s) => s.status === "delivered" || s.collected === true).length;
     const rate = total ? Math.round((delivered / total) * 100) : 0;
@@ -412,7 +413,7 @@ function DeliveryPage() {
     .slice()
     .sort((a, b) => Number(b.total > 0) - Number(a.total > 0));
 
-  const hasData = (shipments as any[]).length > 0;
+  const hasData = shipments.length > 0;
   const zrConnected = zrConnection?.status === "active";
 
   return (

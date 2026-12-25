@@ -36,6 +36,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
+import { asJsonObject } from "@/hooks/data/shared";
 import { SendOrderDialog } from "@/components/send-order-dialog";
 import { CarrierSendButton } from "@/components/carrier-send-button";
 import type { Order } from "@/lib/domain";
@@ -226,8 +227,8 @@ function OrdersPage() {
       if (eventError) toast.warning(eventError.message ?? t.common.eventLogError);
       qc.invalidateQueries({ queryKey: ["orders", storeId] });
       toast.success(t.orders.wilayaUpdated);
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     } finally {
       setSavingWilaya(false);
     }
@@ -1577,7 +1578,7 @@ function OrdersPage() {
                               .eq("store_id", storeId!)
                               .single();
                             const pl = {
-                              ...((cur?.payload as Record<string, unknown>) ?? {}),
+                              ...asJsonObject(cur?.payload),
                               notes: notesDraft,
                             };
                             const { error } = await supabase
@@ -1588,8 +1589,8 @@ function OrdersPage() {
                             if (error) throw error;
                             qc.invalidateQueries({ queryKey: ["orders", storeId] });
                             toast.success(t.orders.notesSaved);
-                          } catch (e: any) {
-                            toast.error(e?.message ?? t.common.error);
+                          } catch (e) {
+                            toast.error(e instanceof Error ? e.message : t.common.error);
                           }
                         }}
                         className="mt-2 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary"

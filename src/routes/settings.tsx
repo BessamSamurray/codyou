@@ -307,10 +307,10 @@ function SettingsPage() {
       const { error } = await supabase
         .from("stores")
         .update({
-          name: name.trim() || storeName,
-          wilaya: wilaya || storeWilaya,
+          name: name.trim() || storeName || "",
+          wilaya: wilaya || storeWilaya || null,
           phone: phone.trim() || null,
-        } as any)
+        })
         .eq("id", storeId);
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["store", storeId] });

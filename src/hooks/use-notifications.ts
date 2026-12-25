@@ -130,9 +130,9 @@ export function useNotifications() {
   const alerts = useMemo<NotificationAlert[]>(
     () =>
       buildNotificationAlerts({
-        orders: orders as any,
-        shipments: shipments as any[],
-        products: products as any,
+        orders,
+        shipments,
+        products,
         copy,
         lang,
       }),

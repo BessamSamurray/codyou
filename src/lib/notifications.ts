@@ -1,6 +1,6 @@
 import { formatDA } from "@/lib/coddz";
-import { getStatusCounts } from "@/lib/dashboard-morning";
-import type { Order, Product } from "@/lib/domain";
+import { countOrderStatuses } from "@/lib/dashboard-morning";
+import type { Order, Product, ShipmentSummary } from "@/lib/domain";
 
 export type NotificationSeverity = "error" | "warning" | "info";
 
@@ -39,14 +39,14 @@ function daysSince(iso: unknown): number {
 
 export function buildNotificationAlerts(args: {
   orders: Order[];
-  shipments: any[];
+  shipments: ShipmentSummary[];
   products: Product[];
   copy: NotificationCopy;
   lang: "ar" | "fr" | "en";
 }): NotificationAlert[] {
   const { orders, shipments, products, copy, lang } = args;
   const items: NotificationAlert[] = [];
-  const flowCounts = getStatusCounts(orders as any);
+  const flowCounts = countOrderStatuses(orders);
 
   if (flowCounts.new > 0) {
     items.push({
@@ -114,7 +114,7 @@ export function buildNotificationAlerts(args: {
     });
   }
 
-  const outOfStock = products.filter((p: any) => Number(p.stock ?? 0) <= 0);
+  const outOfStock = products.filter((p) => Number(p.stock ?? 0) <= 0);
   if (outOfStock.length > 0) {
     items.push({
       id: "out-of-stock",
@@ -127,7 +127,7 @@ export function buildNotificationAlerts(args: {
     });
   }
 
-  const lowStock = products.filter((p: any) => {
+  const lowStock = products.filter((p) => {
     const stock = Number(p.stock ?? 0);
     const threshold = Number(p.lowStockThreshold ?? 5);
     return stock > 0 && stock <= threshold;

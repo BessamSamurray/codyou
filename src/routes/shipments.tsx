@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -40,7 +39,17 @@ const STATUS_CLASS: Record<string, string> = {
 function ShipmentsPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
-  const statusLabel = (s: string) => (t.shipments as any)[s] ?? s;
+  const statusLabel = (s: string) => {
+    const labels: Record<string, string> = {
+      pending: t.shipments.pending,
+      shipped: t.shipments.shipped,
+      in_transit: t.shipments.inTransit,
+      delivered: t.shipments.delivered,
+      returned: t.shipments.returned,
+      canceled: t.shipments.canceled,
+    };
+    return labels[s] ?? s;
+  };
   const { data: shipments = [], isLoading } = useShipments();
   const { data: ordersData } = useOrdersByStatus(["new", "confirmed"]);
   const orders = ordersData ?? [];
@@ -117,13 +126,13 @@ function ShipmentsPage() {
     persistViews(savedViews.filter((v) => v.id !== id));
   };
 
-  const isStuck = (s: any) => {
+  const isStuck = (s: { status: string; created_at: string }) => {
     if (["delivered", "returned", "canceled"].includes(String(s.status))) return false;
     const created = new Date(String(s.created_at ?? "")).getTime();
     if (!Number.isFinite(created)) return false;
     return Date.now() - created > 48 * 60 * 60 * 1000;
   };
-  const filteredShipments = shipments.filter((s: any) => {
+  const filteredShipments = shipments.filter((s) => {
     if (filter === "all") return true;
     if (filter === "stuck") return isStuck(s);
     if (filter === "collected") return Boolean(s.collected);
@@ -147,7 +156,7 @@ function ShipmentsPage() {
         t.shipments.cod,
         t.shipments.status,
       ],
-      ...shipments.map((s: any) => [
+      ...shipments.map((s) => [
         s.order_id,
         s.carrier,
         s.tracking_number ?? "",
@@ -191,8 +200,8 @@ function ShipmentsPage() {
       setOrderId("");
       setTracking("");
       setCod("");
-    } catch (e: any) {
-      toast.error(e?.message ?? t.common.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -309,7 +318,7 @@ function ShipmentsPage() {
         ) : (
           <>
             <div className="flex flex-col gap-gutter-md md:hidden">
-              {filteredShipments.map((s: any) => (
+              {filteredShipments.map((s) => (
                 <article
                   key={s.id}
                   className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
@@ -430,7 +439,7 @@ function ShipmentsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {filteredShipments.map((s: any) => (
+                  {filteredShipments.map((s) => (
                     <tr key={s.id}>
                       <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">
                         #{s.order_id?.slice(0, 8)}

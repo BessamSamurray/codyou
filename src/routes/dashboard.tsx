@@ -38,7 +38,7 @@ import {
   wilayaLabel,
   type OrderStatus,
 } from "@/lib/coddz";
-import type { Order, Product } from "@/lib/domain";
+import type { Order, Product, ShipmentSummary } from "@/lib/domain";
 import { computeDashboardKpis } from "@/lib/kpi";
 import { renderWhatsAppTemplate, type WhatsAppTemplates } from "@/lib/whatsapp-templates";
 import {
@@ -320,7 +320,7 @@ export function WelcomeChecklist({
     queryKey: ["store_carriers", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("store_delivery_companies")
         .select("company")
         .eq("store_id", storeId!);
@@ -333,7 +333,7 @@ export function WelcomeChecklist({
     queryKey: ["user_roles", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("user_roles")
         .select("id")
         .eq("store_id", storeId!);
@@ -347,7 +347,7 @@ export function WelcomeChecklist({
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("shipments")
         .select("id")
         .eq("store_id", storeId!)
@@ -941,13 +941,12 @@ function DashboardPage() {
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+      if (!storeId) throw new Error("No store");
+      const { data, error } = await supabase.rpc("get_dashboard_stats", {
         _store_id: storeId,
-        _from: null,
-        _to: null,
       });
       if (error) throw error;
-      return Array.isArray(data) ? data[0] : data;
+      return data?.[0] ?? null;
     },
   });
 
@@ -960,13 +959,14 @@ function DashboardPage() {
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+      if (!storeId) throw new Error("No store");
+      const { data, error } = await supabase.rpc("get_dashboard_stats", {
         _store_id: storeId,
         _from: currentRange.from,
         _to: currentRange.to,
       });
       if (error) throw error;
-      return Array.isArray(data) ? data[0] : data;
+      return data?.[0] ?? null;
     },
   });
 
@@ -976,13 +976,14 @@ function DashboardPage() {
     queryKey: ["dashboard_stats", storeId, "current", todayRange.from, todayRange.to],
     enabled: !!storeId && summaryOpen && period !== "today",
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+      if (!storeId) throw new Error("No store");
+      const { data, error } = await supabase.rpc("get_dashboard_stats", {
         _store_id: storeId,
         _from: todayRange.from,
         _to: todayRange.to,
       });
       if (error) throw error;
-      return Array.isArray(data) ? data[0] : data;
+      return data?.[0] ?? null;
     },
   });
 
@@ -991,13 +992,14 @@ function DashboardPage() {
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+      if (!storeId) throw new Error("No store");
+      const { data, error } = await supabase.rpc("get_dashboard_stats", {
         _store_id: storeId,
         _from: previousRange.from,
         _to: previousRange.to,
       });
       if (error) throw error;
-      return Array.isArray(data) ? data[0] : data;
+      return data?.[0] ?? null;
     },
   });
 
@@ -1006,13 +1008,14 @@ function DashboardPage() {
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_dashboard_daily_series", {
+      if (!storeId) throw new Error("No store");
+      const { data, error } = await supabase.rpc("get_dashboard_daily_series", {
         _store_id: storeId,
         _from: chartRange.from,
         _to: chartRange.to,
       });
       if (error) throw error;
-      return Array.isArray(data) ? data : [];
+      return data ?? [];
     },
   });
 
@@ -1021,7 +1024,7 @@ function DashboardPage() {
     enabled: !!storeId,
     refetchInterval: STATS_REFETCH_MS,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("order_events")
         .select("id, order_id, type, to_status, user_id, created_at")
         .eq("store_id", storeId!)
@@ -1037,13 +1040,13 @@ function DashboardPage() {
     enabled: !!storeId,
     staleTime: 30_000,
     queryFn: async () => {
-      const all: any[] = [];
+      const all: ShipmentSummary[] = [];
       let offset = 0;
       const pageSize = 500;
       const maxRows = 200;
       const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
       for (;;) {
-        const { data, error } = await (supabase as any)
+        const { data, error } = await supabase
           .from("shipments")
           .select("carrier, cod_amount, collected, created_at, status")
           .eq("store_id", storeId!)
@@ -1065,10 +1068,7 @@ function DashboardPage() {
     enabled: !!storeId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("profiles")
-        .select("id, display_name")
-        .limit(50);
+      const { data, error } = await supabase.from("profiles").select("id, display_name").limit(50);
       if (error) throw error;
       return data ?? [];
     },
@@ -1079,7 +1079,7 @@ function DashboardPage() {
     enabled: !!storeId && !!user?.id,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("profiles")
         .select("display_name")
         .eq("id", user!.id)
@@ -1148,7 +1148,7 @@ function DashboardPage() {
     0,
   );
   const returnedShipmentsCount = shipments.filter(
-    (shipment: any) => String(shipment.status) === "returned",
+    (shipment) => String(shipment.status) === "returned",
   ).length;
   const lowStockCount = products.filter(
     (product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5),
@@ -1163,7 +1163,7 @@ function DashboardPage() {
 
   const dailySeries = useMemo(
     () =>
-      (dailyRows ?? []).map((row: any) => {
+      (dailyRows ?? []).map((row) => {
         const date = new Date(`${row.day}T00:00:00`);
         const total = Number(row.total_orders ?? 0);
         const delivered = Number(row.delivered_count ?? 0);

@@ -12,6 +12,9 @@ import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { LocalDate } from "@/components/local-date";
 import { IntegrationsIllustration } from "@/components/integrations-illustration";
 import { IntegrationsAppIcon } from "@/components/integrations-app-icons";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { messageFromJson } from "@/lib/carrier-errors";
+import { asJsonObject } from "@/hooks/data/shared";
 
 export const Route = createFileRoute("/integrations")({
   component: () => (
@@ -60,6 +63,41 @@ function copy(text: string, t: T) {
   toast.success(t.integrations.copied);
 }
 
+async function readInvokeError(error: unknown, fallback: string): Promise<string> {
+  const ctx =
+    error && typeof error === "object" && "context" in error
+      ? (error as { context?: { clone?: () => Response } }).context
+      : undefined;
+  if (ctx?.clone) {
+    try {
+      const message = messageFromJson(await ctx.clone().json());
+      if (message) return message;
+    } catch {
+      // fall through to the generic message
+    }
+  }
+  return fallback;
+}
+
+function stringRecord(value: Json | undefined): Record<string, string> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const out: Record<string, string> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (typeof item === "string") out[key] = item;
+  }
+  return out;
+}
+
+function pickString(value: unknown, ...keys: string[]): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  for (const key of keys) {
+    const item = record[key];
+    if (typeof item === "string") return item;
+  }
+  return null;
+}
+
 /** Compact "4 minutes ago" style label for sync-status pills. */
 function relativeWhen(iso: string, lang: string): string {
   const then = new Date(iso).getTime();
@@ -80,14 +118,14 @@ function IntegrationsPage() {
     queryKey: ["user_role", storeId, user?.id],
     enabled: !!storeId && !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("user_roles")
         .select("role")
         .eq("store_id", storeId!)
         .eq("user_id", user!.id)
         .maybeSingle();
       if (error) throw error;
-      return (data as any)?.role ?? "agent";
+      return data?.role ?? "agent";
     },
   });
 
@@ -466,6 +504,22 @@ interface AirtableTableOption {
   fields?: Array<{ id: string; name: string; type?: string }>;
 }
 
+interface AirtableInvokeData {
+  bases?: AirtableBaseOption[];
+  tables?: AirtableTableOption[];
+  guessedByTable?: Record<string, Record<string, string>>;
+}
+
+interface SyncCounts {
+  created?: number;
+  duplicates?: number;
+  failed?: number;
+}
+
+interface MarketplaceImportResult extends SyncCounts {
+  skipped?: number;
+}
+
 function AirtableTab({ storeId }: { storeId: string }) {
   const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
@@ -484,17 +538,17 @@ function AirtableTab({ storeId }: { storeId: string }) {
     queryKey: ["airtable_connection", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("carrier_connections")
         .select("status, settings")
         .eq("store_id", storeId!)
         .eq("carrier", "airtable")
         .maybeSingle();
       if (error) throw error;
-      return data as { status: string; settings?: Record<string, unknown> } | null;
+      return data;
     },
   });
-  const settings = (connection?.settings ?? {}) as Record<string, any>;
+  const settings = asJsonObject(connection?.settings);
   const isConnected = connection?.status === "active";
 
   // Latest Airtable sync run (manual or the 10-minute auto-sync); airtable-sync
@@ -504,7 +558,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
     enabled: !!storeId && isConnected,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("carrier_logs")
         .select("status, message, created_at")
         .eq("store_id", storeId!)
@@ -513,40 +567,25 @@ function AirtableTab({ storeId }: { storeId: string }) {
         .order("created_at", { ascending: false })
         .limit(1);
       if (error) throw error;
-      const rows = data as Array<{
-        status: string;
-        message: string | null;
-        created_at: string;
-      }> | null;
-      return rows?.[0] ?? null;
+      return data?.[0] ?? null;
     },
   });
 
-  const readFunctionError = async (e: any): Promise<string> => {
-    try {
-      const ctx = e?.context;
-      if (ctx?.clone) {
-        const j = await ctx.clone().json();
-        if (typeof j?.error === "string" && j.error.trim()) return j.error;
-      }
-    } catch {
-      // fall through to the generic message
-    }
-    return t.integrations.error;
-  };
+  const readFunctionError = (e: unknown): Promise<string> =>
+    readInvokeError(e, t.integrations.error);
 
-  const showFunctionError = async (e: any) => {
+  const showFunctionError = async (e: unknown) => {
     const message = await readFunctionError(e);
     toast.error(message);
     return message;
   };
 
-  const invoke = async (body: Record<string, unknown>) => {
+  const invoke = async (body: Record<string, unknown>): Promise<AirtableInvokeData> => {
     const { data, error } = await supabase.functions.invoke("airtable-connect", {
       body: { store_id: storeId, token: token.trim() || undefined, ...body },
     });
     if (error) throw error;
-    return data as any;
+    return (data ?? {}) as AirtableInvokeData;
   };
 
   const loadBases = async () => {
@@ -554,8 +593,9 @@ function AirtableTab({ storeId }: { storeId: string }) {
     setLoadError(null);
     try {
       const data = await invoke({ action: "listBases" });
-      setBases(data?.bases ?? []);
-      if (data?.bases?.length === 1) setBaseId(data.bases[0].id);
+      setBases(data.bases ?? []);
+      const onlyBase = data.bases?.[0];
+      if (data.bases?.length === 1 && onlyBase) setBaseId(onlyBase.id);
     } catch (e) {
       setLoadError(await showFunctionError(e));
     } finally {
@@ -572,8 +612,8 @@ function AirtableTab({ storeId }: { storeId: string }) {
     setLoadError(null);
     try {
       const data = await invoke({ action: "listTables", baseId: forBaseId });
-      const loadedTables = (data?.tables ?? []) as AirtableTableOption[];
-      const guessed = data?.guessedByTable as Record<string, Record<string, string>> | undefined;
+      const loadedTables = data.tables ?? [];
+      const guessed = data.guessedByTable;
       setTables(loadedTables);
       setGuessedByTable(guessed ?? null);
       return { tables: loadedTables, guessedByTable: guessed };
@@ -607,7 +647,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
       setBusy(false);
       if (!res) return;
       const savedTableId = settings["tableId"] ? String(settings["tableId"]) : "";
-      const savedMapping = settings["mapping"] as Record<string, string> | undefined;
+      const savedMapping = stringRecord(settings["mapping"]);
       if (savedTableId && res.tables.some((tb) => tb.id === savedTableId)) {
         setTableId(savedTableId);
         setMapping(savedMapping ?? res.guessedByTable?.[savedTableId] ?? {});
@@ -631,7 +671,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
 
   const onTableChange = (nextTableId: string) => {
     setTableId(nextTableId);
-    const saved = settings["mapping"] as Record<string, string> | undefined;
+    const saved = stringRecord(settings["mapping"]);
     if (saved && settings["tableId"] === nextTableId) setMapping(saved);
     else setMapping(guessedByTable?.[nextTableId] ?? {});
   };
@@ -668,10 +708,11 @@ function AirtableTab({ storeId }: { storeId: string }) {
         body: { store_id: storeId },
       });
       if (error) throw error;
+      const result = (data ?? {}) as SyncCounts;
       const msg = t.integrations.airtableSyncDone
-        .replace("{created}", String(data?.created ?? 0))
-        .replace("{duplicates}", String(data?.duplicates ?? 0))
-        .replace("{failed}", String(data?.failed ?? 0));
+        .replace("{created}", String(result.created ?? 0))
+        .replace("{duplicates}", String(result.duplicates ?? 0))
+        .replace("{failed}", String(result.failed ?? 0));
       setSyncResult(msg);
       toast.success(msg);
       await queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
@@ -684,7 +725,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
   };
 
   const disconnect = async () => {
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("carrier_connections")
       .update({ status: "paused" })
       .eq("store_id", storeId)
@@ -937,7 +978,7 @@ function ApiTab({ storeId }: { storeId: string }) {
   const { data: keys = [], isLoading } = useQuery({
     queryKey: ["api_keys", storeId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("api_keys")
         .select("*")
         .eq("store_id", storeId)
@@ -960,17 +1001,17 @@ function ApiTab({ storeId }: { storeId: string }) {
     }
     setCreating(true);
     try {
-      const { data, error } = await (supabase as any).rpc("create_api_key", {
+      const { data, error } = await supabase.rpc("create_api_key", {
         p_store_id: storeId,
         p_name: keyName.trim(),
       });
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
-      setNewKey(row?.api_key ?? row?.key ?? null);
+      setNewKey(pickString(row, "api_key", "key"));
       qc.invalidateQueries({ queryKey: ["api_keys", storeId] });
       toast.success(t.integrations.keyCreated);
-    } catch (e: any) {
-      toast.error(e?.message ?? t.integrations.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.integrations.error);
     } finally {
       setCreating(false);
     }
@@ -978,15 +1019,15 @@ function ApiTab({ storeId }: { storeId: string }) {
 
   const revoke = async (id: string) => {
     try {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("api_keys")
         .update({ revoked_at: new Date().toISOString() })
         .eq("id", id);
       if (error) throw error;
       qc.invalidateQueries({ queryKey: ["api_keys", storeId] });
       toast.success(t.integrations.keyRevoked);
-    } catch (e: any) {
-      toast.error(e?.message ?? t.integrations.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.integrations.error);
     }
   };
 
@@ -1060,7 +1101,7 @@ function ApiTab({ storeId }: { storeId: string }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {keys.map((k: any) => (
+                {keys.map((k) => (
                   <tr key={k.id}>
                     <td className="px-4 py-3 font-body text-body-md text-on-surface">{k.name}</td>
                     <td
@@ -1265,7 +1306,7 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
   const { data: integration } = useQuery({
     queryKey: ["integration", storeId, type],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("integrations")
         .select("*")
         .eq("store_id", storeId)
@@ -1289,21 +1330,21 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
     }
     setSaving(true);
     try {
-      const { error } = await (supabase as any).rpc("set_integration_secret", {
+      const { error } = await supabase.rpc("set_integration_secret", {
         p_store_id: storeId,
         p_type: type,
         p_secret: secret.trim(),
       });
       if (error) throw error;
       // ensure integration row exists & active
-      await (supabase as any)
+      await supabase
         .from("integrations")
         .upsert({ store_id: storeId, type, status: "active" }, { onConflict: "store_id,type" });
       qc.invalidateQueries({ queryKey: ["integration", storeId, type] });
       toast.success(t.integrations.secretSaved);
       setSecret("");
-    } catch (e: any) {
-      toast.error(e?.message ?? t.integrations.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.integrations.error);
     } finally {
       setSaving(false);
     }
@@ -1313,13 +1354,13 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
     setToggling(true);
     try {
       const newStatus = integration?.status === "active" ? "paused" : "active";
-      const { error: togErr } = await (supabase as any)
+      const { error: togErr } = await supabase
         .from("integrations")
         .upsert({ store_id: storeId, type, status: newStatus }, { onConflict: "store_id,type" });
       if (togErr) throw togErr;
       qc.invalidateQueries({ queryKey: ["integration", storeId, type] });
-    } catch (e: any) {
-      toast.error(e?.message ?? t.integrations.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.integrations.error);
     } finally {
       setToggling(false);
     }
@@ -1430,13 +1471,13 @@ function MarketplaceImportCard({
   const [consumerKey, setConsumerKey] = useState("");
   const [consumerSecret, setConsumerSecret] = useState("");
   const [importing, setImporting] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<MarketplaceImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { data: recent = [] } = useQuery({
     queryKey: ["marketplace_syncs", storeId, source],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("carrier_logs")
         .select("status, message, created_at")
         .eq("store_id", storeId)
@@ -1457,18 +1498,7 @@ function MarketplaceImportCard({
     ? Boolean(shopDomain.trim() && accessToken.trim())
     : Boolean(storeUrl.trim() && consumerKey.trim() && consumerSecret.trim());
 
-  const readError = async (e: any): Promise<string> => {
-    try {
-      const ctx = e?.context;
-      if (ctx?.clone) {
-        const j = await ctx.clone().json();
-        if (typeof j?.error === "string" && j.error.trim()) return j.error;
-      }
-    } catch {
-      // fall through to the generic message
-    }
-    return t.integrations.importError;
-  };
+  const readError = (e: unknown): Promise<string> => readInvokeError(e, t.integrations.importError);
 
   const doImport = async () => {
     if (!credsComplete) return;
@@ -1480,7 +1510,7 @@ function MarketplaceImportCard({
         body: { source, store_id: storeId, credentials },
       });
       if (fnError) throw fnError;
-      const r = data as any;
+      const r = (data ?? {}) as MarketplaceImportResult;
       setResult(r);
       const msg = t.integrations.importDone
         .replace("{created}", String(r?.created ?? 0))
@@ -1490,7 +1520,7 @@ function MarketplaceImportCard({
       toast.success(msg);
       await qc.invalidateQueries({ queryKey: ["orders", storeId] });
       await qc.invalidateQueries({ queryKey: ["marketplace_syncs", storeId, source] });
-    } catch (e: any) {
+    } catch (e) {
       const message = await readError(e);
       setError(message);
       toast.error(message);
@@ -1616,7 +1646,7 @@ function MarketplaceImportCard({
           </p>
         ) : (
           <ul className="mt-2 flex flex-col gap-1">
-            {recent.map((row: any, i: number) => (
+            {recent.map((row, i) => (
               <li
                 key={`${row.created_at}-${i}`}
                 className="flex items-center justify-between gap-3 font-body text-label-sm text-on-surface-variant"
@@ -1641,12 +1671,14 @@ function MarketplaceImportCard({
 // ---------- LOGS TAB ----------
 function LogsTab({ storeId }: { storeId: string }) {
   const { t } = useLanguage();
-  const [selected, setSelected] = useState<any>(null);
+  const [selected, setSelected] = useState<
+    Database["public"]["Tables"]["intake_logs"]["Row"] | null
+  >(null);
   const payloadDialogRef = useModalA11y<HTMLDivElement>(Boolean(selected), () => setSelected(null));
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["intake_logs", storeId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("intake_logs")
         .select("*")
         .eq("store_id", storeId)
@@ -1691,7 +1723,7 @@ function LogsTab({ storeId }: { storeId: string }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {logs.map((l: any) => (
+                {logs.map((l) => (
                   <tr key={l.id}>
                     <td className="px-4 py-3 font-body text-body-md text-on-surface">{l.source}</td>
                     <td className="px-4 py-3">

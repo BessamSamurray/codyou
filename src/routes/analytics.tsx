@@ -136,8 +136,14 @@ function AnalyticsPage() {
       .sort((a, b) => b.count - a.count)
       .map((g) => ({ ...g, percent: total ? Math.round((g.count / total) * 100) : 0 }));
   })();
-  const totalExpenses = expenses.reduce((s: number, e: any) => s + Number(e.amount ?? 0), 0);
-  const totalAdSpend = adSpend.reduce((s: number, a: any) => s + Number(a.amount ?? 0), 0);
+  const totalExpenses = expenses.reduce(
+    (s: number, e: { amount?: number | string | null }) => s + Number(e.amount ?? 0),
+    0,
+  );
+  const totalAdSpend = adSpend.reduce(
+    (s: number, a: { amount?: number | string | null }) => s + Number(a.amount ?? 0),
+    0,
+  );
   const statsRevenue = Number(stats?.revenue ?? 0);
   const statsNetProfit = Number(stats?.net_profit ?? 0);
   const statsExpenses = Number(stats?.expenses ?? totalExpenses);
