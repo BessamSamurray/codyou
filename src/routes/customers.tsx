@@ -13,6 +13,7 @@ import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Money } from "@/components/money";
 import { WhatsAppLogo } from "@/components/whatsapp-logo";
 import { LocalDate } from "@/components/local-date";
+import { CustomerNotes } from "@/components/customers/customer-notes";
 import { wilayaLabel, buildWhatsAppLink, phoneVariants } from "@/lib/coddz";
 import { initials, customerSegment, segmentToneClass, segmentLabel } from "@/lib/avatar";
 import { downloadCsv } from "@/lib/csv";
@@ -495,6 +496,8 @@ function CustomersPage() {
                   )}
                 </div>
               ) : null}
+
+              <CustomerNotes phone={selectedCustomer.phone} />
 
               <section className="mt-4">
                 <h3 className="font-headline text-title-md text-on-surface">

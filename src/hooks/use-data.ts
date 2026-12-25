@@ -26,7 +26,16 @@ export {
   useTransitEvents,
   useUpdateOrderStatus,
 } from "./data/orders";
-export { useCustomers, type CustomerAgg, type CustomerBlacklistEntry } from "./data/customers";
+export {
+  useAddCustomerNote,
+  useCustomerNotes,
+  useCustomers,
+  useDeleteCustomerNote,
+  useUpdateCustomerNote,
+  type CustomerAgg,
+  type CustomerBlacklistEntry,
+  type CustomerNote,
+} from "./data/customers";
 export { useCreateShipment, useShipments, useUpdateShipment } from "./data/shipments";
 export {
   useAddAdSpend,

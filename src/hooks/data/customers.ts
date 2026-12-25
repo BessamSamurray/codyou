@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { phoneKey } from "@/lib/coddz";
 import type { Database } from "@/integrations/supabase/types";
+
+export type CustomerNote = Database["public"]["Tables"]["customer_notes"]["Row"];
 
 type CustomerOrderRow = Pick<
   Database["public"]["Tables"]["orders"]["Row"],
@@ -124,6 +126,83 @@ export function useCustomers(options: { enabled?: boolean } = {}) {
         }
       }
       return [...map.values()].sort((a, b) => b.total - a.total);
+    },
+  });
+}
+
+export function useCustomerNotes(phone: string | null) {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["customer_notes", storeId, phone],
+    enabled: !!storeId && !!phone,
+    queryFn: async (): Promise<CustomerNote[]> => {
+      if (!storeId || !phone) throw new Error("No store");
+      const { data, error } = await supabase
+        .from("customer_notes")
+        .select("*")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phone)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useAddCustomerNote() {
+  const { storeId, user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { phone: string; body: string }) => {
+      if (!storeId || !user) throw new Error("No store");
+      const { error } = await supabase.from("customer_notes").insert({
+        store_id: storeId,
+        customer_phone: input.phone,
+        author_id: user.id,
+        body: input.body,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customer_notes", storeId] });
+    },
+  });
+}
+
+export function useUpdateCustomerNote() {
+  const { storeId } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; body: string }) => {
+      if (!storeId) throw new Error("No store");
+      const { error } = await supabase
+        .from("customer_notes")
+        .update({ body: input.body, updated_at: new Date().toISOString() })
+        .eq("id", input.id)
+        .eq("store_id", storeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customer_notes", storeId] });
+    },
+  });
+}
+
+export function useDeleteCustomerNote() {
+  const { storeId } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!storeId) throw new Error("No store");
+      const { error } = await supabase
+        .from("customer_notes")
+        .delete()
+        .eq("id", id)
+        .eq("store_id", storeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customer_notes", storeId] });
     },
   });
 }

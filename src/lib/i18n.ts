@@ -895,6 +895,16 @@ export interface TranslationBundle {
     removeFromBlacklist: string;
     blacklistRemoved: string;
     viewOrders: string;
+    notes: string;
+    addNote: string;
+    notePlaceholder: string;
+    notesEmpty: string;
+    notesNoPhone: string;
+    noteAdded: string;
+    noteUpdated: string;
+    noteDeleted: string;
+    noteByYou: string;
+    noteTeamMember: string;
   };
   team: {
     title: string;
