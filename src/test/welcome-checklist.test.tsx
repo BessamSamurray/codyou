@@ -27,7 +27,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: (...args: any[]) => fromMock(...args) },
 }));
 
-import { KpiCard, WelcomeChecklist } from "@/routes/dashboard";
+import { KpiCard } from "@/components/dashboard/kpi-card";
+import { WelcomeChecklist } from "@/components/dashboard/welcome-checklist";
 
 const auth: AuthContextValue = {
   user: { id: "u1", email: "merchant@example.com" } as any,

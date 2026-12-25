@@ -1,0 +1,246 @@
+import { useState, type RefObject } from "react";
+import { toast } from "sonner";
+import { useLanguage } from "@/hooks/use-language";
+import { useSaveOrder } from "@/hooks/use-data";
+import { CARRIERS, normalizeAlgerianPhone, WILAYAS } from "@/lib/coddz";
+import { algeriaDateISO } from "@/lib/utils";
+import { fieldClass } from "./field-classes";
+
+const emptyForm = {
+  name: "",
+  phone: "",
+  wilaya: "",
+  product: "",
+  amount: "",
+  carrier: "Yalidine",
+  deliveryType: "home" as "home" | "stopdesk",
+  notes: "",
+};
+
+export function CreateOrderDialog({
+  dialogRef,
+  onClose,
+}: {
+  dialogRef: RefObject<HTMLDivElement | null>;
+  onClose: () => void;
+}) {
+  const { t, lang } = useLanguage();
+  const saveOrder = useSaveOrder();
+  const [phoneError, setPhoneError] = useState("");
+  const [form, setForm] = useState({ ...emptyForm });
+
+  const handleCreate = async () => {
+    if (!form.name.trim()) {
+      toast.error(t.products.name);
+      return;
+    }
+    const phone = normalizeAlgerianPhone(form.phone);
+    if (!phone) {
+      setPhoneError(t.orders.invalidPhone);
+      return;
+    }
+    setPhoneError("");
+    try {
+      await saveOrder.mutateAsync({
+        name: form.name.trim(),
+        phone,
+        wilaya: form.wilaya,
+        product: form.product,
+        amount: Number(form.amount) || 0,
+        carrier: form.carrier,
+        delivery_type: form.deliveryType,
+        status: "new",
+        notes: form.notes,
+        date: algeriaDateISO(),
+      });
+      onClose();
+      setForm({ ...emptyForm });
+      toast.success(t.orders.newOrder);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="orders-create-title"
+    >
+      <div
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl"
+        ref={dialogRef}
+      >
+        <div className="mb-4 flex items-center justify-between gap-gutter-md">
+          <button
+            type="button"
+            onClick={() => onClose()}
+            aria-label={t.common.close}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+          <div className="flex items-center gap-2">
+            <div>
+              <h2 id="orders-create-title" className="font-headline text-title-lg text-on-surface">
+                {t.orders.newOrder}
+              </h2>
+              <p className="font-body text-body-md text-on-surface-variant">{t.orders.subtitle}</p>
+            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
+              <span className="material-symbols-outlined text-[20px]">add_box</span>
+            </span>
+          </div>
+        </div>
+        <div className="grid gap-gutter-md">
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.orders.customer}
+            </span>
+            <input
+              className={fieldClass}
+              placeholder={t.orders.customer}
+              value={form.name}
+              onChange={(event) => setForm({ ...form, name: event.target.value })}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.orders.phone}
+            </span>
+            <input
+              className={fieldClass}
+              dir="ltr"
+              value={form.phone}
+              onChange={(event) => {
+                setForm({ ...form, phone: event.target.value });
+                setPhoneError("");
+              }}
+              placeholder="0551 23 45 67"
+            />
+            {phoneError && <span className="font-body text-label-sm text-error">{phoneError}</span>}
+          </label>
+          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.orders.wilaya}
+              </span>
+              <select
+                className={fieldClass}
+                value={form.wilaya}
+                onChange={(event) => setForm({ ...form, wilaya: event.target.value })}
+              >
+                <option value="">{t.orders.allWilayas}</option>
+                {WILAYAS.map((wilaya) => (
+                  <option key={wilaya.code} value={wilaya.latin}>
+                    {wilaya.code} - {lang === "ar" ? wilaya.ar : wilaya.latin}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.orders.carrier}
+              </span>
+              <select
+                className={fieldClass}
+                value={form.carrier}
+                onChange={(event) => setForm({ ...form, carrier: event.target.value })}
+              >
+                {CARRIERS.map((carrier) => (
+                  <option key={carrier} value={carrier}>
+                    {carrier}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-on-surface-variant">
+              {lang === "ar"
+                ? "نوع التوصيل"
+                : lang === "fr"
+                  ? "Type de livraison"
+                  : "Delivery type"}
+            </span>
+            <select
+              className={fieldClass}
+              value={form.deliveryType}
+              onChange={(event) =>
+                setForm({ ...form, deliveryType: event.target.value as "home" | "stopdesk" })
+              }
+            >
+              <option value="home">
+                {lang === "ar" ? "إلى المنزل" : lang === "fr" ? "Domicile" : "Home delivery"}
+              </option>
+              <option value="stopdesk">
+                {lang === "ar"
+                  ? "مكتب (Stop Desk)"
+                  : lang === "fr"
+                    ? "Bureau (Stop Desk)"
+                    : "Stop desk"}
+              </option>
+            </select>
+          </label>
+          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.orders.product}
+              </span>
+              <input
+                className={fieldClass}
+                placeholder={t.orders.product}
+                value={form.product}
+                onChange={(event) => setForm({ ...form, product: event.target.value })}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.orders.amount}
+              </span>
+              <input
+                type="number"
+                min="0"
+                className={fieldClass}
+                placeholder={t.orders.amount}
+                value={form.amount}
+                onChange={(event) => setForm({ ...form, amount: event.target.value })}
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.orders.notes}
+            </span>
+            <textarea
+              rows={3}
+              className={fieldClass}
+              placeholder={t.orders.notesPlaceholder}
+              value={form.notes}
+              onChange={(event) => setForm({ ...form, notes: event.target.value })}
+            />
+          </label>
+          <div className="flex items-center gap-gutter-md border-t border-outline-variant pt-3">
+            <button
+              type="button"
+              onClick={() => onClose()}
+              className="rounded-md bg-surface-container-low px-4 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container"
+            >
+              {t.orders.cancel}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCreate()}
+              disabled={saveOrder.isPending}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-[18px]">check_circle</span>
+              {t.orders.save}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
