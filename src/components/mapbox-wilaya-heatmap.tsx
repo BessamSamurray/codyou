@@ -3,6 +3,13 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { WILAYAS, wilayaLabel } from "@/lib/coddz";
 import { useLanguage } from "@/hooks/use-language";
+import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
+
+const HAS_MAPBOX_TOKEN =
+  Boolean((import.meta.env as Record<string, string | undefined>)["VITE_MAPBOX_TOKEN"]) &&
+  !(import.meta.env as Record<string, string | undefined>)["VITE_MAPBOX_TOKEN"]!.includes(
+    "example-token",
+  );
 
 mapboxgl.accessToken =
   (import.meta.env as Record<string, string | undefined>)["VITE_MAPBOX_TOKEN"] ??
@@ -262,30 +269,44 @@ export function MapboxWilayaHeatmap({
 
   return (
     <div className={className ?? ""} style={style} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <div ref={containerRef} style={{ height: "100%", width: "100%" }} />
-      {selectedPoint && (
-        <div
-          className="absolute bottom-4 left-4 right-4 sm:bottom-4 sm:left-auto sm:right-4 sm:w-64 z-10"
-          style={{ pointerEvents: "none" }}
-        >
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-lg font-body text-on-surface">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <span className="font-headline text-label-sm text-on-surface">
-                {selectedPoint.code} {selectedPoint.name}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 text-xs sm:text-sm opacity-90">
-              <span className="flex items-center gap-1.5 text-label-sm">
-                <span className="w-2 h-2 rounded-full bg-primary" />{" "}
-                {selectedPoint.orders.toLocaleString()} orders
-              </span>
-              <span className="flex items-center gap-1.5 text-label-sm">
-                <span className="w-2 h-2 rounded-full bg-accent" />{" "}
-                {selectedPoint.clients.toLocaleString()} clients
-              </span>
-            </div>
+      {!HAS_MAPBOX_TOKEN ? (
+        <div className="flex items-center justify-center min-h-[400px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+          <div className="text-center font-body text-on-surface-variant">
+            <p className="mb-2">Mapbox token not configured.</p>
+            <p className="text-sm opacity-80">
+              Add <code className="font-mono">VITE_MAPBOX_TOKEN</code> to your environment variables
+              to enable the interactive map.
+            </p>
           </div>
         </div>
+      ) : (
+        <>
+          <div ref={containerRef} style={{ height: "100%", width: "100%" }} />
+          {selectedPoint && (
+            <div
+              className="absolute bottom-4 left-4 right-4 sm:bottom-4 sm:left-auto sm:right-4 sm:w-64 z-10"
+              style={{ pointerEvents: "none" }}
+            >
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-lg font-body text-on-surface">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <span className="font-headline text-label-sm text-on-surface">
+                    {selectedPoint.code} {selectedPoint.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-xs sm:text-sm opacity-90">
+                  <span className="flex items-center gap-1.5 text-label-sm">
+                    <span className="w-2 h-2 rounded-full bg-primary" />{" "}
+                    {selectedPoint.orders.toLocaleString()} orders
+                  </span>
+                  <span className="flex items-center gap-1.5 text-label-sm">
+                    <span className="w-2 h-2 rounded-full bg-accent" />{" "}
+                    {selectedPoint.clients.toLocaleString()} clients
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
