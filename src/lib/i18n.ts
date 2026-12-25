@@ -926,6 +926,14 @@ export interface TranslationBundle {
     stockKeeper: string;
     active: string;
     pending: string;
+    memberFallback: string;
+    inviteOfferTitle: string;
+    inviteOfferBody: string;
+    acceptInvite: string;
+    declineInvite: string;
+    inviteAccepted: string;
+    inviteDeclined: string;
+    inviteAcceptFailed: string;
     initialFallback: string;
     ownerName: string;
     manager: string;

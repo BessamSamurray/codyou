@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,7 +18,13 @@ import { initSentry } from "../lib/sentry";
 import { registerServiceWorker } from "../lib/push";
 import { supabase } from "../integrations/supabase/client";
 import { AuthContext, type AuthState } from "../lib/auth-context";
-import type { Role } from "../lib/rbac";
+import {
+  emptyActiveStore,
+  pickActiveStore,
+  type ActiveStore,
+  type MembershipRow,
+  type StoreRow,
+} from "../lib/store-access";
 import { LanguageProvider } from "../hooks/language-provider";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -170,55 +176,64 @@ function RootComponent() {
     userRole: null,
   });
 
-  const refreshStore = async (userId: string | null) => {
-    if (!userId) {
+  const refreshSeq = useRef(0);
+
+  const refreshStoreForUser = async (userId: string | null): Promise<ActiveStore> => {
+    const seq = ++refreshSeq.current;
+    const apply = (next: ActiveStore) => {
+      if (seq !== refreshSeq.current) return;
       setAuthState((prev) => ({
         ...prev,
         storeLoaded: true,
-        storeId: null,
-        storeName: null,
-        storeWilaya: null,
-        storePhone: null,
-        userRole: null,
-        onboardingCompleted: false,
-        onboardingStep: 0,
+        storeId: next.storeId,
+        storeName: next.storeName,
+        storeWilaya: next.storeWilaya,
+        storePhone: next.storePhone,
+        userRole: next.userRole,
+        onboardingCompleted: next.onboardingCompleted,
+        onboardingStep: next.onboardingStep,
       }));
-      return;
+    };
+
+    if (!userId) {
+      const empty = emptyActiveStore();
+      apply(empty);
+      return empty;
     }
-    setAuthState((prev) => ({ ...prev, storeLoaded: false }));
+    if (seq === refreshSeq.current) setAuthState((prev) => ({ ...prev, storeLoaded: false }));
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const user = sessionData.session?.user ?? null;
-      const { data } = await supabase
+
+      const { data: ownedRow } = await supabase
         .from("stores")
-        .select("id, name, wilaya, phone, onboarding_completed, onboarding_step")
+        .select("id, owner_id, name, wilaya, phone, onboarding_completed, onboarding_step")
         .eq("owner_id", userId)
         .limit(1)
         .maybeSingle();
-      const store = data as {
-        id?: string;
-        name?: string | null;
-        wilaya?: string | null;
-        phone?: string | null;
-        onboarding_completed?: boolean | null;
-        onboarding_step?: number | null;
-      } | null;
+      const ownedStore = (ownedRow as unknown as StoreRow | null) ?? null;
 
-      // Load user role for RBAC
-      let userRole: Role | null = null;
-      if (userId) {
-        try {
-          const { data: roleData } = await supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", userId)
-            .eq("store_id", store?.id ?? "")
-            .maybeSingle();
-          userRole = (roleData?.role as Role) ?? null;
-        } catch {
-          // Ignore role load errors; RBAC defaults to no permissions
-        }
+      // Team members are not store owners; their active store comes from user_roles.
+      // RLS lets users read their own role rows and the stores they belong to.
+      const { data: roleRows } = await supabase
+        .from("user_roles")
+        .select("store_id, role")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true });
+      const memberships = (roleRows ?? []) as MembershipRow[];
+      const memberStoreIds = Array.from(new Set(memberships.map((row) => row.store_id))).filter(
+        (id) => id !== ownedStore?.id,
+      );
+      let memberStores: StoreRow[] = [];
+      if (memberStoreIds.length) {
+        const { data } = await supabase
+          .from("stores")
+          .select("id, owner_id, name, wilaya, phone, onboarding_completed, onboarding_step")
+          .in("id", memberStoreIds);
+        memberStores = (data ?? []) as unknown as StoreRow[];
       }
+
+      const active = pickActiveStore({ userId, ownedStore, memberships, memberStores });
 
       // Fill profile display_name from metadata if empty (once)
       if (user) {
@@ -248,61 +263,44 @@ function RootComponent() {
           // Ignore storage errors (private mode / quota / unavailable).
         }
       }
-      const storeId = store?.id ?? null;
-      // Backfill from signup metadata if needed
-      if (storeId && user) {
+
+      // Backfill the owner's store from signup metadata if needed.
+      if (active.isOwner && active.storeId && ownedStore && user) {
         const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
         const storeName = meta["store_name"] ? String(meta["store_name"]) : null;
         const wilaya = meta["wilaya"] ? String(meta["wilaya"]) : null;
         const carriers = Array.isArray(meta["carriers"]) ? (meta["carriers"] as string[]) : [];
-        const currentWilaya = store?.wilaya ?? null;
-        const currentName = store?.name ?? null;
+        const currentWilaya = ownedStore.wilaya ?? null;
+        const currentName = ownedStore.name ?? null;
         if ((!currentWilaya && wilaya) || (!currentName && storeName)) {
           await supabase
             .from("stores")
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .update({ name: storeName ?? undefined, wilaya: wilaya ?? undefined } as any)
-            .eq("id", storeId);
+            .eq("id", active.storeId);
         }
         if (carriers.length) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { data: existing } = await (supabase as any)
             .from("store_delivery_companies")
             .select("company")
-            .eq("store_id", storeId);
+            .eq("store_id", active.storeId);
           const existingSet = new Set((existing ?? []).map((r: { company: string }) => r.company));
           const toInsert = carriers
             .filter((c) => !existingSet.has(c))
-            .map((c) => ({ store_id: storeId, company: c }));
+            .map((c) => ({ store_id: active.storeId, company: c }));
           if (toInsert.length) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             await (supabase as any).from("store_delivery_companies").insert(toInsert);
           }
         }
       }
-      setAuthState((prev) => ({
-        ...prev,
-        storeLoaded: true,
-        storeId,
-        storeName: store?.name ?? null,
-        storeWilaya: store?.wilaya ?? null,
-        storePhone: store?.phone ?? null,
-        userRole,
-        onboardingCompleted: store?.onboarding_completed ?? false,
-        onboardingStep: store?.onboarding_step ?? 0,
-      }));
+      apply(active);
+      return active;
     } catch {
-      setAuthState((prev) => ({
-        ...prev,
-        storeLoaded: true,
-        storeId: null,
-        storeName: null,
-        storeWilaya: null,
-        storePhone: null,
-        userRole: null,
-        onboardingCompleted: false,
-        onboardingStep: 0,
-      }));
+      const empty = emptyActiveStore();
+      apply(empty);
+      return empty;
     }
   };
 
@@ -322,7 +320,7 @@ function RootComponent() {
         session,
         loading: false,
       }));
-      refreshStore(session?.user?.id ?? null);
+      refreshStoreForUser(session?.user?.id ?? null);
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
@@ -339,7 +337,7 @@ function RootComponent() {
           session: session ?? null,
           loading: false,
         }));
-        refreshStore(session?.user?.id ?? null);
+        refreshStoreForUser(session?.user?.id ?? null);
       }
     });
 
@@ -372,7 +370,8 @@ function RootComponent() {
   const value = {
     ...authState,
     signOut,
-    refreshStore: async () => refreshStore(authState.user?.id ?? null),
+    refreshStore: (userId?: string | null) =>
+      refreshStoreForUser(userId ?? authState.user?.id ?? null),
   };
 
   return (

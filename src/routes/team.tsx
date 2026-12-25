@@ -15,6 +15,7 @@ import {
   useTeamInvites,
   useUserRole,
 } from "@/hooks/use-data";
+import { useTeamMembers } from "@/hooks/use-team";
 import {
   filterTeamMembers,
   isInviteDuplicateError,
@@ -60,6 +61,7 @@ export function TeamPage() {
   const { storeId, user } = useAuth();
   const { data: userRole } = useUserRole();
   const { data: invites = [] } = useTeamInvites();
+  const { data: teamMembers = [] } = useTeamMembers();
   const createInvite = useCreateTeamInvite();
   const cancelInvite = useCancelTeamInvite();
   const canManage = userRole === "owner" || userRole === "manager";
@@ -102,21 +104,32 @@ export function TeamPage() {
   }
 
   const members: Member[] = [];
-  const ownerConfirmations = user?.id ? (confirmationsByUser.get(user.id) ?? 0) : 0;
-  members.push({
-    id: "owner",
-    name: user?.email?.split("@")[0] ?? t.team.ownerName,
-    role: t.team.storeManager,
-    roleKey: "owner",
-    phone: user?.email ?? "",
-    status: "active",
-    tone: "primary",
-    metric:
-      ownerConfirmations > 0
-        ? t.team.confirmationsCount.replace("{count}", String(ownerConfirmations))
-        : undefined,
-  });
+  for (const member of teamMembers) {
+    const email = member.email ?? (member.user_id === user?.id ? (user?.email ?? null) : null);
+    const name =
+      (member.display_name ?? "").trim() || email?.split("@")[0] || t.team.memberFallback;
+    const confirmations = confirmationsByUser.get(member.user_id) ?? 0;
+    members.push({
+      id: member.user_id,
+      name,
+      role: ROLE_LABEL[member.role] ?? member.role,
+      roleKey: member.role,
+      phone: email ?? "",
+      status: "active",
+      tone:
+        member.role === "owner"
+          ? "primary"
+          : member.role === "manager"
+            ? "primary-container"
+            : "accent",
+      metric:
+        confirmations > 0
+          ? t.team.confirmationsCount.replace("{count}", String(confirmations))
+          : undefined,
+    });
+  }
   for (const invite of invites) {
+    if (invite.status !== "pending") continue;
     members.push({
       id: `invite-${invite.id}`,
       inviteId: invite.id,
@@ -124,8 +137,8 @@ export function TeamPage() {
       role: ROLE_LABEL[String(invite.role)] ?? String(invite.role),
       roleKey: String(invite.role),
       phone: String(invite.email),
-      status: invite.status === "accepted" ? "active" : "pending",
-      tone: invite.status === "accepted" ? "accent" : "warning",
+      status: "pending",
+      tone: "warning",
     });
   }
 

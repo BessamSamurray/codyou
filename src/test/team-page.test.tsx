@@ -6,6 +6,8 @@ import { LanguageProvider } from "@/hooks/language-provider";
 
 const inviteInserts: any[] = [];
 const tables: Record<string, any[]> = {};
+let rpcMembers: any[] = [];
+let rpcMembersError: any = null;
 
 vi.mock("@tanstack/react-router", async () => {
   const actual =
@@ -66,15 +68,23 @@ vi.mock("@/integrations/supabase/client", () => {
       };
       return chain;
     },
-    rpc: () => Promise.resolve({ data: null, error: null }),
+    rpc: (fn: string) => {
+      if (fn === "store_members") {
+        return Promise.resolve({
+          data: rpcMembersError ? null : rpcMembers,
+          error: rpcMembersError,
+        });
+      }
+      return Promise.resolve({ data: null, error: null });
+    },
     auth: { getUser: () => Promise.resolve({ data: { user: null } }) },
   };
   return { supabase };
 });
 
-import { Route as TeamRoute } from "@/routes/team";
+import { Route as TeamRoute, TeamPage } from "@/routes/team";
 
-function makeAuth(): AuthContextValue {
+function makeAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
     user: { id: "u1", email: "merchant@example.com" } as any,
     session: null,
@@ -88,15 +98,16 @@ function makeAuth(): AuthContextValue {
     onboardingStep: 5,
     signOut: async () => {},
     refreshStore: async () => {},
+    ...overrides,
   };
 }
 
-function renderPage(Page: React.ComponentType) {
+function renderPage(Page: React.ComponentType, overrides?: Partial<AuthContextValue>) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <LanguageProvider>
-        <AuthContext.Provider value={makeAuth()}>
+        <AuthContext.Provider value={makeAuth(overrides)}>
           <Page />
         </AuthContext.Provider>
       </LanguageProvider>
@@ -108,6 +119,23 @@ describe("Team page", () => {
   beforeEach(() => {
     window.localStorage.setItem("coddz_lang", "en");
     inviteInserts.length = 0;
+    rpcMembersError = null;
+    rpcMembers = [
+      {
+        user_id: "u1",
+        role: "owner",
+        display_name: null,
+        email: "merchant@example.com",
+        joined_at: "2026-01-01T09:00:00Z",
+      },
+      {
+        user_id: "u2",
+        role: "stock_keeper",
+        display_name: "stock",
+        email: "stock@example.com",
+        joined_at: "2026-01-02T10:00:00Z",
+      },
+    ];
     tables["team_invites"] = [
       {
         id: "i1",
@@ -139,6 +167,9 @@ describe("Team page", () => {
 
     expect(await screen.findByText("agent")).toBeInTheDocument();
     expect(screen.getByText("stock")).toBeInTheDocument();
+    // Owner row comes from the member directory; an accepted invite is listed once as a member.
+    expect(screen.getByText("merchant")).toBeInTheDocument();
+    expect(screen.getAllByText("stock")).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Shipping prep" }));
     expect(screen.queryByText("agent")).not.toBeInTheDocument();
@@ -165,5 +196,27 @@ describe("Team page", () => {
       status: "pending",
     });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("falls back to user_roles when the member directory RPC is unavailable", async () => {
+    rpcMembersError = { message: "function does not exist" };
+    const Page = TeamRoute.options.component!;
+    renderPage(Page);
+
+    expect(await screen.findByText("merchant")).toBeInTheDocument();
+    expect(screen.getByText("agent")).toBeInTheDocument();
+  });
+
+  it("lets managers invite and hides invite controls from agents", async () => {
+    const { unmount } = renderPage(TeamPage, { userRole: "manager" });
+    expect(await screen.findByRole("button", { name: /Invite member/ })).toBeInTheDocument();
+    unmount();
+
+    renderPage(TeamPage, {
+      userRole: "agent",
+      user: { id: "u3", email: "agent@example.com" } as any,
+    });
+    expect(await screen.findByText("merchant")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Invite member/ })).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { User, Session } from "@supabase/supabase-js";
 import type { Role } from "@/lib/rbac";
+import type { ActiveStore } from "@/lib/store-access";
 
 export interface AuthState {
   user: User | null;
@@ -16,9 +17,12 @@ export interface AuthState {
   onboardingStep: number;
 }
 
+/** Re-resolves the active store; an optional user id overrides the current session user. */
+export type RefreshStore = (userId?: string | null) => Promise<ActiveStore | void>;
+
 export interface AuthContextValue extends AuthState {
   signOut: () => Promise<void>;
-  refreshStore: () => Promise<void>;
+  refreshStore: RefreshStore;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

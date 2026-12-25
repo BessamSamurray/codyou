@@ -69,7 +69,10 @@ vi.mock("@/integrations/supabase/client", () => {
       auth: {
         getUser: () => Promise.resolve({ data: { user: null }, error: null }),
         signInWithPassword: () =>
-          Promise.resolve({ data: { user: null, session: null }, error: null }),
+          Promise.resolve({
+            data: { user: { id: "u1", email: "merchant@example.com" }, session: null },
+            error: null,
+          }),
       },
     },
   };
@@ -192,7 +195,23 @@ describe("Auth redirect and dashboard render smoke tests", () => {
 
   it("signing in with email navigates straight past the loading screen", async () => {
     const AuthComponent = AuthRoute.options.component!;
-    renderWithProviders(<AuthComponent />, makeAuth({ user: null, storeLoaded: false }));
+    renderWithProviders(
+      <AuthComponent />,
+      makeAuth({
+        user: null,
+        storeLoaded: false,
+        refreshStore: async () => ({
+          storeId: "store-1",
+          storeName: "Test Store",
+          storeWilaya: "16 - Alger",
+          storePhone: null,
+          userRole: "owner",
+          isOwner: true,
+          onboardingCompleted: false,
+          onboardingStep: 0,
+        }),
+      }),
+    );
     const inputs = Array.from(document.querySelectorAll("input"));
     const emailInput = inputs[0] as HTMLInputElement;
     const passwordInput = inputs[1] as HTMLInputElement;
@@ -200,8 +219,38 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     fireEvent.change(passwordInput, { target: { value: "secret" } });
     fireEvent.submit(passwordInput.closest("form")!);
     await waitFor(() => {
-      // Mock store has no onboarding_completed record, so it lands on /onboarding directly.
+      // A store owner whose store has not finished onboarding lands on /onboarding directly.
       expect(navigateMock).toHaveBeenCalledWith({ to: "/onboarding", replace: true });
+    });
+  });
+
+  it("signing in as a team member opens the dashboard instead of onboarding", async () => {
+    const AuthComponent = AuthRoute.options.component!;
+    renderWithProviders(
+      <AuthComponent />,
+      makeAuth({
+        user: null,
+        storeLoaded: false,
+        refreshStore: async () => ({
+          storeId: "store-1",
+          storeName: "Test Store",
+          storeWilaya: "16 - Alger",
+          storePhone: null,
+          userRole: "agent",
+          isOwner: false,
+          onboardingCompleted: true,
+          onboardingStep: 0,
+        }),
+      }),
+    );
+    const inputs = Array.from(document.querySelectorAll("input"));
+    fireEvent.change(inputs[0] as HTMLInputElement, {
+      target: { value: "agent@example.com" },
+    });
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { value: "secret" } });
+    fireEvent.submit((inputs[1] as HTMLInputElement).closest("form")!);
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/dashboard", replace: true });
     });
   });
 

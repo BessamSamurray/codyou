@@ -75,12 +75,37 @@ Required policies:
 
 After the table exists, wire the UI to it from the customers route. Keep the frontend currently disabled/empty until then.
 
-## 5. Email delivery
+## 5. Team invitation acceptance RPCs
+
+Team invites could be created but never accepted: an invitee is not yet a store member, so RLS on `team_invites` and `user_roles` hides the invite and blocks the role insert, and `profiles` only exposes the caller's own row so the team page cannot show other members.
+
+A migration was added to the repo (with explicit approval, as an exception to the Lovable-managed schema rule):
+
+- `supabase/migrations/20261225000000_team_invites_acceptance.sql`
+- Security-definer functions, executable only by `authenticated` / `service_role`:
+  - `my_pending_invites()` — pending invites whose e-mail matches the caller's JWT e-mail (case-insensitive).
+  - `accept_team_invite(p_invite_id)` — verifies caller e-mail + pending status + non-owner role, inserts `user_roles` (`ON CONFLICT DO NOTHING`), marks the invite accepted, returns the `store_id`.
+  - `decline_team_invite(p_invite_id)` — deletes the caller's own pending invite.
+  - `store_members(p_store_id)` — member directory (owner from `stores.owner_id` plus `user_roles` rows, with display name and e-mail) visible only when `private.is_store_member(p_store_id)` is true.
+
+Required in Lovable/Supabase:
+
+1. Apply the migration to the hosted database (Lovable applies `supabase/migrations/` on the connected branch; otherwise run it in the Supabase SQL editor).
+2. Regenerate `src/integrations/supabase/types.ts` after applying so the RPCs are typed.
+3. Verify the RLS policies on `team_invites` and `user_roles` still match the migration's assumptions (`team_invites_manager_*`, `user_roles_manager_*`, `profiles` self-only select).
+
+Frontend behavior until this is applied: the invite dialog still creates invites, but the invitee sees no offer card and pending members never become active. The team page falls back to reading `user_roles` rows without names/e-mails while `store_members` is unavailable.
+
+Note: an invitee who already owns an onboarded store keeps their own store active after accepting; multi-store switching is not implemented yet.
+
+## 6. Email delivery
 
 See `docs/email-confirmation.md`. Supabase SMTP, the hosted confirmation template, and the Site URL must be configured in the hosted project; repository changes alone do not activate them.
 
 ## Verification checklist
 
+- [ ] `team_invites_acceptance` migration applied; `my_pending_invites`, `accept_team_invite`, `decline_team_invite`, `store_members` callable by signed-in users.
+- [ ] Invitee sees the offer card, accepts, and lands on the inviting store's dashboard as their assigned role.
 - [ ] `daily-summary` deployed and one real send succeeds.
 - [ ] Cron scheduled with `Africa/Algiers`.
 - [ ] Auto-sync badge shows real latest status without broad RLS access.

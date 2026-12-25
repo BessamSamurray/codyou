@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
+import { asActiveStore } from "@/lib/store-access";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND_NAME } from "@/lib/coddz";
 import {
@@ -58,7 +59,7 @@ function clearRememberedEmail() {
 
 function AuthPage() {
   const { t } = useLanguage();
-  const { user, onboardingCompleted, storeLoaded } = useAuth();
+  const { user, onboardingCompleted, storeLoaded, refreshStore } = useAuth();
   const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -179,7 +180,10 @@ function AuthPage() {
     setResendMessage("");
     setNeedsConfirmation(false);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { data: signInData, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
       if (error) {
         const msg = error.message.toLowerCase();
         if (msg.includes("invalid")) setError(t.auth.invalidCredentials);
@@ -193,19 +197,13 @@ function AuthPage() {
       if (remember) saveRememberedEmail(email.trim());
       else clearRememberedEmail();
       const { data: userData } = await supabase.auth.getUser();
-      const userId = userData.user?.id;
-      let completed = false;
-      if (userId) {
-        const { data: store } = await supabase
-          .from("stores")
-          .select("onboarding_completed")
-          .eq("owner_id", userId)
-          .limit(1)
-          .maybeSingle();
-        completed =
-          (store as { onboarding_completed?: boolean } | null)?.onboarding_completed ?? false;
-      }
-      navigate({ to: completed ? "/dashboard" : "/onboarding", replace: true });
+      const userId = signInData.user?.id ?? userData.user?.id ?? null;
+      const resolved = userId ? asActiveStore(await refreshStore(userId)) : null;
+      // Only store owners go through merchant onboarding; team members land on the dashboard.
+      const needsOnboarding = Boolean(
+        resolved && resolved.isOwner && !resolved.onboardingCompleted,
+      );
+      navigate({ to: needsOnboarding ? "/onboarding" : "/dashboard", replace: true });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "";
       setError(msg || t.common.genericError);

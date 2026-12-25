@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
+import type { Role } from "@/lib/rbac";
 import {
   rowToProduct,
   rowToOrder,
@@ -241,22 +242,10 @@ export function isOwnOrder(id: string) {
   return ownOrderIds.has(id);
 }
 
-export function useUserRole() {
-  const { storeId, user } = useAuth();
-  return useQuery({
-    queryKey: ["user_role", storeId, user?.id],
-    enabled: !!storeId && !!user?.id,
-    queryFn: async (): Promise<string> => {
-      const { data, error } = await (supabase as any)
-        .from("user_roles")
-        .select("role")
-        .eq("store_id", storeId!)
-        .eq("user_id", user!.id)
-        .maybeSingle();
-      if (error) throw error;
-      return String((data as any)?.role ?? "agent");
-    },
-  });
+/** Role for the active store, resolved once by the auth context. */
+export function useUserRole(): { data: Role | null } {
+  const { userRole } = useAuth();
+  return { data: userRole };
 }
 
 export function useTeamInvites() {

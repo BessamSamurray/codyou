@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PendingInvites } from "@/components/pending-invites";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
@@ -65,5 +66,10 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <PendingInvites />
+    </>
+  );
 }
