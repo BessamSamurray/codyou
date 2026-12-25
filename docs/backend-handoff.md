@@ -48,7 +48,7 @@ Required:
 2. Update the project secret `SUPABASE_SERVICE_ROLE_KEY` (`supabase secrets set` or Lovable Secrets). Project secrets are shared by every edge function, covering the currently deployed ones: `airtable-connect`, `airtable-sync`, `carrier-cancel`, `carrier-connect`, `carrier-locations`, `carrier-send-order`, `carrier-sync`, `carrier-webhook`, `daily-summary`, `ingest-order`, `ingest-shopify`, `ingest-woocommerce`, `marketplace-sync`, `send-push`.
 3. Update Lovable server environment variables if the SSR client uses the key (`src/integrations/supabase/client.server.ts`).
 4. Re-schedule the `airtable-autosync` cron job after rotation; the old schedule may be using the revoked key.
-5. Confirm no secret value is committed anywhere in this repo. `.env` is no longer tracked (only `.env.example` is); the formerly committed `.env` held just the publishable key and project URL, which are browser-safe, but its history entries should not be reused as a place for secrets.
+5. Confirm no secret value is committed anywhere in this repo. `.env` holds only the project URL and publishable key, which are browser-safe and required by Lovable's hosted build (removing it left production without Supabase config); never put the service-role key or other secrets in `.env` or any tracked file. Other env files are untracked; only `.env.example` is also committed.
 
 ## 4. Customer notes (wired to the hosted table)
 

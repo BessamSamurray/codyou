@@ -16,8 +16,8 @@ dist-ssr
 .nitro
 *.local
 
-# Environment files: only the example is committed. Local and hosted builds supply VITE_* values.
-.env
+# Environment files: .env is committed with browser-safe public Supabase values for hosted builds.
+# Secrets belong in Supabase/Lovable secrets; other env files stay untracked.
 .env.*
 !.env.example
 
