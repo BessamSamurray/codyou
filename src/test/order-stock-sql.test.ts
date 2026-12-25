@@ -32,7 +32,7 @@ beforeAll(async () => {
     AFTER UPDATE ON public.orders
     FOR EACH ROW EXECUTE FUNCTION public.sync_order_stock_on_status_change();
   `);
-}, 30_000);
+}, 60_000);
 
 beforeEach(async () => {
   await db.exec(`

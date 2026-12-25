@@ -18,25 +18,25 @@ Required in the hosted project:
    - `WHATSAPP_TOKEN`
    - `WHATSAPP_PHONE_NUMBER_ID`
    - `WHATSAPP_GRAPH_VERSION` (optional, defaults to `v22.0`)
+   - `WHATSAPP_TEMPLATE_NAME` (optional; when set, the summary is sent as an approved template message)
+   - `WHATSAPP_TEMPLATE_LANG` (optional template language code; defaults to the merchant's summary language `ar`/`fr`/`en`)
    - `SUPABASE_SERVICE_ROLE_KEY`
-2. Deploy the `daily-summary` function.
-3. Approve a WhatsApp Cloud API template that permits the summary text sent by `sendWhatsApp`, or confirm that a plain-text session message is allowed for the recipient. The function currently sends `type: "text"`, not a template message; a 24-hour session window applies.
+2. Deploy the `daily-summary` function. Version 7, with WhatsApp template support, was deployed on 2026-12-25; redeploy after further source changes.
+3. For reliable delivery outside the 24-hour session window, approve a WhatsApp Cloud API template whose body has one variable (`{{1}}`) for the summary text, then set `WHATSAPP_TEMPLATE_NAME` (and `WHATSAPP_TEMPLATE_LANG` if its code differs from the summary language). The function sends `type: "template"` with the full summary text as the single body parameter. When no template name is set it falls back to a plain-text session message, which the 24-hour window still limits.
 4. Schedule the nightly cron in Lovable/Supabase. The function already accepts the internal `{ all: true }` payload when called with the service-role key. Use `Africa/Algiers` as the timezone.
 5. Verify one real send to a owned test number and check `integrations` row `type = 'daily-summary'` for `lastSentDate`/`lastResult`.
 
 Frontend behavior until this is configured: the settings screen shows the stored schedule and a clear “not configured” state; no fake success is shown.
 
-## 2. Airtable auto-sync badge
+## 2. Airtable auto-sync badge (implemented)
 
-The client-side badge reads a sync row that is currently hidden by RLS, so it can show “no sync runs yet” even when runs exist.
+The integrations screen reads the newest Airtable sync through the security-definer RPC `public.latest_airtable_sync(p_store_id)`, added by `supabase/migrations/20261225010000_latest_airtable_sync.sql` and applied to the hosted project on 2026-12-25. The RPC requires the caller to hold `owner`/`manager` for the store via `private.has_store_role`, and returns only `status`, `message`, and `created_at` for the latest `airtable`/`sync` row. It does not loosen RLS or expose `carrier_logs` broadly.
 
-Required in Lovable:
+Remaining hosted check:
 
-1. Confirm the `integrations` row for `type = 'airtable'` is writable by the store owner/manager.
-2. Expose a small server-side query (RPC or view) that returns the latest sync status for the caller's store, respecting existing `private.*` store-role helpers.
-3. Point the integrations screen at that endpoint instead of relying on a direct client read.
+1. Confirm an owner/manager sees the real latest sync after a manual run or the 10-minute auto-sync, and that agents/stock keepers cannot call the RPC.
 
-Do not loosen RLS to let every authenticated user read all sync rows.
+Do not loosen RLS to let every authenticated user read all sync rows; the existing owner/manager select policy on `carrier_logs` stays the source of truth.
 
 ## 3. Rotate the exposed service-role key
 
@@ -50,26 +50,21 @@ Required:
 4. Re-schedule the `airtable-autosync` cron job after rotation; the old schedule may be using the revoked key.
 5. Confirm no secret value is committed anywhere in this repo. `.env` is no longer tracked (only `.env.example` is); the formerly committed `.env` held just the publishable key and project URL, which are browser-safe, but its history entries should not be reused as a place for secrets.
 
-## 4. Customer notes table
+## 4. Customer notes (wired to the hosted table)
 
-The customer notes UI is waiting on a `customer_notes` table.
+The hosted project already contains `public.customer_notes` with `id`, `store_id`, `customer_phone`, `author_id`, `body`, `created_at`, and `updated_at`, plus store-scoped RLS policies:
 
-Required schema concept:
-
-- `id` (uuid, primary key)
-- `store_id` (uuid, references stores)
-- `customer_id` (uuid or stable phone/email key, depending on the chosen customer identity)
-- `author_id` (uuid, references auth users)
-- `body` (text)
-- `created_at` / `updated_at` (timestamptz)
-
-Required policies:
-
-- Every store member can read notes for their own store via the existing `private.*` helpers.
-- `owner`/`manager`/`agent` can insert notes.
+- Any store member can read notes for their own store via `private.is_store_member(store_id)`.
+- `owner`/`manager`/`agent` can insert notes when `author_id = auth.uid()`.
 - Authors can edit/delete their own notes; `owner`/`manager` can manage all notes for the store.
 
-After the table exists, wire the UI to it from the customers route. Keep the frontend currently disabled/empty until then.
+The customers profile drawer now loads, adds, edits, and deletes notes keyed by the customer's canonical phone. The UI hides the composer for stock keepers and allows owners/managers to manage every note. `updated_at` is set by the client on edit because the table currently has no `updated_at` trigger.
+
+Remaining hosted check:
+
+1. Add, edit, and delete a note in a real signed-in session as an owner/agent and verify RLS rejects a stock keeper insert.
+
+The table and policies are Lovable-managed and do not have a matching file in `supabase/migrations/`; keep them intact in the hosted project.
 
 ## 5. Team invitation acceptance RPCs
 
@@ -116,15 +111,23 @@ Required in Lovable/Supabase (already applied on the hosted project):
 
 See `docs/email-confirmation.md`. Supabase SMTP, the hosted confirmation template, and the Site URL must be configured in the hosted project; repository changes alone do not activate them.
 
+## 8. Demo policies
+
+The first migration created `products_demo` and `orders_demo` policies for anonymous sample rows; `20261123173313` replaced them with `*_anon_demo` and `20261124123513` drops them and revokes anonymous access to `products` and `orders`. On 2026-12-25 `pg_policies` in the hosted project contained no policy matching `%demo%`. Keep it that way when adding tables.
+
 ## Verification checklist
 
 - [ ] `team_invites_acceptance` migration applied; `my_pending_invites`, `accept_team_invite`, `decline_team_invite`, `store_members` callable by signed-in users.
 - [ ] Invitee sees the offer card, accepts, and lands on the inviting store's dashboard as their assigned role.
-- [ ] `daily-summary` deployed and one real send succeeds.
+- [x] `daily-summary` v7 deployed with WhatsApp template support.
+- [ ] One real `daily-summary` send succeeds (needs secrets and an approved template).
 - [ ] Cron scheduled with `Africa/Algiers`.
-- [ ] Auto-sync badge shows real latest status without broad RLS access.
+- [x] `latest_airtable_sync` migration applied; integrations badge reads the RPC instead of `carrier_logs` directly.
+- [ ] Badge shows the real latest sync for a signed-in owner/manager.
 - [ ] Old service-role key revoked; every function and server env updated.
 - [ ] `airtable-autosync` cron re-created with the rotated key.
-- [ ] `customer_notes` table and policies created; UI wired afterwards.
+- [x] `customer_notes` table and policies present in the hosted project; customers profile UI wired.
+- [ ] Customer note add/edit/delete verified in a real signed-in session.
+- [x] No `*_demo` policies remain in the hosted project (`pg_policies` checked 2026-12-25).
 - [ ] Confirmation email sent and verified from a real inbox.
 - [ ] Push notifications enabled in a real browser and one `send-push` call delivered.

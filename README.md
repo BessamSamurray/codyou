@@ -36,7 +36,7 @@ npx vitest run <target-test-files>
 npm run build
 ```
 
-`npm test` runs the full suite. Some parallel-load tests can time out under heavy machine load; rerun those files individually before treating the failure as real.
+`npm test` runs the full suite. The PGlite SQL suites start a WebAssembly Postgres per file, so they can still be slow or time out under heavy parallel load; rerun those files individually before treating a failure as real. Hooks have a 60s timeout in `vitest.config.ts` to absorb that startup cost.
 
 ## Git and Lovable sync
 
@@ -50,6 +50,6 @@ npm run build
 
 Frontend work is safe to do directly in this repo: UI, i18n, tests, local assets, accessibility, and client-side wiring through existing hooks/RPCs.
 
-Backend work belongs in Lovable/Supabase: schema, migrations, RLS, edge-function deployment, secrets, cron, and hosted email templates. See `docs/backend-handoff.md` for the current list. Generated files such as `src/integrations/supabase/types.ts` and `src/routeTree.gen.ts` are not hand-edited.
+Backend work belongs in Lovable/Supabase: schema, migrations, RLS, edge-function deployment, secrets, cron, and hosted email templates. See `docs/backend-handoff.md` for the current list and `docs/email-confirmation.md` for the hosted confirmation-template activation steps. Generated files such as `src/integrations/supabase/types.ts` and `src/routeTree.gen.ts` are not hand-edited.
 
 The app is light-mode only. Do not add a dark-mode theme or dark-mode toggle.

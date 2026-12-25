@@ -73,7 +73,7 @@ beforeAll(async () => {
   await db.exec(
     readFileSync("supabase/migrations/20261225000000_team_invites_acceptance.sql", "utf8"),
   );
-}, 30_000);
+}, 60_000);
 
 beforeEach(async () => {
   await db.exec(`

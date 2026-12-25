@@ -39,7 +39,7 @@ beforeAll(async () => {
       "utf8",
     ),
   );
-}, 30_000);
+}, 60_000);
 
 beforeEach(async () => {
   await db.exec(
