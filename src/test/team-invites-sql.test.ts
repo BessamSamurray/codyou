@@ -71,7 +71,7 @@ beforeAll(async () => {
     $$;
   `);
   await db.exec(
-    readFileSync("supabase/migrations/20261225000000_team_invites_acceptance.sql", "utf8"),
+    readFileSync("supabase/migrations/20261225000001_team_invites_acceptance.sql", "utf8"),
   );
 }, 60_000);
 
