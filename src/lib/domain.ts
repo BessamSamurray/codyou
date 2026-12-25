@@ -34,6 +34,7 @@ export interface Order {
   return_restock?: boolean | null;
   carrier: string;
   tracking_number?: string | null;
+  hub_id?: string | null;
   date: string;
   notes?: string;
   source?: string;
@@ -176,6 +177,7 @@ export function rowToOrder(row: {
     tracking_number:
       row.tracking_number ??
       (typeof p["tracking_number"] === "string" ? p["tracking_number"] : null),
+    hub_id: typeof p["hub_id"] === "string" && p["hub_id"].trim() ? p["hub_id"] : null,
     date: String(p["date"] || dateValue.slice(0, 10) || algeriaDateISO()),
     source: row.source ?? String(p["source"] ?? "manual"),
     flags: (row.flags as Order["flags"]) ?? (p["flags"] as Order["flags"]) ?? null,
@@ -210,6 +212,7 @@ export function orderToPayload(o: Partial<Order>): Record<string, unknown> {
     amount: o.amount,
     status: o.status,
     carrier: o.carrier,
+    hub_id: o.hub_id,
     date: o.date,
     notes: o.notes,
   };

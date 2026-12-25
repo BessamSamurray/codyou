@@ -19,6 +19,7 @@ const emptyForm = {
   deliveryPrice: "",
   carrier: "Yalidine",
   deliveryType: "home" as "home" | "stopdesk",
+  hubId: "",
   notes: "",
 };
 
@@ -26,6 +27,16 @@ interface CarrierRateResponse {
   price?: number;
   currency?: string;
   delivery_type?: string;
+}
+
+interface CarrierHub {
+  id: string;
+  name: string;
+  address?: string | null;
+}
+
+interface CarrierLocationsResponse {
+  hubs?: CarrierHub[] | null;
 }
 
 export function CreateOrderDialog({
@@ -106,6 +117,40 @@ export function CreateOrderDialog({
     setForm((prev) => ({ ...prev, deliveryPrice: String(Math.round(price)) }));
   }, [rateQuery.data]);
 
+  const isDesk = form.deliveryType === "stopdesk";
+  const hubsQuery = useQuery({
+    queryKey: ["carrier_hubs", storeId, carrierKey, form.wilaya],
+    enabled: canQuote && isDesk,
+    retry: false,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("carrier-locations", {
+        body: {
+          store_id: storeId,
+          carrier: carrierKey,
+          wilaya: form.wilaya,
+          commune: communeForRate || null,
+        },
+      });
+      if (error) throw error;
+      const response = data as CarrierLocationsResponse | null;
+      return (response?.hubs ?? []).filter((hub) => hub && typeof hub.id === "string");
+    },
+  });
+  const hubs = hubsQuery.data ?? [];
+
+  useEffect(() => {
+    if (!isDesk) return;
+    const list = hubsQuery.data;
+    if (!list) return;
+    setForm((prev) => {
+      if (prev.hubId && list.some((hub) => hub.id === prev.hubId)) return prev;
+      if (list.length === 1) return { ...prev, hubId: list[0]?.id ?? "" };
+      return prev.hubId ? { ...prev, hubId: "" } : prev;
+    });
+  }, [hubsQuery.data, isDesk]);
+
   const handleCreate = async () => {
     if (!form.name.trim()) {
       toast.error(t.products.name);
@@ -129,6 +174,7 @@ export function CreateOrderDialog({
         delivery_price: Number(form.deliveryPrice) || 0,
         carrier: form.carrier,
         delivery_type: form.deliveryType,
+        ...(isDesk && form.hubId ? { hub_id: form.hubId } : {}),
         status: "new",
         notes: form.notes,
         date: algeriaDateISO(),
@@ -210,7 +256,12 @@ export function CreateOrderDialog({
                 className={fieldClass}
                 value={form.wilaya}
                 onChange={(event) =>
-                  setForm((prev) => ({ ...prev, wilaya: event.target.value, deliveryPrice: "" }))
+                  setForm((prev) => ({
+                    ...prev,
+                    wilaya: event.target.value,
+                    deliveryPrice: "",
+                    hubId: "",
+                  }))
                 }
               >
                 <option value="">{t.orders.allWilayas}</option>
@@ -246,6 +297,7 @@ export function CreateOrderDialog({
                     ...prev,
                     carrier: event.target.value,
                     deliveryPrice: "",
+                    hubId: "",
                   }))
                 }
               >
@@ -272,6 +324,7 @@ export function CreateOrderDialog({
                     ...prev,
                     deliveryType: event.target.value as "home" | "stopdesk",
                     deliveryPrice: "",
+                    hubId: "",
                   }))
                 }
               >
@@ -288,6 +341,44 @@ export function CreateOrderDialog({
               </select>
             </label>
           </div>
+          {isDesk && canQuote && (
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.orders.sendHub}
+              </span>
+              <select
+                className={fieldClass}
+                value={form.hubId}
+                onChange={(event) => setForm((prev) => ({ ...prev, hubId: event.target.value }))}
+                disabled={hubs.length === 0}
+              >
+                <option value="">—</option>
+                {hubs.map((hub) => (
+                  <option key={hub.id} value={hub.id}>
+                    {hub.address ? `${hub.name} — ${hub.address}` : hub.name}
+                  </option>
+                ))}
+              </select>
+              {hubsQuery.isFetching && (
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.orders.deskHubFetching.replace("{carrier}", form.carrier)}
+                </span>
+              )}
+              {!hubsQuery.isFetching && hubsQuery.isError && (
+                <span className="font-body text-label-sm text-error">
+                  {t.orders.deskHubFailed.replace("{carrier}", form.carrier)}
+                </span>
+              )}
+              {!hubsQuery.isFetching &&
+                !hubsQuery.isError &&
+                hubsQuery.data &&
+                hubs.length === 0 && (
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {t.orders.deskHubEmpty.replace("{carrier}", form.carrier)}
+                  </span>
+                )}
+            </label>
+          )}
           <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">

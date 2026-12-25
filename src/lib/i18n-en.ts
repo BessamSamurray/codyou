@@ -441,6 +441,9 @@ const enBase = {
     deliveryPriceAuto: "Delivery price filled automatically from {carrier}",
     deliveryPriceFailed:
       "Couldn't fetch the delivery price from {carrier}. You can enter it manually.",
+    deskHubFetching: "Fetching pickup points from {carrier}...",
+    deskHubEmpty: "No pickup points are available from {carrier} for this wilaya.",
+    deskHubFailed: "Couldn't fetch pickup points from {carrier}. You can choose one when sending.",
     sendToCarrier: "Send to ZR Express",
     sendTitle: "Send order to ZR Express",
     sendHint: "Verify the ZR Express wilaya and commune before creating the parcel.",

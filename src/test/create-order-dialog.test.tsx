@@ -193,4 +193,103 @@ describe("CreateOrderDialog automatic carrier delivery price", () => {
 
     expect(state.invoke).not.toHaveBeenCalled();
   });
+
+  it("lists the carrier's stop desks for stop desk delivery and saves the chosen desk", async () => {
+    state.invoke.mockImplementation(
+      async (fn: unknown, options: { body: Record<string, unknown> }) => {
+        if (fn === "carrier-locations") {
+          return {
+            data: {
+              territories: [],
+              hubs: [
+                {
+                  id: "hub-1",
+                  name: "Agence Alger Centre",
+                  address: "Rue Didouche",
+                  isPickupPoint: true,
+                },
+                { id: "hub-2", name: "Agence Bab Ezzouar", address: null, isPickupPoint: true },
+              ],
+              resolution: { resolved: false },
+            },
+            error: null,
+          };
+        }
+        return {
+          data: {
+            ok: true,
+            price: options.body["delivery_type"] === "stopdesk" ? 250 : 350,
+          },
+          error: null,
+        };
+      },
+    );
+    renderDialog();
+
+    await waitFor(() => expect(carrierSelect()).toHaveValue("ZR Express"));
+    fireEvent.change(wilayaSelect(), { target: { value: "Alger" } });
+    fireEvent.change(screen.getByLabelText("نوع التوصيل"), { target: { value: "stopdesk" } });
+
+    const hubSelect = await screen.findByLabelText(/نقطة الاستلام/);
+    await waitFor(() => expect(hubSelect).toBeEnabled());
+    expect(state.invoke).toHaveBeenCalledWith("carrier-locations", {
+      body: {
+        store_id: "store-1",
+        carrier: "zrexpress",
+        wilaya: "Alger",
+        commune: null,
+      },
+    });
+    expect(
+      screen.getByRole("option", { name: "Agence Alger Centre — Rue Didouche" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Agence Bab Ezzouar" })).toBeInTheDocument();
+
+    fireEvent.change(hubSelect, { target: { value: "hub-1" } });
+    expect(hubSelect).toHaveValue("hub-1");
+    await waitFor(() => expect(deliveryPriceInput()).toHaveValue(250));
+
+    fireEvent.change(screen.getByLabelText("الزبون"), { target: { value: "Ahmed" } });
+    fireEvent.change(screen.getByLabelText("الهاتف"), { target: { value: "0551234567" } });
+    fireEvent.click(screen.getByRole("button", { name: /حفظ التغييرات/ }));
+
+    await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+    expect(state.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        carrier: "ZR Express",
+        delivery_type: "stopdesk",
+        delivery_price: 250,
+        hub_id: "hub-1",
+      }),
+    );
+  });
+
+  it("auto-selects the pickup point when the carrier has a single stop desk", async () => {
+    state.invoke.mockImplementation(
+      async (fn: unknown, options: { body: Record<string, unknown> }) => {
+        if (fn === "carrier-locations") {
+          return {
+            data: {
+              territories: [],
+              hubs: [{ id: "hub-only", name: "Agence Oran", address: null, isPickupPoint: true }],
+              resolution: { resolved: false },
+            },
+            error: null,
+          };
+        }
+        return {
+          data: { ok: true, price: options.body["delivery_type"] === "stopdesk" ? 300 : 350 },
+          error: null,
+        };
+      },
+    );
+    renderDialog();
+
+    await waitFor(() => expect(carrierSelect()).toHaveValue("ZR Express"));
+    fireEvent.change(wilayaSelect(), { target: { value: "Alger" } });
+    fireEvent.change(screen.getByLabelText("نوع التوصيل"), { target: { value: "stopdesk" } });
+
+    const hubSelect = await screen.findByLabelText(/نقطة الاستلام/);
+    await waitFor(() => expect(hubSelect).toHaveValue("hub-only"));
+  });
 });

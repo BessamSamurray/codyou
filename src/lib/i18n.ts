@@ -512,6 +512,9 @@ export interface TranslationBundle {
     deliveryPriceFetching: string;
     deliveryPriceAuto: string;
     deliveryPriceFailed: string;
+    deskHubFetching: string;
+    deskHubEmpty: string;
+    deskHubFailed: string;
     sendToCarrier: string;
     sendTitle: string;
     sendHint: string;

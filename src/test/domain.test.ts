@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { rowToOrder, rowToProduct } from "@/lib/domain";
+import { orderToPayload, rowToOrder, rowToProduct } from "@/lib/domain";
 
 describe("rowToProduct", () => {
   it("UI-created row reads real columns", () => {
@@ -116,5 +116,19 @@ describe("rowToOrder", () => {
     expect(o.product).toBe("سماعة");
     expect(o.amount).toBe(3800);
     expect(o.status).toBe("shipped");
+  });
+
+  it("reads and writes the chosen stop-desk pickup point", () => {
+    const o = rowToOrder({
+      id: "o4",
+      store_id: "s1",
+      payload: { name: "Ali", hub_id: "hub-1" },
+      created_at: "2026-01-04",
+    } as any);
+    expect(o.hub_id).toBe("hub-1");
+    expect(
+      rowToOrder({ id: "o5", store_id: "s1", payload: {}, created_at: "2026-01-04" }).hub_id,
+    ).toBeNull();
+    expect(orderToPayload({ hub_id: "hub-1" })["hub_id"]).toBe("hub-1");
   });
 });

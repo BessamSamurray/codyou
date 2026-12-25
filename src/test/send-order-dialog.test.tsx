@@ -226,4 +226,19 @@ describe("ZR Express send-order dialog", () => {
     expect(invokeMock).toHaveBeenCalledTimes(1);
     expect(invokeMock.mock.calls[0]?.[0]).toBe("carrier-locations");
   });
+
+  it("pre-selects the pickup point saved when the order was created", async () => {
+    invokeMock.mockImplementationOnce(async () =>
+      locationResponse(RESOLVED, [
+        { id: "hub-1", name: "Agence Alger", cityTerritoryId: "city-1" },
+        { id: "hub-2", name: "Agence Bab Ezzouar", cityTerritoryId: "city-1" },
+      ]),
+    );
+
+    renderDialog(makeOrder({ delivery_type: "desk", hub_id: "hub-2" }));
+
+    const hubSelect = await screen.findByLabelText("نقطة الاستلام");
+    await waitFor(() => expect(hubSelect).toHaveValue("hub-2"));
+    await waitFor(() => expect(submitButton()).toBeEnabled());
+  });
 });

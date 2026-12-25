@@ -441,6 +441,10 @@ const frBase = {
     deliveryPriceAuto: "Frais de livraison récupérés automatiquement depuis {carrier}",
     deliveryPriceFailed:
       "Impossible de récupérer les frais de livraison depuis {carrier}. Vous pouvez les saisir manuellement.",
+    deskHubFetching: "Chargement des points de retrait depuis {carrier}...",
+    deskHubEmpty: "Aucun point de retrait n'est disponible chez {carrier} pour cette wilaya.",
+    deskHubFailed:
+      "Impossible de charger les points de retrait depuis {carrier}. Vous pourrez en choisir un lors de l'envoi.",
     sendToCarrier: "Envoyer à ZR Express",
     sendTitle: "Envoyer la commande à ZR Express",
     sendHint: "Vérifiez la wilaya et la commune dans ZR Express avant de créer le colis.",

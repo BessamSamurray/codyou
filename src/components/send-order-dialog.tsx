@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
@@ -95,6 +95,8 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
   const [cityId, setCityId] = useState("");
   const [districtId, setDistrictId] = useState("");
   const [hubId, setHubId] = useState("");
+  const savedHubId = order.hub_id ?? "";
+  const hubTouched = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [tracking, setTracking] = useState<string | null>(null);
@@ -192,9 +194,17 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
     setDistrictId(resolution.districtTerritoryId ?? "");
   }, [resolution]);
 
+  // Keeps the saved pickup point chosen at order creation, and drops a stale
+  // hub when the city (and therefore the hub list) changes.
   useEffect(() => {
-    setHubId("");
-  }, [cityId]);
+    setHubId((prev) => {
+      if (prev && hubs.some((hub) => hub.id === prev)) return prev;
+      if (!hubTouched.current && savedHubId && hubs.some((hub) => hub.id === savedHubId)) {
+        return savedHubId;
+      }
+      return "";
+    });
+  }, [cityId, hubs, savedHubId]);
 
   useEffect(() => {
     if (!cityId) return;
@@ -488,7 +498,10 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
                     <select
                       className={fieldClass}
                       value={hubId}
-                      onChange={(event) => setHubId(event.target.value)}
+                      onChange={(event) => {
+                        hubTouched.current = true;
+                        setHubId(event.target.value);
+                      }}
                     >
                       <option value="">—</option>
                       {hubs.map((hub) => (
