@@ -115,11 +115,11 @@ See `docs/email-confirmation.md`. Supabase SMTP, the hosted confirmation templat
 
 The first migration created `products_demo` and `orders_demo` policies for anonymous sample rows; `20261123173313` replaced them with `*_anon_demo` and `20261124123513` drops them and revokes anonymous access to `products` and `orders`. On 2026-12-25 `pg_policies` in the hosted project contained no policy matching `%demo%`. Keep it that way when adding tables.
 
-## 9. Mapbox heatmap token (runtime config)
+## 9. Wilaya map (local SVG)
 
-The heatmap no longer depends on a build-time `VITE_MAPBOX_TOKEN`. `MapboxWilayaHeatmap` uses `VITE_MAPBOX_TOKEN` when set locally, otherwise it calls the `public-config` edge function, which returns `MAPBOX_PUBLIC_TOKEN` from Supabase Secrets. Do not commit the token to `.env`: GitHub push protection rejects Mapbox tokens, so each push previously rebuilt the app without it.
+`/wilaya-heatmap` now renders `src/components/algeria-wilaya-map.tsx`, which draws all 58 wilayas from the local SVG boundary data in `src/lib/algeria-wilayas-svg.ts` (derived from `algeria-map-ts`, MIT). Each wilaya is colored by the selected metric and shows its order count; hovering or tapping a wilaya opens its breakdown. It needs no Mapbox token or network map tiles, so production builds no longer depend on `VITE_MAPBOX_TOKEN` or the `public-config` edge function.
 
-The hosted project already has `MAPBOX_PUBLIC_TOKEN` set to the Mapbox public token (SHA-256 verified against the secret list on 2026-12-25). Keep it URL-restricted in the Mapbox dashboard. `public-config` was deployed on 2026-12-25 with JWT verification off because it only returns this browser-safe `pk.` token; redeploy it with `--no-verify-jwt` after source changes.
+The old `public-config` function may still be deployed in Supabase and `MAPBOX_PUBLIC_TOKEN` may still be set; both are now unused and can be removed from the hosted project. Do not commit any Mapbox token to `.env`.
 
 ## Verification checklist
 
@@ -137,5 +137,5 @@ The hosted project already has `MAPBOX_PUBLIC_TOKEN` set to the Mapbox public to
 - [x] No `*_demo` policies remain in the hosted project (`pg_policies` checked 2026-12-25).
 - [ ] Confirmation email sent and verified from a real inbox.
 - [ ] Push notifications enabled in a real browser and one `send-push` call delivered.
-- [x] `public-config` edge function deployed; returns `MAPBOX_PUBLIC_TOKEN` (digest verified 2026-12-25).
-- [ ] Heatmap renders in a real signed-in session on production.
+- [x] Wilaya map renders all 58 wilayas from local SVG boundaries; no Mapbox token needed.
+- [ ] Wilaya map verified in a real signed-in session on production (counts, hover/selection, metric switch).

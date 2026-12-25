@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { MapboxWilayaHeatmap, buildWilayaHeatmapData } from "@/components/mapbox-wilaya-heatmap";
+import { AlgeriaWilayaMap, type WilayaMapMetric } from "@/components/algeria-wilaya-map";
 import { useLanguage } from "@/hooks/use-language";
 import { useAllOrders, useCustomers } from "@/hooks/use-data";
 import { WILAYAS, wilayaLabel, formatDA } from "@/lib/coddz";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/wilaya-heatmap")({
   head: () => ({ meta: [{ title: "Wilaya Heatmap — COD YOU" }] }),
 });
 
-type Metric = "orders" | "revenue" | "deliveryRate" | "returnRate";
+type Metric = WilayaMapMetric;
 
 function pct(value: number) {
   return `${value.toFixed(1)}%`;
@@ -39,6 +39,7 @@ function WilayaHeatmapPage() {
         revenue: number;
         delivered: number;
         returned: number;
+        clients: number;
       }
     >();
     for (const w of WILAYAS) {
@@ -49,6 +50,7 @@ function WilayaHeatmapPage() {
         revenue: 0,
         delivered: 0,
         returned: 0,
+        clients: 0,
       });
     }
     for (const order of orders) {
@@ -63,20 +65,19 @@ function WilayaHeatmapPage() {
       if (status === "delivered") row.delivered += 1;
       if (status === "returned") row.returned += 1;
     }
+    for (const customer of customers) {
+      const raw = String((customer as unknown as Record<string, unknown>)["wilaya"] ?? "");
+      const code = raw.match(/\b(\d{1,2})\b/)?.[1]?.padStart(2, "0");
+      if (!code) continue;
+      const row = map.get(code);
+      if (row) row.clients += 1;
+    }
     return Array.from(map.values()).map((row) => {
       const deliveryRate = row.orders > 0 ? (row.delivered / row.orders) * 100 : 0;
       const returnRate = row.orders > 0 ? (row.returned / row.orders) * 100 : 0;
       return { ...row, deliveryRate, returnRate };
     });
-  }, [orders, lang]);
-
-  const points = useMemo(() => {
-    const heatmapPoints = buildWilayaHeatmapData(
-      orders as Array<{ wilaya?: string | null; amount?: number | null }>,
-      customers as Array<{ wilaya?: string | null }>,
-    );
-    return heatmapPoints;
-  }, [orders, customers]);
+  }, [orders, customers, lang]);
 
   const activeRows = rows.filter((r) => r.orders > 0);
   const max = Math.max(1, ...activeRows.map((r) => r[metric] as number));
@@ -154,14 +155,10 @@ function WilayaHeatmapPage() {
               <div className="mb-4 flex items-center justify-between gap-gutter-sm">
                 <h2 className="font-headline text-title-lg text-on-surface">{copy.title}</h2>
                 <span className="rounded-md bg-surface-container-low px-2.5 py-1 font-headline text-label-sm text-on-surface-variant">
-                  {copy.orders}
+                  {metricLabel(metric)}
                 </span>
               </div>
-              <MapboxWilayaHeatmap
-                points={points}
-                className="mx-auto h-auto w-full max-w-4xl overflow-visible"
-                lang={lang}
-              />
+              <AlgeriaWilayaMap rows={rows} metric={metric} lang={lang} labels={copy} />
             </section>
 
             <section className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">

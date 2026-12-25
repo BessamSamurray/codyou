@@ -1257,6 +1257,9 @@ const frExtras = {
     risk: "À risque",
     delivered: "Livrées",
     returned: "Retournées",
+    clients: "Clients",
+    hint: "Touchez ou survolez une wilaya pour voir ses commandes.",
+    noOrders: "Aucune commande dans cette wilaya pour le moment.",
     mapLabels: {
       ariaLabel: "Carte des commandes en Algérie",
       algiers: "Alger",

@@ -1243,6 +1243,9 @@ const enExtras = {
     risk: "Risk",
     delivered: "Delivered",
     returned: "Returned",
+    clients: "Clients",
+    hint: "Tap or hover a wilaya to see its orders.",
+    noOrders: "No orders in this wilaya yet.",
     mapLabels: {
       ariaLabel: "Algeria orders map",
       algiers: "Algiers",

@@ -1239,6 +1239,9 @@ export interface TranslationBundle {
     risk: string;
     delivered: string;
     returned: string;
+    clients: string;
+    hint: string;
+    noOrders: string;
     mapLabels: {
       ariaLabel: string;
       algiers: string;

@@ -1239,6 +1239,9 @@ const arExtras = {
     risk: "الأكثر خطورة",
     delivered: "مسلّم",
     returned: "مرتجع",
+    clients: "العملاء",
+    hint: "اضغط أو مرّر على ولاية لعرض طلباتها.",
+    noOrders: "لا توجد طلبات في هذه الولاية بعد.",
     mapLabels: {
       ariaLabel: "خريطة الجزائر للطلبات",
       algiers: "الجزائر",
