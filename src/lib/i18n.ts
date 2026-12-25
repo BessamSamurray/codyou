@@ -1242,6 +1242,7 @@ export interface TranslationBundle {
     clients: string;
     hint: string;
     noOrders: string;
+    unmappedOrders: string;
     mapLabels: {
       ariaLabel: string;
       algiers: string;

@@ -68,12 +68,18 @@ export async function fetchAllOrderPages<Row extends OrderRowInput>(
   buildQuery: (offset: number) => PageQuery<Row>,
 ): Promise<Order[]> {
   const orders: Order[] = [];
+  const seen = new Set<string>();
   let offset = 0;
   for (;;) {
     const { data, error } = await buildQuery(offset).range(offset, offset + PAGE_SIZE - 1);
     if (error) throw error;
     const rows = data ?? [];
-    orders.push(...rows.map((row) => rowToOrder(row)));
+    for (const row of rows) {
+      const id = String(row.id);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      orders.push(rowToOrder(row));
+    }
     if (rows.length < PAGE_SIZE) break;
     offset += rows.length;
   }

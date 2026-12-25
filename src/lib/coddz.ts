@@ -160,7 +160,7 @@ export const WILAYAS: readonly Wilaya[] = [
   { code: "39", ar: "الوادي", latin: "El Oued", lat: 33.3667, lng: 6.8667 },
   { code: "40", ar: "خنشلة", latin: "Khenchela", lat: 35.4333, lng: 7.1333 },
   { code: "41", ar: "سوق أهراس", latin: "Souk Ahras", lat: 36.2833, lng: 7.95 },
-  { code: "42", ar: "تيпаза", latin: "Tipaza", lat: 36.5833, lng: 2.45 },
+  { code: "42", ar: "تيبازة", latin: "Tipaza", lat: 36.5833, lng: 2.45 },
   { code: "43", ar: "ميلة", latin: "Mila", lat: 36.45, lng: 6.2667 },
   { code: "44", ar: "عين الدفلى", latin: "Aïn Defla", lat: 36.25, lng: 1.95 },
   { code: "45", ar: "النعامة", latin: "Naâma", lat: 33.2667, lng: -0.3167 },
@@ -240,36 +240,141 @@ function stripAccentsWilaya(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+function normalizeWilayaDigits(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0));
+}
+
+function normalizeWilayaName(value: string): string {
+  return stripAccentsWilaya(normalizeWilayaDigits(value))
+    .toLowerCase()
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/[ىئ]/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ة/g, "ه")
+    .replace(/[\u2018\u2019`´]/g, "'")
+    .replace(
+      /\b(?:wilaya|province|state|region|daira|commune|city|centre|center|ville|capital|capitale)\b/g,
+      " ",
+    )
+    .replace(/(?:ولايه|دايره|بلديه|مدينه|العاصمه)/g, " ")
+    .trim()
+    .replace(/^(?:d['’]\s*|de\s+|du\s+|des\s+|of\s+|la\s+|le\s+|les\s+)/, "")
+    .trim()
+    .replace(/^(?:el|al|ech)\s+/, "")
+    .replace(/^ال/, "")
+    .trim();
+}
+
+function compactWilayaName(value: string): string {
+  return normalizeWilayaName(value).replace(/[^a-z0-9\u0621-\u064a]+/g, "");
+}
+
+const WILAYA_EXTRA_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "02": ["Chelef", "Cheliff", "Chélif", "Ech Cheliff"],
+  "06": ["Bgayet", "Vgayet", "Bougie"],
+  "11": ["Tamanghasset"],
+  "16": [
+    "Algiers",
+    "Algeria",
+    "Algerie",
+    "Al Jazair",
+    "El Djazair",
+    "Alger Centre",
+    "Alger Capitale",
+    "الجزائر العاصمة",
+    "مدينة الجزائر",
+  ],
+  "21": ["Philippeville"],
+  "22": ["Sidi Belabbes", "Sidi Bel Abbes", "SBA"],
+  "23": ["Bone"],
+  "25": ["Qacentina", "Ksantina"],
+  "28": ["Msila"],
+  "29": ["Mouaskar"],
+  "30": ["Wargla"],
+  "31": ["Wahran", "Oran Ville"],
+  "32": ["Bayadh"],
+  "33": ["Ilizi"],
+  "34": ["BBA", "Borj Bou Arreridj", "Bordj Bou Ariridj"],
+  "35": ["Boumerdas"],
+  "39": ["Oued", "Oued Souf", "El Oued Souf"],
+  "42": ["Tipasa"],
+  "45": ["Naama"],
+  "47": ["Ghardaia"],
+  "48": ["Ghilizane", "Ighil Izane"],
+  "52": ["Beni Abbas"],
+  "53": ["Ain Salah"],
+  "54": ["Ain Guezzam"],
+  "55": ["Tougourt"],
+  "57": ["El Meghair", "Meghair"],
+  "58": ["El Menia", "Menia", "Meniaa"],
+};
+
+const WILAYA_CODE_BY_NAME = new Map<string, string>();
+const WILAYA_CODE_LOOKUP = new Map(WILAYAS.map((w) => [w.code, w]));
+
+function registerWilayaName(name: string, code: string) {
+  const key = compactWilayaName(name);
+  if (key && !WILAYA_CODE_BY_NAME.has(key)) WILAYA_CODE_BY_NAME.set(key, code);
+}
+
+for (const w of WILAYAS) {
+  registerWilayaName(w.latin, w.code);
+  registerWilayaName(w.ar, w.code);
+}
+for (const [code, names] of Object.entries(WILAYA_EXTRA_NAMES)) {
+  for (const name of names) registerWilayaName(name, code);
+}
+
+function wilayaCodeFromDigits(raw: string): string | null {
+  const trimmed = normalizeWilayaDigits(raw).trim();
+  const stripped = trimmed.replace(
+    /^(?:wilaya|province|state|region|daira|commune|ولاية|دائرة|بلدية)\s*/i,
+    "",
+  );
+  const match =
+    stripped.match(/^(?:dz[\s\-:]*)?0?(\d{1,2})$/i) ??
+    stripped.match(/(?:^|[^\d])(?:dz[\s\-:]*)?0?(\d{1,2})(?!\d)/i);
+  if (!match) return null;
+  const value = Number(match[1]);
+  if (!Number.isInteger(value) || value < 1 || value > WILAYAS.length) return null;
+  return String(value).padStart(2, "0");
+}
+
+function wilayaCodeFromName(raw: string): string | null {
+  const candidates = [raw, ...raw.split(/[/|,;–—-]+/).map((part) => part.trim())];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const code = WILAYA_CODE_BY_NAME.get(compactWilayaName(candidate));
+    if (code) return code;
+  }
+  return null;
+}
+
+/**
+ * Resolves any wilaya spelling the app stores — code ("16", "DZ-16"),
+ * combined label ("16 - Alger", "Algiers / الجزائر"), Latin or Arabic name,
+ * with or without accents/article — to the canonical wilaya.
+ */
+export function resolveWilaya(value: string | null | undefined): Wilaya | null {
+  const raw = normalizeWilayaDigits(String(value ?? "")).trim();
+  if (!raw) return null;
+  const code = wilayaCodeFromDigits(raw) ?? wilayaCodeFromName(raw);
+  return code ? (WILAYA_CODE_LOOKUP.get(code) ?? null) : null;
+}
+
+export function wilayaCode(value: string | null | undefined): string | null {
+  return resolveWilaya(value)?.code ?? null;
+}
+
 export function wilayaLabel(value: string | null | undefined, lang: Lang3 = "ar"): string {
   const raw = String(value ?? "").trim();
   if (!raw) return "";
-  // numeric code
-  if (/^\d{1,2}$/.test(raw)) {
-    const code = raw.padStart(2, "0");
-    const w = WILAYAS.find((x) => x.code === code);
-    if (w) return lang === "ar" ? w.ar : w.latin;
-  }
-  const norm = stripAccentsWilaya(raw)
-    .toLowerCase()
-    .replace(/^al\\s+/i, "")
-    .replace(/^el\\s+/i, "")
-    .replace(/^ال/, "")
-    .trim();
-  // try exact match on ar or latin
-  for (const w of WILAYAS) {
-    const arN = stripAccentsWilaya(w.ar).toLowerCase().replace(/^ال/, "").trim();
-    const latN = stripAccentsWilaya(w.latin).toLowerCase().trim();
-    if (norm === arN || norm === latN) return lang === "ar" ? w.ar : w.latin;
-  }
-  // contains match
-  for (const w of WILAYAS) {
-    const arN = stripAccentsWilaya(w.ar).toLowerCase().replace(/^ال/, "").trim();
-    const latN = stripAccentsWilaya(w.latin).toLowerCase().trim();
-    if (arN.includes(norm) || norm.includes(arN) || latN.includes(norm) || norm.includes(latN)) {
-      return lang === "ar" ? w.ar : w.latin;
-    }
-  }
-  return raw;
+  const wilaya = resolveWilaya(raw);
+  if (!wilaya) return raw;
+  return lang === "ar" ? wilaya.ar : wilaya.latin;
 }
 
 export function formatDate(value: string | Date | null | undefined, lang: Lang3 = "ar"): string {

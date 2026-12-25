@@ -1246,6 +1246,7 @@ const enExtras = {
     clients: "Clients",
     hint: "Tap or hover a wilaya to see its orders.",
     noOrders: "No orders in this wilaya yet.",
+    unmappedOrders: "Orders not shown on the map (unrecognized wilaya): {count}",
     mapLabels: {
       ariaLabel: "Algeria orders map",
       algiers: "Algiers",

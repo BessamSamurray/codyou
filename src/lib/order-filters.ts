@@ -1,4 +1,4 @@
-import { ORDER_STATUSES, WILAYAS, type OrderStatus } from "@/lib/coddz";
+import { ORDER_STATUSES, resolveWilaya, type OrderStatus } from "@/lib/coddz";
 import { algeriaRangeBounds } from "@/lib/utils";
 
 /**
@@ -100,9 +100,7 @@ export const hasActiveFilters = (filters: OrderFilters): boolean => activeFilter
 export function wilayaVariants(value: string): string[] {
   const raw = String(value ?? "").trim();
   if (!raw) return [];
-  const match = WILAYAS.find(
-    (w) => w.code === raw || w.latin === raw || w.ar === raw || `${w.code} - ${w.latin}` === raw,
-  );
+  const match = resolveWilaya(raw);
   if (!match) return [raw];
   return Array.from(new Set([match.code, match.latin, match.ar, `${match.code} - ${match.latin}`]));
 }

@@ -10,7 +10,7 @@ import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
 import { CarrierSendButton } from "@/components/carrier-send-button";
 import { WhatsAppLogo } from "@/components/whatsapp-logo";
-import { buildWhatsAppLink, wilayaLabel, WILAYAS } from "@/lib/coddz";
+import { buildWhatsAppLink, resolveWilaya, wilayaLabel, WILAYAS } from "@/lib/coddz";
 import type { Order } from "@/lib/domain";
 import { fieldClass } from "./field-classes";
 
@@ -33,12 +33,7 @@ export function OrderDetailDrawer({
   const updateStatus = useUpdateOrderStatus();
   const recordReturn = useRecordReturn();
   const [notesDraft, setNotesDraft] = useState(order.notes ?? "");
-  const [wilayaDraft, setWilayaDraft] = useState(() => {
-    const known = WILAYAS.find(
-      (w) => w.latin === order.wilaya || w.ar === order.wilaya || w.code === order.wilaya,
-    );
-    return known?.latin ?? "";
-  });
+  const [wilayaDraft, setWilayaDraft] = useState(() => resolveWilaya(order.wilaya)?.latin ?? "");
   const [savingWilaya, setSavingWilaya] = useState(false);
   const [blacklistReason, setBlacklistReason] = useState("");
   const [showBlacklist, setShowBlacklist] = useState(false);

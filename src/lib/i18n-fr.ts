@@ -1260,6 +1260,7 @@ const frExtras = {
     clients: "Clients",
     hint: "Touchez ou survolez une wilaya pour voir ses commandes.",
     noOrders: "Aucune commande dans cette wilaya pour le moment.",
+    unmappedOrders: "Commandes non affichées sur la carte (wilaya non reconnue) : {count}",
     mapLabels: {
       ariaLabel: "Carte des commandes en Algérie",
       algiers: "Alger",

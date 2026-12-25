@@ -112,7 +112,8 @@ export function useAllOrders() {
           .from("orders")
           .select(ORDER_SELECT)
           .eq("store_id", storeId)
-          .order("created_at", { ascending: false }),
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false }),
       );
     },
   });

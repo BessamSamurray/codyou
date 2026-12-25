@@ -4,8 +4,9 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { AlgeriaWilayaMap, type WilayaMapMetric } from "@/components/algeria-wilaya-map";
 import { useLanguage } from "@/hooks/use-language";
-import { useAllOrders, useCustomers } from "@/hooks/use-data";
-import { WILAYAS, wilayaLabel, formatDA } from "@/lib/coddz";
+import { useAllOrders } from "@/hooks/use-data";
+import { formatDA } from "@/lib/coddz";
+import { buildWilayaHeatmap } from "@/lib/wilaya-heatmap";
 
 export const Route = createFileRoute("/wilaya-heatmap")({
   component: () => (
@@ -26,58 +27,14 @@ function WilayaHeatmapPage() {
   const { lang, t } = useLanguage();
   const copy = t.wilayaHeatmap;
   const { data: orders = [], isLoading } = useAllOrders();
-  const { data: customers = [], isLoading: customersLoading } = useCustomers();
   const [metric, setMetric] = useState<Metric>("orders");
 
-  const rows = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        code: string;
-        name: string;
-        orders: number;
-        revenue: number;
-        delivered: number;
-        returned: number;
-        clients: number;
-      }
-    >();
-    for (const w of WILAYAS) {
-      map.set(w.code, {
-        code: w.code,
-        name: wilayaLabel(`${w.code} - ${w.ar}`, lang),
-        orders: 0,
-        revenue: 0,
-        delivered: 0,
-        returned: 0,
-        clients: 0,
-      });
-    }
-    for (const order of orders) {
-      const raw = String((order as unknown as Record<string, unknown>)["wilaya"] ?? "");
-      const code = raw.match(/\b(\d{1,2})\b/)?.[1]?.padStart(2, "0");
-      if (!code) continue;
-      const row = map.get(code);
-      if (!row) continue;
-      row.orders += 1;
-      row.revenue += Number((order as unknown as Record<string, unknown>)["amount"] ?? 0) || 0;
-      const status = String((order as unknown as Record<string, unknown>)["status"] ?? "");
-      if (status === "delivered") row.delivered += 1;
-      if (status === "returned") row.returned += 1;
-    }
-    for (const customer of customers) {
-      const raw = String((customer as unknown as Record<string, unknown>)["wilaya"] ?? "");
-      const code = raw.match(/\b(\d{1,2})\b/)?.[1]?.padStart(2, "0");
-      if (!code) continue;
-      const row = map.get(code);
-      if (row) row.clients += 1;
-    }
-    return Array.from(map.values()).map((row) => {
-      const deliveryRate = row.orders > 0 ? (row.delivered / row.orders) * 100 : 0;
-      const returnRate = row.orders > 0 ? (row.returned / row.orders) * 100 : 0;
-      return { ...row, deliveryRate, returnRate };
-    });
-  }, [orders, customers, lang]);
+  const { rows, totalOrders, unmappedOrders } = useMemo(
+    () => buildWilayaHeatmap(orders, lang),
+    [orders, lang],
+  );
+  const numberLocale = lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-US";
+  const formatCount = (value: number) => value.toLocaleString(numberLocale);
 
   const activeRows = rows.filter((r) => r.orders > 0);
   const max = Math.max(1, ...activeRows.map((r) => r[metric] as number));
@@ -141,93 +98,117 @@ function WilayaHeatmapPage() {
           </label>
         </div>
 
-        {isLoading || customersLoading ? (
+        {isLoading ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
-        ) : activeRows.length === 0 ? (
+        ) : totalOrders === 0 ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
             {copy.noData}
           </div>
         ) : (
           <>
             <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm lg:p-6">
-              <div className="mb-4 flex items-center justify-between gap-gutter-sm">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-gutter-sm">
                 <h2 className="font-headline text-title-lg text-on-surface">{copy.title}</h2>
-                <span className="rounded-md bg-surface-container-low px-2.5 py-1 font-headline text-label-sm text-on-surface-variant">
-                  {metricLabel(metric)}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-surface-container-low px-2.5 py-1 font-headline text-label-sm text-on-surface-variant tabular-nums">
+                    {copy.orders}: <span dir="ltr">{formatCount(totalOrders)}</span>
+                  </span>
+                  <span className="rounded-md bg-surface-container-low px-2.5 py-1 font-headline text-label-sm text-on-surface-variant">
+                    {metricLabel(metric)}
+                  </span>
+                </div>
               </div>
               <AlgeriaWilayaMap rows={rows} metric={metric} lang={lang} labels={copy} />
             </section>
 
-            <section className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-              {rows.map((row) => (
-                <article
-                  key={row.code}
-                  className={`rounded-xl border p-3 shadow-sm transition-colors ${colorFor(row[metric] as number)}`}
-                  title={row.name}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span dir="ltr" className="font-mono text-label-sm opacity-80">
-                      {row.code}
-                    </span>
-                    <span className="font-headline text-label-sm tabular-nums">
-                      {metricValue(row)}
-                    </span>
-                  </div>
-                  <p className="mt-2 truncate font-body text-body-sm">{row.name}</p>
-                  <p className="mt-1 font-body text-label-sm opacity-80 tabular-nums">
-                    {row.orders} {copy.orders.toLowerCase()} • {pct(row.deliveryRate)}
-                  </p>
-                </article>
-              ))}
-            </section>
+            {unmappedOrders > 0 && (
+              <p
+                role="status"
+                className="rounded-xl border border-warning/40 bg-warning-container px-4 py-3 font-body text-body-sm text-on-warning-container"
+              >
+                {copy.unmappedOrders.replace("{count}", formatCount(unmappedOrders))}
+              </p>
+            )}
 
-            <section className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-                <h2 className="font-headline text-title-lg text-on-surface">{copy.top}</h2>
-                <ul className="mt-4 flex flex-col gap-2">
-                  {top.map((row) => (
-                    <li
+            {activeRows.length > 0 && (
+              <>
+                <section className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                  {rows.map((row) => (
+                    <article
                       key={row.code}
-                      className="flex items-center justify-between gap-gutter-sm border-b border-outline-variant/60 pb-2"
+                      className={`rounded-xl border p-3 shadow-sm transition-colors ${colorFor(row[metric] as number)}`}
+                      title={row.name}
                     >
-                      <span className="font-body text-body-md text-on-surface">
-                        <span dir="ltr" className="font-mono text-label-sm text-on-surface-variant">
+                      <div className="flex items-start justify-between gap-2">
+                        <span dir="ltr" className="font-mono text-label-sm opacity-80">
                           {row.code}
-                        </span>{" "}
-                        {row.name}
-                      </span>
-                      <span className="font-headline text-label-md text-on-surface tabular-nums">
-                        {metricValue(row)}
-                      </span>
-                    </li>
+                        </span>
+                        <span className="font-headline text-label-sm tabular-nums">
+                          {metricValue(row)}
+                        </span>
+                      </div>
+                      <p className="mt-2 truncate font-body text-body-sm">{row.name}</p>
+                      <p className="mt-1 font-body text-label-sm opacity-80 tabular-nums">
+                        {row.orders} {copy.orders.toLowerCase()} • {pct(row.deliveryRate)}
+                      </p>
+                    </article>
                   ))}
-                </ul>
-              </div>
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-                <h2 className="font-headline text-title-lg text-on-surface">{copy.risk}</h2>
-                <ul className="mt-4 flex flex-col gap-2">
-                  {risk.map((row) => (
-                    <li
-                      key={row.code}
-                      className="flex items-center justify-between gap-gutter-sm border-b border-outline-variant/60 pb-2"
-                    >
-                      <span className="font-body text-body-md text-on-surface">
-                        <span dir="ltr" className="font-mono text-label-sm text-on-surface-variant">
-                          {row.code}
-                        </span>{" "}
-                        {row.name}
-                      </span>
-                      <span className="font-headline text-label-md text-error tabular-nums">
-                        {pct(row.returnRate)} ({row.returned}/{row.orders})
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
+                </section>
+
+                <section className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
+                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+                    <h2 className="font-headline text-title-lg text-on-surface">{copy.top}</h2>
+                    <ul className="mt-4 flex flex-col gap-2">
+                      {top.map((row) => (
+                        <li
+                          key={row.code}
+                          className="flex items-center justify-between gap-gutter-sm border-b border-outline-variant/60 pb-2"
+                        >
+                          <span className="font-body text-body-md text-on-surface">
+                            <span
+                              dir="ltr"
+                              className="font-mono text-label-sm text-on-surface-variant"
+                            >
+                              {row.code}
+                            </span>{" "}
+                            {row.name}
+                          </span>
+                          <span className="font-headline text-label-md text-on-surface tabular-nums">
+                            {metricValue(row)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+                    <h2 className="font-headline text-title-lg text-on-surface">{copy.risk}</h2>
+                    <ul className="mt-4 flex flex-col gap-2">
+                      {risk.map((row) => (
+                        <li
+                          key={row.code}
+                          className="flex items-center justify-between gap-gutter-sm border-b border-outline-variant/60 pb-2"
+                        >
+                          <span className="font-body text-body-md text-on-surface">
+                            <span
+                              dir="ltr"
+                              className="font-mono text-label-sm text-on-surface-variant"
+                            >
+                              {row.code}
+                            </span>{" "}
+                            {row.name}
+                          </span>
+                          <span className="font-headline text-label-md text-error tabular-nums">
+                            {pct(row.returnRate)} ({row.returned}/{row.orders})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              </>
+            )}
           </>
         )}
       </div>
