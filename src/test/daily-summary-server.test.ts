@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDailySummaryText,
+  buildWhatsAppMessagePayload,
   dailySummaryMetrics,
   localDayKey,
   localHHMM,
@@ -161,6 +162,55 @@ describe("summaryLang", () => {
     for (const lang of ["ar", "fr", "en"] as const) {
       expect(SUMMARY_LABELS[lang].title).toBeTruthy();
       expect(SUMMARY_LABELS[lang].footer).toBeTruthy();
+    }
+  });
+});
+
+describe("buildWhatsAppMessagePayload", () => {
+  it("sends plain text when no template is configured", () => {
+    expect(
+      buildWhatsAppMessagePayload({ to: "213550123456", body: "Summary", lang: "ar" }),
+    ).toEqual({
+      messaging_product: "whatsapp",
+      type: "text",
+      to: "213550123456",
+      text: { preview_url: false, body: "Summary" },
+    });
+  });
+
+  it("sends the summary as a single body parameter when a template is configured", () => {
+    expect(
+      buildWhatsAppMessagePayload({
+        to: "213550123456",
+        body: "Daily summary",
+        lang: "fr",
+        templateName: "daily_summary",
+        templateLang: "fr",
+      }),
+    ).toEqual({
+      messaging_product: "whatsapp",
+      type: "template",
+      to: "213550123456",
+      template: {
+        name: "daily_summary",
+        language: { code: "fr" },
+        components: [{ type: "body", parameters: [{ type: "text", text: "Daily summary" }] }],
+      },
+    });
+  });
+
+  it("falls back to the summary language and trims the template name", () => {
+    const payload = buildWhatsAppMessagePayload({
+      to: "213550123456",
+      body: "ملخص",
+      lang: "ar",
+      templateName: "  daily_summary  ",
+      templateLang: "  ",
+    });
+    expect(payload.type).toBe("template");
+    if (payload.type === "template") {
+      expect(payload.template.name).toBe("daily_summary");
+      expect(payload.template.language.code).toBe("ar");
     }
   });
 });

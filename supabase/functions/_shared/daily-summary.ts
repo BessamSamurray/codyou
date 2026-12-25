@@ -236,3 +236,61 @@ export function shouldSendSummary(
   if (lastSentDate && lastSentDate === localDayKey(now, timeZone)) return false;
   return localHHMM(now, timeZone) >= time;
 }
+
+export interface WhatsAppMessageInput {
+  to: string;
+  body: string;
+  lang: SummaryLang;
+  templateName?: string | null;
+  templateLang?: string | null;
+}
+
+export type WhatsAppMessagePayload =
+  | {
+      messaging_product: "whatsapp";
+      type: "text";
+      to: string;
+      text: { preview_url: false; body: string };
+    }
+  | {
+      messaging_product: "whatsapp";
+      type: "template";
+      to: string;
+      template: {
+        name: string;
+        language: { code: string };
+        components: Array<{
+          type: "body";
+          parameters: Array<{ type: "text"; text: string }>;
+        }>;
+      };
+    };
+
+/**
+ * Meta WhatsApp Cloud API payload for the daily summary. When an approved
+ * template name is configured the summary is sent as one body parameter
+ * ({{1}}), which can be delivered outside the 24-hour session window;
+ * otherwise it falls back to a plain-text session message.
+ */
+export function buildWhatsAppMessagePayload(input: WhatsAppMessageInput): WhatsAppMessagePayload {
+  const templateName = String(input.templateName ?? "").trim();
+  if (!templateName) {
+    return {
+      messaging_product: "whatsapp",
+      type: "text",
+      to: input.to,
+      text: { preview_url: false, body: input.body },
+    };
+  }
+  const templateLang = String(input.templateLang ?? "").trim() || input.lang;
+  return {
+    messaging_product: "whatsapp",
+    type: "template",
+    to: input.to,
+    template: {
+      name: templateName,
+      language: { code: templateLang },
+      components: [{ type: "body", parameters: [{ type: "text", text: input.body }] }],
+    },
+  };
+}

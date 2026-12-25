@@ -7,6 +7,7 @@ import {
 } from "../_shared/carriers/server.ts";
 import {
   buildDailySummaryText,
+  buildWhatsAppMessagePayload,
   dailySummaryMetrics,
   localDayKey,
   normalizeWaPhone,
@@ -21,6 +22,8 @@ const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const WHATSAPP_TOKEN = Deno.env.get("WHATSAPP_TOKEN") ?? "";
 const WHATSAPP_PHONE_ID = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") ?? "";
 const GRAPH_VERSION = Deno.env.get("WHATSAPP_GRAPH_VERSION") || "v22.0";
+const WHATSAPP_TEMPLATE_NAME = (Deno.env.get("WHATSAPP_TEMPLATE_NAME") ?? "").trim();
+const WHATSAPP_TEMPLATE_LANG = (Deno.env.get("WHATSAPP_TEMPLATE_LANG") ?? "").trim();
 const TIMEZONE = "Africa/Algiers";
 const TYPE = "daily-summary";
 
@@ -40,7 +43,7 @@ function isConfigured(): boolean {
   return Boolean(WHATSAPP_TOKEN && WHATSAPP_PHONE_ID);
 }
 
-/** Sends one plain-text message through the Meta WhatsApp Cloud API. */
+/** Sends one message through the Meta WhatsApp Cloud API (template when configured). */
 async function sendWhatsApp(to: string, body: string, lang: "ar" | "fr" | "en"): Promise<void> {
   if (!isConfigured()) throw new Error(SUMMARY_MESSAGES[lang].notConfigured);
   const res = await fetch(
@@ -51,12 +54,15 @@ async function sendWhatsApp(to: string, body: string, lang: "ar" | "fr" | "en"):
         Authorization: `Bearer ${WHATSAPP_TOKEN}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        type: "text",
-        to,
-        text: { preview_url: false, body },
-      }),
+      body: JSON.stringify(
+        buildWhatsAppMessagePayload({
+          to,
+          body,
+          lang,
+          templateName: WHATSAPP_TEMPLATE_NAME,
+          templateLang: WHATSAPP_TEMPLATE_LANG,
+        }),
+      ),
     },
   );
   if (!res.ok) {
@@ -219,6 +225,7 @@ Deno.serve((req) =>
       return jsonOk(
         {
           configured: isConfigured(),
+          template: Boolean(WHATSAPP_TEMPLATE_NAME),
           enabled: row?.status === "active",
           settings: row?.settings ?? {},
         },
