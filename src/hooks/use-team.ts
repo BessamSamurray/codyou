@@ -26,11 +26,8 @@ export function useTeamMembers() {
     queryKey: ["team_members", storeId],
     enabled: !!storeId,
     queryFn: async (): Promise<TeamMemberRow[]> => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc("store_members", {
-        p_store_id: storeId,
-      });
-      if (!error && Array.isArray(data)) return data as TeamMemberRow[];
+      const { data, error } = await supabase.rpc("store_members", { p_store_id: storeId! });
+      if (!error && Array.isArray(data)) return data;
       const { data: roles, error: rolesError } = await supabase
         .from("user_roles")
         .select("user_id, role, created_at")
@@ -56,10 +53,9 @@ export function useMyPendingInvites() {
     enabled: !!user?.id,
     queryFn: async (): Promise<PendingInvite[]> => {
       // The invite-acceptance migration may not be applied yet; an unknown RPC means no offers.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc("my_pending_invites");
+      const { data, error } = await supabase.rpc("my_pending_invites");
       if (error) return [];
-      return (data ?? []) as PendingInvite[];
+      return data ?? [];
     },
   });
 }
@@ -68,12 +64,11 @@ export function useAcceptInvite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (inviteId: string): Promise<string> => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc("accept_team_invite", {
+      const { data, error } = await supabase.rpc("accept_team_invite", {
         p_invite_id: inviteId,
       });
       if (error) throw error;
-      return String(data);
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries();
@@ -86,8 +81,7 @@ export function useDeclineInvite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (inviteId: string) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).rpc("decline_team_invite", {
+      const { error } = await supabase.rpc("decline_team_invite", {
         p_invite_id: inviteId,
       });
       if (error) throw error;

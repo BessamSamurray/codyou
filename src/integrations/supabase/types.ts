@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       ad_spend: {
@@ -1115,6 +1140,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_team_invite: { Args: { p_invite_id: string }; Returns: string }
       adjust_stock:
         | {
             Args: { p_change: number; p_product_id: string; p_reason?: string }
@@ -1125,6 +1151,7 @@ export type Database = {
         Args: { p_name?: string; p_store_id: string }
         Returns: Json
       }
+      decline_team_invite: { Args: { p_invite_id: string }; Returns: undefined }
       get_dashboard_daily_series: {
         Args: { _from?: string; _store_id: string; _to?: string }
         Returns: {
@@ -1148,6 +1175,17 @@ export type Database = {
           total_orders: number
         }[]
       }
+      my_pending_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+          role: string
+          store_id: string
+          store_name: string
+        }[]
+      }
       set_carrier_credentials: {
         Args: {
           p_carrier: string
@@ -1160,6 +1198,16 @@ export type Database = {
       set_integration_secret: {
         Args: { p_secret: string; p_store_id: string; p_type: string }
         Returns: undefined
+      }
+      store_members: {
+        Args: { p_store_id: string }
+        Returns: {
+          display_name: string
+          email: string
+          joined_at: string
+          role: string
+          user_id: string
+        }[]
       }
     }
     Enums: {
@@ -1289,6 +1337,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },
