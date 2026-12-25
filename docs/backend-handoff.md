@@ -115,6 +115,12 @@ See `docs/email-confirmation.md`. Supabase SMTP, the hosted confirmation templat
 
 The first migration created `products_demo` and `orders_demo` policies for anonymous sample rows; `20261123173313` replaced them with `*_anon_demo` and `20261124123513` drops them and revokes anonymous access to `products` and `orders`. On 2026-12-25 `pg_policies` in the hosted project contained no policy matching `%demo%`. Keep it that way when adding tables.
 
+## 9. Mapbox heatmap token (runtime config)
+
+The heatmap no longer depends on a build-time `VITE_MAPBOX_TOKEN`. `MapboxWilayaHeatmap` uses `VITE_MAPBOX_TOKEN` when set locally, otherwise it calls the `public-config` edge function, which returns `MAPBOX_PUBLIC_TOKEN` from Supabase Secrets. Do not commit the token to `.env`: GitHub push protection rejects Mapbox tokens, so each push previously rebuilt the app without it.
+
+The hosted project already has `MAPBOX_PUBLIC_TOKEN` set to the Mapbox public token (SHA-256 verified against the secret list on 2026-12-25). Keep it URL-restricted in the Mapbox dashboard. `public-config` was deployed on 2026-12-25 with JWT verification off because it only returns this browser-safe `pk.` token; redeploy it with `--no-verify-jwt` after source changes.
+
 ## Verification checklist
 
 - [ ] `team_invites_acceptance` migration applied; `my_pending_invites`, `accept_team_invite`, `decline_team_invite`, `store_members` callable by signed-in users.
@@ -131,3 +137,5 @@ The first migration created `products_demo` and `orders_demo` policies for anony
 - [x] No `*_demo` policies remain in the hosted project (`pg_policies` checked 2026-12-25).
 - [ ] Confirmation email sent and verified from a real inbox.
 - [ ] Push notifications enabled in a real browser and one `send-push` call delivered.
+- [x] `public-config` edge function deployed; returns `MAPBOX_PUBLIC_TOKEN` (digest verified 2026-12-25).
+- [ ] Heatmap renders in a real signed-in session on production.

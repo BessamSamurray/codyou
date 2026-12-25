@@ -2,12 +2,11 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { WILAYAS, wilayaLabel } from "@/lib/coddz";
+import { supabase } from "@/integrations/supabase/client";
 
 const env = import.meta.env as Record<string, string | undefined>;
-const rawToken = env["VITE_MAPBOX_TOKEN"];
-const HAS_MAPBOX_TOKEN = Boolean(rawToken) && !rawToken!.includes("example-token");
-
-mapboxgl.accessToken = rawToken ?? "pk.example-token-please-set-VITE_MAPBOX_TOKEN";
+const rawEnvToken = env["VITE_MAPBOX_TOKEN"];
+const ENV_TOKEN = rawEnvToken && !rawEnvToken.includes("example-token") ? rawEnvToken : null;
 
 type HeatmapPoint = {
   code: string;
@@ -98,6 +97,8 @@ export function MapboxWilayaHeatmap({
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedPoint, setSelectedPoint] = useState<HeatmapPoint | null>(null);
+  const [token, setToken] = useState<string | null>(ENV_TOKEN);
+  const [tokenLoading, setTokenLoading] = useState(!ENV_TOKEN);
 
   const style: CSSProperties = {
     height,
@@ -105,13 +106,35 @@ export function MapboxWilayaHeatmap({
   };
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) {
+    if (ENV_TOKEN) return undefined;
+    let cancelled = false;
+    supabase.functions
+      .invoke<{ mapboxToken?: string | null }>("public-config")
+      .then(({ data }) => {
+        if (cancelled) return;
+        const fetched = typeof data?.mapboxToken === "string" ? data.mapboxToken.trim() : "";
+        setToken(fetched && !fetched.includes("example-token") ? fetched : null);
+      })
+      .catch(() => {
+        if (!cancelled) setToken(null);
+      })
+      .finally(() => {
+        if (!cancelled) setTokenLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!token || !containerRef.current || mapRef.current) {
       return undefined;
     }
 
     let map!: mapboxgl.Map;
 
     try {
+      mapboxgl.accessToken = token;
       map = new mapboxgl.Map({
         container: containerRef.current,
         style: CUSTOM_STYLE,
@@ -332,7 +355,7 @@ export function MapboxWilayaHeatmap({
       console.error("Mapbox init failed:", err);
       return undefined;
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -382,13 +405,18 @@ export function MapboxWilayaHeatmap({
 
   return (
     <div className={className ?? ""} style={style} dir={lang === "ar" ? "rtl" : "ltr"}>
-      {!HAS_MAPBOX_TOKEN ? (
+      {tokenLoading ? (
+        <div className="flex items-center justify-center min-h-[400px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+          <div className="text-center font-body text-on-surface-variant">Loading map…</div>
+        </div>
+      ) : !token ? (
         <div className="flex items-center justify-center min-h-[400px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
           <div className="text-center font-body text-on-surface-variant">
             <p className="mb-2">Mapbox token not configured.</p>
             <p className="text-sm opacity-80">
-              Add <code className="font-mono">VITE_MAPBOX_TOKEN</code> to your environment variables
-              to enable the interactive map.
+              Set <code className="font-mono">MAPBOX_PUBLIC_TOKEN</code> in Supabase Secrets or{" "}
+              <code className="font-mono">VITE_MAPBOX_TOKEN</code> locally to enable the interactive
+              map.
             </p>
           </div>
         </div>
