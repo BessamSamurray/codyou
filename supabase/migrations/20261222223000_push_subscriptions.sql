@@ -15,6 +15,7 @@ ALTER TABLE public.push_subscriptions ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS push_subscriptions_owner_select ON public.push_subscriptions;
 DROP POLICY IF EXISTS push_subscriptions_owner_insert ON public.push_subscriptions;
+DROP POLICY IF EXISTS push_subscriptions_owner_update ON public.push_subscriptions;
 DROP POLICY IF EXISTS push_subscriptions_owner_delete ON public.push_subscriptions;
 
 CREATE POLICY push_subscriptions_owner_select ON public.push_subscriptions
@@ -23,6 +24,11 @@ CREATE POLICY push_subscriptions_owner_select ON public.push_subscriptions
 
 CREATE POLICY push_subscriptions_owner_insert ON public.push_subscriptions
   FOR INSERT TO authenticated
+  WITH CHECK (private.has_store_role(store_id, ARRAY['owner', 'manager']));
+
+CREATE POLICY push_subscriptions_owner_update ON public.push_subscriptions
+  FOR UPDATE TO authenticated
+  USING (private.has_store_role(store_id, ARRAY['owner', 'manager']))
   WITH CHECK (private.has_store_role(store_id, ARRAY['owner', 'manager']));
 
 CREATE POLICY push_subscriptions_owner_delete ON public.push_subscriptions

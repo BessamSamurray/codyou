@@ -832,6 +832,45 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth_key: string
+          endpoint: string
+          expiration_time: string | null
+          id: string
+          p256dh_key: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_key: string
+          endpoint: string
+          expiration_time?: string | null
+          id?: string
+          p256dh_key: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          auth_key?: string
+          endpoint?: string
+          expiration_time?: string | null
+          id?: string
+          p256dh_key?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipments: {
         Row: {
           carrier: string

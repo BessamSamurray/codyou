@@ -1,8 +1,8 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+// Raw uncompressed P-256 public point (base64url), the format pushManager.subscribe expects.
 const VAPID_PUBLIC_KEY =
-  "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ8xPDUJJaLVlHZxWv0cBOFTubvTQ6cxKHGqszssK0ONYFrx8CF-sAzveOswvx2JCIBZ2bk3w_2REQQlqEW2G4A";
+  "BNjGhb-LQ9jqrGallkHAhR-efEPBwYcRnIJ0ywpm5ToHWuV-PZWBrAqOXiwRQ3dymqgj5prBcTpUOxmtbeoe3J4";
 const SW_PATH = "/sw.js";
 const SUBSCRIPTION_STORAGE_KEY = "coddz_push_subscribed";
 
@@ -17,11 +17,20 @@ export function isPushSupported(): boolean {
   return "serviceWorker" in navigator && "PushManager" in window;
 }
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
+export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = atob(base64);
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+function isSameKey(subscription: PushSubscription, expected: Uint8Array): boolean {
+  const current = subscription.options?.applicationServerKey;
+  if (!current) return false;
+  const bytes = new Uint8Array(current);
+  return bytes.length === expected.length && bytes.every((byte, i) => byte === expected[i]);
 }
 
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
@@ -55,15 +64,18 @@ export async function subscribeToPush(storeId: string): Promise<boolean> {
     const registration = await registerServiceWorker();
     if (!registration) return false;
 
+    const applicationServerKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
     const existing = await registration.pushManager.getSubscription();
-    if (existing) {
+    if (existing && isSameKey(existing, applicationServerKey)) {
       await saveSubscription(storeId, existing);
       return true;
     }
+    // A key rotation or a different VAPID key leaves an unusable subscription behind.
+    if (existing) await existing.unsubscribe();
 
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as any,
+      applicationServerKey,
     });
 
     await saveSubscription(storeId, subscription);
@@ -86,7 +98,7 @@ export async function unsubscribeFromPush(storeId: string | null): Promise<boole
     if (subscription) {
       await subscription.unsubscribe();
       if (storeId) {
-        await (supabase as any)
+        await supabase
           .from("push_subscriptions")
           .delete()
           .eq("store_id", storeId)
@@ -105,15 +117,18 @@ export async function unsubscribeFromPush(storeId: string | null): Promise<boole
 }
 
 async function saveSubscription(storeId: string, subscription: PushSubscription): Promise<void> {
-  const json = subscription.toJSON() as PushSubscriptionPayload & { endpoint: string };
+  const json = subscription.toJSON() as PushSubscriptionPayload;
+  const p256dh = json.keys?.p256dh;
+  const auth = json.keys?.auth;
+  if (!p256dh || !auth) throw new Error("Push subscription is missing keys");
 
-  const { error } = await (supabase as any).from("push_subscriptions").upsert(
+  const { error } = await supabase.from("push_subscriptions").upsert(
     {
       store_id: storeId,
-      endpoint: json.endpoint,
-      expiration_time: json.expirationTime ?? null,
-      p256dh_key: json.keys.p256dh,
-      auth_key: json.keys.auth,
+      endpoint: json.endpoint ?? subscription.endpoint,
+      expiration_time: json.expirationTime ? new Date(json.expirationTime).toISOString() : null,
+      p256dh_key: p256dh,
+      auth_key: auth,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "endpoint" },

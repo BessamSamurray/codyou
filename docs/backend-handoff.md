@@ -98,7 +98,25 @@ Frontend behavior until this is applied: the invite dialog still creates invites
 
 Note: an invitee who already owns an onboarded store keeps their own store active after accepting; multi-store switching is not implemented yet.
 
-## 6. Email delivery
+## 6. Web push notifications
+
+Web push is wired end to end:
+
+- `supabase/migrations/20261222223000_push_subscriptions.sql` creates the `push_subscriptions` table with store-scoped RLS (members read, owner/manager insert/update/delete).
+- `supabase/functions/send-push/index.ts` sends an `aes128gcm` (RFC 8291) payload with a per-endpoint VAPID (RFC 8292) JWT via `supabase/functions/_shared/webpush.ts`. Owners may notify their store; managers a store they belong to.
+- `src/lib/push.ts` subscribes the browser using the raw P-256 VAPID public key and re-subscribes automatically when the browser holds a subscription for a different key.
+- VAPID secrets live in Supabase Secrets: `VAPID_PRIVATE_KEY` (base64url PKCS#8 P-256), `VAPID_PUBLIC_KEY` (base64url raw 65-byte public key), `VAPID_SUBJECT` (`mailto:` or `https:` URI). The public key must match the constant in `src/lib/push.ts`.
+
+Rotating the VAPID key pair requires updating the Supabase secrets and the client constant together; existing browser subscriptions become unusable, so re-run `supabase functions deploy send-push` and users must re-enable notifications.
+
+Required in Lovable/Supabase (already applied on the hosted project):
+
+1. Keep the `push_subscriptions` migration applied.
+2. Keep the VAPID secrets set on the project.
+3. Deploy `send-push` after any change to `supabase/functions/send-push/` or `_shared/webpush.ts`.
+4. Verify from a real browser: enable notifications in Settings, insert a subscription row, and invoke `send-push` with the user's JWT.
+
+## 7. Email delivery
 
 See `docs/email-confirmation.md`. Supabase SMTP, the hosted confirmation template, and the Site URL must be configured in the hosted project; repository changes alone do not activate them.
 
@@ -113,3 +131,4 @@ See `docs/email-confirmation.md`. Supabase SMTP, the hosted confirmation templat
 - [ ] `airtable-autosync` cron re-created with the rotated key.
 - [ ] `customer_notes` table and policies created; UI wired afterwards.
 - [ ] Confirmation email sent and verified from a real inbox.
+- [ ] Push notifications enabled in a real browser and one `send-push` call delivered.

@@ -1,13 +1,3 @@
-const VAPID_PUBLIC_KEY =
-  "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ8xPDUJJaLVlHZxWv0cBOFTubvTQ6cxKHGqszssK0ONYFrx8CF-sAzveOswvx2JCIBZ2bk3w_2REQQlqEW2G4A";
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
-}
-
 self.addEventListener("push", (event) => {
   let data = {};
   try {
