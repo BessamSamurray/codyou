@@ -58,7 +58,16 @@ vi.mock("@/integrations/supabase/client", () => {
         Promise.resolve({ data: rows, error: null }).then(res, rej);
       return chain;
     },
-    rpc: () => Promise.resolve({ data: [{ api_key: "ck_test_123" }], error: null }),
+    rpc: (fn: string) => {
+      const data =
+        fn === "latest_airtable_sync"
+          ? (fakeTables["carrier_logs"] ?? []).slice(0, 1)
+          : [{ api_key: "ck_test_123" }];
+      const result = Promise.resolve({ data, error: null });
+      return Object.assign(result, {
+        maybeSingle: () => Promise.resolve({ data: data[0] ?? null, error: null }),
+      });
+    },
     functions: {
       invoke: vi.fn().mockResolvedValue({ data: { tables: [] }, error: null }),
     },

@@ -1214,6 +1214,14 @@ export type Database = {
           total_orders: number
         }[]
       }
+      latest_airtable_sync: {
+        Args: { p_store_id: string }
+        Returns: {
+          created_at: string
+          message: string
+          status: string
+        }[]
+      }
       my_pending_invites: {
         Args: Record<PropertyKey, never>
         Returns: {

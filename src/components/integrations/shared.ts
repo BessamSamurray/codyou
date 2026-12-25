@@ -27,6 +27,12 @@ export interface SyncCounts {
   failed?: number;
 }
 
+export interface AirtableSyncStatus {
+  status: string;
+  message: string | null;
+  created_at: string;
+}
+
 export interface MarketplaceImportResult extends SyncCounts {
   skipped?: number;
 }

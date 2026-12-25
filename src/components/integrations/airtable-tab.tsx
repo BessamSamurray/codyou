@@ -10,6 +10,7 @@ import {
   stringRecord,
   type AirtableBaseOption,
   type AirtableInvokeData,
+  type AirtableSyncStatus,
   type AirtableTableOption,
   type SyncCounts,
 } from "./shared";
@@ -46,22 +47,19 @@ export function AirtableTab({ storeId }: { storeId: string }) {
   const isConnected = connection?.status === "active";
 
   // Latest Airtable sync run (manual or the 10-minute auto-sync); airtable-sync
-  // writes a carrier_logs row for every attempt.
-  const { data: lastSync } = useQuery({
+  // writes a carrier_logs row for every attempt. The security-definer RPC
+  // exposes only the newest sync row to the store's owner/manager.
+  const { data: lastSync } = useQuery<AirtableSyncStatus | null>({
     queryKey: ["airtable_sync_status", storeId],
     enabled: !!storeId && isConnected,
     refetchInterval: 60_000,
-    queryFn: async () => {
+    queryFn: async (): Promise<AirtableSyncStatus | null> => {
+      if (!storeId) return null;
       const { data, error } = await supabase
-        .from("carrier_logs")
-        .select("status, message, created_at")
-        .eq("store_id", storeId!)
-        .eq("carrier", "airtable")
-        .eq("action", "sync")
-        .order("created_at", { ascending: false })
-        .limit(1);
+        .rpc("latest_airtable_sync", { p_store_id: storeId })
+        .maybeSingle();
       if (error) throw error;
-      return data?.[0] ?? null;
+      return data ?? null;
     },
   });
 
