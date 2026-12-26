@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/hooks/use-language";
 import { useProducts, useSaveOrder } from "@/hooks/use-data";
+import { supabase } from "@/integrations/supabase/client";
 import {
   BRAND_NAME,
+  CARRIER_OPTIONS,
   WILAYAS,
   formatDA,
   getProductImage,
@@ -27,8 +30,9 @@ const phoneFieldClass =
   "w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2.5 pl-3.5 pr-10 text-right font-mono text-mono-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
 
 /**
- * COD delivery fees from the checkout design mockups
- * (design/screens/checkout-mobile.html + checkout-desktop.html).
+ * Fallback COD delivery fees from the checkout design mockups
+ * (design/screens/checkout-mobile.html + checkout-desktop.html), used when the
+ * merchant has no connected carrier quoting a rate for the destination.
  */
 const HOME_FEE = 600;
 const DESK_FEE = 350;
@@ -40,11 +44,25 @@ const errorClass = "font-body text-label-sm text-error";
 
 type DeliveryType = "home" | "desk";
 type FormKey = "name" | "phone" | "wilaya" | "commune" | "address";
-type FormErrors = Partial<Record<FormKey | "product", string>>;
+type FormErrors = Partial<Record<FormKey | "product" | "hub", string>>;
+
+interface CarrierRateResponse {
+  price?: number;
+}
+
+interface CarrierHub {
+  id: string;
+  name: string;
+  address?: string | null;
+}
+
+interface CarrierLocationsResponse {
+  hubs?: CarrierHub[] | null;
+}
 
 export function CheckoutPage() {
   const { t, lang } = useLanguage();
-  const { storeName } = useAuth();
+  const { storeName, storeId } = useAuth();
   const saveOrder = useSaveOrder();
 
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -61,6 +79,8 @@ export function CheckoutPage() {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [placed, setPlaced] = useState(false);
+  const [hubId, setHubId] = useState("");
+  const [communeForRate, setCommuneForRate] = useState("");
 
   // Base catalog drives the selected product + totals; the second query only
   // differs from it while the picker search box has text.
@@ -76,11 +96,103 @@ export function CheckoutPage() {
     return catalog[0];
   }, [catalog, productId]);
 
-  const fee = delivery === "home" ? HOME_FEE : DESK_FEE;
+  const { data: connectedKeys = [] } = useQuery({
+    queryKey: ["carrier_connections_keys", storeId],
+    enabled: Boolean(storeId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("carrier_connections")
+        .select("carrier")
+        .eq("store_id", storeId!)
+        .eq("status", "active");
+      if (error) throw error;
+      return (data ?? []).map((row) => String(row.carrier));
+    },
+  });
+  const connectedCarrier = useMemo(
+    () => CARRIER_OPTIONS.find((option) => connectedKeys.includes(option.key)) ?? null,
+    [connectedKeys],
+  );
+  const carrierKey = connectedCarrier?.key ?? "";
+  const carrierName = connectedCarrier?.name ?? "";
+
+  // Only quote the carrier once the commune stops changing so typing does not
+  // trigger one carrier API call per keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => setCommuneForRate(form.commune.trim()), 500);
+    return () => clearTimeout(timer);
+  }, [form.commune]);
+
+  const isDesk = delivery === "desk";
+  const canQuote = Boolean(storeId && carrierKey && form.wilaya);
+
+  const rateQuery = useQuery({
+    queryKey: ["carrier_rate", storeId, carrierKey, form.wilaya, delivery, communeForRate],
+    enabled: canQuote,
+    retry: false,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("carrier-rate", {
+        body: {
+          store_id: storeId,
+          carrier: carrierKey,
+          wilaya: form.wilaya,
+          commune: communeForRate || null,
+          delivery_type: delivery,
+        },
+      });
+      if (error) throw error;
+      return data as CarrierRateResponse;
+    },
+  });
+
+  const hubsQuery = useQuery({
+    queryKey: ["carrier_hubs", storeId, carrierKey, form.wilaya],
+    enabled: canQuote && isDesk,
+    retry: false,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("carrier-locations", {
+        body: {
+          store_id: storeId,
+          carrier: carrierKey,
+          wilaya: form.wilaya,
+          commune: communeForRate || null,
+        },
+      });
+      if (error) throw error;
+      const response = data as CarrierLocationsResponse | null;
+      return (response?.hubs ?? []).filter((hub) => hub && typeof hub.id === "string");
+    },
+  });
+  const hubs = hubsQuery.data ?? [];
+
+  useEffect(() => {
+    if (!isDesk) return;
+    const list = hubsQuery.data;
+    if (!list) return;
+    setHubId((prev) => {
+      if (prev && list.some((hub) => hub.id === prev)) return prev;
+      if (list.length === 1) return list[0]?.id ?? "";
+      return "";
+    });
+  }, [hubsQuery.data, isDesk]);
+
+  const quoted = rateQuery.data?.price;
+  const quotedFee =
+    typeof quoted === "number" && Number.isFinite(quoted) && quoted >= 0
+      ? Math.round(quoted)
+      : null;
+  const fee = quotedFee ?? (delivery === "home" ? HOME_FEE : DESK_FEE);
+  const quotePending = canQuote && rateQuery.isFetching;
   const subtotal = (product?.price ?? 0) * qty;
   const total = subtotal + fee;
   const l = (lang as Lang3) || "ar";
   const ctaLabel = t.checkout.confirm.replace("{total}", formatDA(total, l));
+  const cardFee = (type: DeliveryType) =>
+    type === delivery ? fee : type === "home" ? HOME_FEE : DESK_FEE;
 
   const setField = (key: FormKey, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -97,6 +209,7 @@ export function CheckoutPage() {
   };
 
   const handleSubmit = async () => {
+    if (quotePending) return;
     const next: FormErrors = {};
     if (!product) next.product = t.checkout.errors.product;
     if (!form.name.trim()) next.name = t.checkout.errors.name;
@@ -105,6 +218,8 @@ export function CheckoutPage() {
     if (!form.wilaya) next.wilaya = t.checkout.errors.wilaya;
     if (!form.commune.trim()) next.commune = t.checkout.errors.commune;
     if (!form.address.trim()) next.address = t.checkout.errors.address;
+    const chosenHub = isDesk && canQuote ? hubs.find((hub) => hub.id === hubId) : undefined;
+    if (isDesk && canQuote && hubs.length > 0 && !chosenHub) next.hub = t.checkout.errors.hub;
     setErrors(next);
     if (Object.keys(next).length > 0 || !phone || !product) return;
     try {
@@ -121,7 +236,8 @@ export function CheckoutPage() {
         amount: total,
         delivery_type: delivery,
         delivery_price: fee,
-        carrier: "",
+        carrier: carrierName,
+        ...(chosenHub ? { hub_id: chosenHub.id } : {}),
         status: "new",
         date: algeriaDateISO(),
       });
@@ -137,6 +253,7 @@ export function CheckoutPage() {
     setErrors({});
     setQty(1);
     setDelivery("home");
+    setHubId("");
   };
 
   const deliveryCardClass = (active: boolean) =>
@@ -276,7 +393,11 @@ export function CheckoutPage() {
                 <span className="font-body text-label-md text-on-surface">{t.checkout.wilaya}</span>
                 <select
                   value={form.wilaya}
-                  onChange={(event) => setField("wilaya", event.target.value)}
+                  onChange={(event) => {
+                    setField("wilaya", event.target.value);
+                    setHubId("");
+                    setErrors((prev) => (prev.hub ? { ...prev, hub: "" } : prev));
+                  }}
                   aria-label={t.checkout.wilaya}
                   aria-invalid={errors.wilaya ? true : undefined}
                   aria-describedby={errors.wilaya ? "error-wilaya" : undefined}
@@ -342,7 +463,11 @@ export function CheckoutPage() {
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-stretch">
               <button
                 type="button"
-                onClick={() => setDelivery("home")}
+                onClick={() => {
+                  setDelivery("home");
+                  setHubId("");
+                  setErrors((prev) => (prev.hub ? { ...prev, hub: "" } : prev));
+                }}
                 aria-pressed={delivery === "home"}
                 className={`relative ${deliveryCardClass(delivery === "home")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
               >
@@ -365,7 +490,7 @@ export function CheckoutPage() {
                     </span>
                   </span>
                   <span className="font-headline text-label-lg text-primary tabular-nums">
-                    <Money value={HOME_FEE} />
+                    <Money value={cardFee("home")} />
                   </span>
                 </span>
                 <span
@@ -402,7 +527,7 @@ export function CheckoutPage() {
                     </span>
                   </span>
                   <span className="font-headline text-label-lg text-primary tabular-nums">
-                    <Money value={DESK_FEE} />
+                    <Money value={cardFee("desk")} />
                   </span>
                 </span>
                 <span
@@ -414,6 +539,72 @@ export function CheckoutPage() {
                 </span>
               </button>
             </div>
+            {canQuote && (
+              <p
+                aria-live="polite"
+                className={`font-body text-label-sm ${
+                  rateQuery.isFetching
+                    ? "text-on-surface-variant"
+                    : rateQuery.isError || quotedFee === null
+                      ? "text-error"
+                      : "text-success"
+                }`}
+              >
+                {rateQuery.isFetching
+                  ? t.checkout.feeFetching.replace("{carrier}", carrierName)
+                  : rateQuery.isError || quotedFee === null
+                    ? t.checkout.feeFallback.replace("{carrier}", carrierName)
+                    : t.checkout.feeFromCarrier.replace("{carrier}", carrierName)}
+              </p>
+            )}
+            {isDesk && canQuote && (
+              <label className="flex w-full flex-col gap-1.5">
+                <span className="font-body text-label-md text-on-surface">
+                  {t.checkout.hubLabel}
+                </span>
+                <select
+                  value={hubId}
+                  onChange={(event) => {
+                    setHubId(event.target.value);
+                    setErrors((prev) => (prev.hub ? { ...prev, hub: "" } : prev));
+                  }}
+                  disabled={hubs.length === 0}
+                  aria-invalid={errors.hub ? true : undefined}
+                  aria-describedby={errors.hub ? "error-hub" : undefined}
+                  className={fieldClass}
+                >
+                  <option value="">—</option>
+                  {hubs.map((hub) => (
+                    <option key={hub.id} value={hub.id}>
+                      {hub.address ? `${hub.name} — ${hub.address}` : hub.name}
+                    </option>
+                  ))}
+                </select>
+                {hubsQuery.isFetching && (
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {t.checkout.hubFetching.replace("{carrier}", carrierName)}
+                  </span>
+                )}
+                {!hubsQuery.isFetching && hubsQuery.isError && (
+                  <span className="font-body text-label-sm text-error">
+                    {t.checkout.hubFailed.replace("{carrier}", carrierName)}
+                  </span>
+                )}
+                {!hubsQuery.isFetching &&
+                  !hubsQuery.isError &&
+                  hubsQuery.data &&
+                  hubs.length === 0 && (
+                    <span className="font-body text-label-sm text-on-surface-variant">
+                      {t.checkout.hubEmpty.replace("{carrier}", carrierName)}
+                    </span>
+                  )}
+                {errors.hub && (
+                  <span id="error-hub" role="alert" className={errorClass}>
+                    {errors.hub}
+                  </span>
+                )}
+              </label>
+            )}
           </section>
         </div>
 
@@ -544,7 +735,7 @@ export function CheckoutPage() {
               type="button"
               data-testid="checkout-cta-desktop"
               onClick={() => void handleSubmit()}
-              disabled={saveOrder.isPending}
+              disabled={saveOrder.isPending || quotePending}
               className={`${ctaClass} hidden lg:inline-flex`}
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -568,7 +759,7 @@ export function CheckoutPage() {
           type="button"
           data-testid="checkout-cta-dock"
           onClick={() => void handleSubmit()}
-          disabled={saveOrder.isPending}
+          disabled={saveOrder.isPending || quotePending}
           className={`${ctaClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">

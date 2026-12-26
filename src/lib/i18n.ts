@@ -748,6 +748,13 @@ export interface TranslationBundle {
     homeDeliveryDesc: string;
     stopDesk: string;
     stopDeskDesc: string;
+    feeFetching: string;
+    feeFromCarrier: string;
+    feeFallback: string;
+    hubLabel: string;
+    hubFetching: string;
+    hubEmpty: string;
+    hubFailed: string;
     summary: string;
     productPrice: string;
     shippingFee: string;
@@ -767,6 +774,7 @@ export interface TranslationBundle {
       commune: string;
       address: string;
       product: string;
+      hub: string;
     };
   };
   expenses: {

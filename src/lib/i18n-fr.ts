@@ -685,6 +685,14 @@ const frBase = {
     homeDeliveryDesc: "Le livreur arrive à votre porte sous 24 à 48 h.",
     stopDesk: "Retrait au bureau (Stop Desk)",
     stopDeskDesc: "Retirez votre commande à tout moment au bureau de livraison de votre wilaya.",
+    feeFetching: "Récupération des frais de livraison depuis {carrier}...",
+    feeFromCarrier: "Frais de livraison calculés automatiquement depuis {carrier}",
+    feeFallback:
+      "Impossible de récupérer les frais de livraison depuis {carrier} ; frais par défaut utilisés.",
+    hubLabel: "Point de retrait",
+    hubFetching: "Chargement des points de retrait depuis {carrier}...",
+    hubEmpty: "Aucun point de retrait n'est disponible chez {carrier} pour cette wilaya.",
+    hubFailed: "Impossible de charger les points de retrait depuis {carrier}.",
     summary: "Résumé de la commande",
     productPrice: "Prix du produit",
     shippingFee: "Frais de livraison",
@@ -704,6 +712,7 @@ const frBase = {
       commune: "Saisissez la commune",
       address: "Saisissez l'adresse détaillée",
       product: "Choisissez un produit",
+      hub: "Choisissez un point de retrait pour la livraison au comptoir",
     },
   },
   expenses: {
