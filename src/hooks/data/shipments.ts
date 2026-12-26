@@ -64,18 +64,25 @@ export function useUpdateShipment() {
       status?: string;
       tracking_number?: string;
       collected?: boolean;
+      attempt_count?: number;
+      failure_reason?: string | null;
     }) => {
       if (!storeId) throw new Error("No store");
-      const patch: Database["public"]["Tables"]["shipments"]["Update"] = {};
-      if (input.status) patch.status = input.status;
-      if (input.tracking_number !== undefined) patch.tracking_number = input.tracking_number;
+      const patch: Record<string, unknown> = {};
+      if (input.status) patch["status"] = input.status;
+      if (input.tracking_number !== undefined) patch["tracking_number"] = input.tracking_number;
       if (input.collected !== undefined) {
-        patch.collected = input.collected;
-        if (input.collected) patch.collected_at = new Date().toISOString();
+        patch["collected"] = input.collected;
+        if (input.collected) patch["collected_at"] = new Date().toISOString();
+      }
+      if (input.attempt_count !== undefined) patch["attempt_count"] = input.attempt_count;
+      if (input.failure_reason !== undefined) patch["failure_reason"] = input.failure_reason;
+      if (input.attempt_count !== undefined || input.failure_reason !== undefined) {
+        patch["last_attempt_at"] = new Date().toISOString();
       }
       const { error } = await supabase
         .from("shipments")
-        .update(patch)
+        .update(patch as never)
         .eq("id", input.id)
         .eq("store_id", storeId);
       if (error) throw error;

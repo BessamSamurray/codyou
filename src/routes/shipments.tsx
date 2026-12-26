@@ -344,6 +344,11 @@ function ShipmentsPage() {
                           {t.shipments.stuck}
                         </span>
                       )}
+                      {(Number((s as { attempt_count?: number }).attempt_count ?? 0) > 0) && (
+                        <span className="rounded-full bg-surface-container-low px-2 py-0.5 font-body text-label-sm text-on-surface-variant">
+                          Attempt {(s as { attempt_count?: number }).attempt_count}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-2">
@@ -412,6 +417,19 @@ function ShipmentsPage() {
                     >
                       {t.shipments.return}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateShipment.mutate({
+                          id: s.id,
+                          attempt_count: Number((s as { attempt_count?: number }).attempt_count ?? 0) + 1,
+                        })
+                      }
+                      disabled={updateShipment.isPending}
+                      className="rounded-md bg-surface-container-low px-2.5 py-1.5 font-headline text-label-sm text-on-surface border border-outline-variant disabled:opacity-60"
+                    >
+                      Attempt
+                    </button>
                   </div>
                 </article>
               ))}
@@ -478,6 +496,11 @@ function ShipmentsPage() {
                               {t.shipments.stuck}
                             </span>
                           )}
+                          {(Number((s as { attempt_count?: number }).attempt_count ?? 0) > 0) && (
+                            <span className="rounded-full bg-surface-container-low px-2 py-0.5 font-body text-label-sm text-on-surface-variant">
+                              Attempt {(s as { attempt_count?: number }).attempt_count}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant">
@@ -524,6 +547,19 @@ function ShipmentsPage() {
                             className="rounded-md bg-error-container px-2.5 py-1.5 font-headline text-label-sm text-on-error-container disabled:opacity-60"
                           >
                             {t.shipments.return}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateShipment.mutate({
+                                id: s.id,
+                                attempt_count: Number((s as { attempt_count?: number }).attempt_count ?? 0) + 1,
+                              })
+                            }
+                            disabled={updateShipment.isPending}
+                            className="rounded-md bg-surface-container-low px-2.5 py-1.5 font-headline text-label-sm text-on-surface border border-outline-variant disabled:opacity-60"
+                          >
+                            Attempt
                           </button>
                         </div>
                       </td>
