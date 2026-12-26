@@ -142,7 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
               "(function(){try{var l=localStorage.getItem('coddz_lang');if(l==='fr'||l==='en'){document.documentElement.lang=l;document.documentElement.dir='ltr';}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}})();",
           }}
         />
-        <style>{`html{background-color:#ffffff;scrollbar-gutter:stable}body{margin:0;font-family:Inter,'Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}`}</style>
+        <style>{`html{background-color:#ffffff;scrollbar-gutter:stable}body{margin:0;font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}`}</style>
         <HeadContent />
       </head>
       <body>

@@ -112,14 +112,14 @@
   --color-on-error-container: #410002;
   --color-warning: #8c5000;
   --color-on-warning: #ffffff;
-  --font-arabic: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-latin: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-headline: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-title: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Tajawal", system-ui, sans-serif;
-  --font-label: "Tajawal", system-ui, sans-serif;
-  --font-mono: "Red Hat Mono", monospace;
+  --font-arabic: "IBM Plex Sans Arabic", sans-serif;
+  --font-latin: "IBM Plex Sans Arabic", sans-serif;
+  --font-display: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
+  --font-headline: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
+  --font-title: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
+  --font-body: "IBM Plex Sans Arabic", sans-serif;
+  --font-label: "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "JetBrains Mono", "Red Hat Mono", ui-monospace, monospace;
 
   /* Stitch spacing */
   --spacing-gutter-xs: 4px;
@@ -356,37 +356,23 @@
     background-color: var(--color-primary);
   }
 
-  /* Unified Shopify-like typography across Arabic/French/English. */
+  /* Unified typography across Arabic/French/English, matching the landing page. */
   html[lang="ar"],
   html[lang="fr"],
   html[lang="en"] {
-    --font-display: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-headline: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-title: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-body: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-label: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-arabic: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-latin: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
+    --font-headline: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
+    --font-title: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
+    --font-body: "IBM Plex Sans Arabic", sans-serif;
+    --font-label: "IBM Plex Sans Arabic", sans-serif;
+    --font-arabic: "IBM Plex Sans Arabic", sans-serif;
+    --font-latin: "IBM Plex Sans Arabic", sans-serif;
   }
 
   html[lang="ar"] body,
   html[lang="fr"] body,
   html[lang="en"] body {
     font-family: var(--font-body);
-  }
-
-  html[lang="en"] body,
-  html[lang="fr"] body {
-    letter-spacing: -0.005em;
-  }
-
-  html[lang="en"] .font-headline,
-  html[lang="en"] .font-title,
-  html[lang="en"] .font-display,
-  html[lang="fr"] .font-headline,
-  html[lang="fr"] .font-title,
-  html[lang="fr"] .font-display {
-    letter-spacing: -0.01em;
   }
 }
 

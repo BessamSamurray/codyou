@@ -299,7 +299,7 @@ export function AuthAsideIllustration({
           y="27"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="Inter, Noto Sans Arabic, sans-serif"
+          fontFamily="IBM Plex Sans Arabic, sans-serif"
           fontSize="13"
           fontWeight="800"
         >
@@ -314,7 +314,7 @@ export function AuthAsideIllustration({
           y="21"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="Inter, Noto Sans Arabic, sans-serif"
+          fontFamily="IBM Plex Sans Arabic, sans-serif"
           fontSize="10"
           fontWeight="800"
         >
