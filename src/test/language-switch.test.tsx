@@ -1,7 +1,8 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/hooks/language-provider";
-import { LANGUAGE_STORAGE_KEY, setLang, useLanguage } from "@/hooks/use-language";
+import { LANGUAGE_STORAGE_KEY } from "@/lib/i18n";
+import { setLang, useLanguage } from "@/hooks/use-language";
 
 function LanguageProbe() {
   const { lang, t } = useLanguage();
