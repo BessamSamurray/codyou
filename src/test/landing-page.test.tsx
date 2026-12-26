@@ -2,10 +2,11 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { LanguageProvider } from "@/hooks/language-provider";
 import { LandingPage } from "@/components/landing-page";
-import { LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";
+import { LANDING_COPY } from "@/components/landing/apple/copy";
+import { LANGUAGE_STORAGE_KEY } from "@/lib/i18n";
 
 type LinkProps = ComponentProps<"a"> & { to?: unknown; activeProps?: unknown };
 
@@ -32,34 +33,111 @@ function renderLanding() {
   );
 }
 
+function byId<T extends HTMLElement = HTMLElement>(id: string) {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing #${id}`);
+  return element as T;
+}
+
+function activeHeroSlide() {
+  return document.querySelector(".hero-slide.is-active")?.getAttribute("data-hero-slide");
+}
+
 beforeEach(() => {
   window.localStorage.clear();
   document.documentElement.lang = "ar";
   document.documentElement.dir = "rtl";
+  document.body.style.overflow = "";
 });
 
 describe("LandingPage Stitch design", () => {
   it("keeps every designed section and item", () => {
     renderLanding();
-    const t = TRANSLATIONS.ar.landing;
+    const copy = LANDING_COPY.ar;
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      `${t.heroTitlePrefix} ${t.heroTitleAccent} ${t.heroTitleSuffix}`,
-    );
-    expect(screen.getByText(t.spotlightConfirmationTitle)).toBeInTheDocument();
-    expect(screen.getByText(t.spotlightFinanceTitle)).toBeInTheDocument();
-    expect(within(screen.getByTestId("feature-spotlights")).getAllByRole("article")).toHaveLength(
-      2,
-    );
-    expect(within(screen.getByTestId("feature-cards")).getAllByRole("article")).toHaveLength(9);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.hero.t2);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.hero.t3);
+    expect(screen.getByText(copy.ribbon.t1)).toBeInTheDocument();
+    expect(screen.getByText(copy.hero.t1)).toBeInTheDocument();
 
-    expect(within(screen.getByTestId("workflow-steps")).getAllByRole("article")).toHaveLength(3);
-    for (const title of [t.stepConnect, t.stepConfirm, t.stepTrack]) {
-      expect(screen.getByText(title)).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: copy.header.t1 });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["#features", "#workflow", "#carriers", "#wilaya-map", "#calculator", "#pricing"]);
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    expect(document.querySelector('header a[href="/auth"]')).not.toBeNull();
+    expect(document.querySelector('header a[href="/signup"]')).not.toBeNull();
+
+    const metrics = byId("keynoteMetrics");
+    expect(within(metrics).getByText("+1,850")).toBeInTheDocument();
+    expect(within(metrics).getByText("92.4%")).toBeInTheDocument();
+    expect(within(metrics).getByText("8")).toBeInTheDocument();
+    expect(within(metrics).getByText("4.2x")).toBeInTheDocument();
+    for (const label of [copy.metrics.t3, copy.metrics.t4, copy.metrics.t5, copy.metrics.t6]) {
+      expect(within(metrics).getByText(label)).toBeInTheDocument();
     }
 
-    expect(within(screen.getByTestId("carrier-grid")).getAllByRole("img")).toHaveLength(8);
-    for (const carrier of [
+    expect(screen.getByRole("heading", { level: 3, name: copy.promos.t2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: copy.promos.t13 })).toBeInTheDocument();
+    expect(document.querySelector('a[href="/confirmation"]')).not.toBeNull();
+    expect(document.querySelector('a[href="/analytics"]')).not.toBeNull();
+
+    const features = byId("features");
+    expect(features.querySelectorAll("article")).toHaveLength(9);
+    for (const title of [
+      copy.features.t4,
+      copy.features.t11,
+      copy.features.t15,
+      copy.features.t20,
+      copy.features.t24,
+      copy.features.t28,
+      copy.features.t30,
+      copy.features.t33,
+      copy.features.t39,
+    ]) {
+      expect(within(features).getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
+    }
+    expect(features.querySelector('[role="button"][data-open-carriers]')).not.toBeNull();
+    expect(features.querySelector('[role="button"][data-open-integrations]')).not.toBeNull();
+
+    const workflow = byId("workflow");
+    expect(workflow.querySelectorAll("article")).toHaveLength(3);
+    for (const title of [copy.workflow.t4, copy.workflow.t6, copy.workflow.t8]) {
+      expect(within(workflow).getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
+    }
+
+    const tools = byId("connected-tools");
+    expect(tools).toHaveAttribute("dir", "ltr");
+    expect(tools.querySelectorAll("article")).toHaveLength(3);
+    expect(tools.querySelector('a[href="#carriers"]')).not.toBeNull();
+    expect(tools.querySelector('a[href="#workflow"]')).not.toBeNull();
+    expect(tools.querySelector('a[href="#pricing"]')).not.toBeNull();
+
+    const carriers = byId("carriers");
+    const carrierButtons = carriers.querySelectorAll("[data-open-carriers][data-carrier-id]");
+    expect(carrierButtons).toHaveLength(24);
+    const carrierIds = Array.from(
+      new Set(Array.from(carrierButtons).map((button) => button.getAttribute("data-carrier-id"))),
+    ).sort();
+    expect(carrierIds).toEqual(
+      [
+        "dhd",
+        "ecom",
+        "ecotrack",
+        "guepex",
+        "maystro",
+        "noest",
+        "osen",
+        "procolis",
+        "terminal",
+        "yalidine",
+        "zimou",
+        "zrexpress",
+      ].sort(),
+    );
+    for (const name of [
       "Yalidine",
       "ZR Express",
       "DHD",
@@ -68,47 +146,173 @@ describe("LandingPage Stitch design", () => {
       "Ecotrack",
       "Guepex",
       "Procolis",
+      "Zimou Express",
+      "OSEN Logistic",
+      "Ecom Delivery",
+      "Terminal One",
     ]) {
-      expect(screen.getByRole("img", { name: carrier })).toBeInTheDocument();
+      expect(within(carriers).getByRole("img", { name })).toBeInTheDocument();
     }
+    expect(
+      carriers.querySelector("button[data-open-carriers]:not([data-carrier-id])"),
+    ).not.toBeNull();
 
-    expect(within(screen.getByTestId("pricing-plans")).getAllByRole("article")).toHaveLength(3);
+    expect(within(byId("wilaya-map")).getByRole("img", { name: copy.map.t18 })).toBeInTheDocument();
+    const hubs = byId("wilaya-map").querySelectorAll("[data-hub]");
+    expect(hubs).toHaveLength(5);
+    expect(byId("wilaya-map").querySelector('[data-hub="algiers"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(byId("hubCardTitle")).toHaveTextContent(copy.map.t31);
+    expect(byId("hubCardHome")).toHaveTextContent(copy.map.t6);
+    expect(byId("hubCardDesk")).toHaveTextContent(copy.map.t33);
+    expect(within(byId("wilaya-map")).getByText(copy.map.t30)).toBeInTheDocument();
+
+    fireEvent.click(byId("wilaya-map").querySelector('[data-hub="tamanrasset"]')!);
+    expect(byId("hubCardTitle")).toHaveTextContent(copy.map.hubTitleTamanrasset);
+    expect(byId("hubCardDesk")).toHaveTextContent(copy.map.hubDesk800);
+    expect(byId("wilaya-map").querySelector('[data-hub="tamanrasset"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(byId("wilaya-map").querySelector('[data-hub="algiers"]')).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+
+    fireEvent.click(document.querySelector('[data-pin="oran"]')!);
+    expect(byId("hubCardTitle")).toHaveTextContent(copy.map.hubTitleOran);
+    expect(document.querySelector('[data-pin="oran"]')).toHaveClass("is-active");
+    expect(document.querySelector('[data-pin="tamanrasset"]')).not.toHaveClass("is-active");
+
+    const calc = copy.calculator;
+    const ordersInput = screen.getByLabelText(calc.ordersLabel) as HTMLInputElement;
+    expect(ordersInput.value).toBe("40");
+    expect(screen.getByText(`40 ${calc.orderSuffix}`)).toBeInTheDocument();
+    expect(screen.getByText((796 * 1200).toLocaleString("en-US"))).toBeInTheDocument();
+    expect(screen.getByText(`796 ${calc.parcelSuffix}`)).toBeInTheDocument();
+    expect(screen.getByText(`144,000 ${calc.currency}`)).toBeInTheDocument();
+
+    fireEvent.change(ordersInput, { target: { value: "100" } });
+    expect(ordersInput.value).toBe("100");
+    expect(screen.getByText((1989 * 1200).toLocaleString("en-US"))).toBeInTheDocument();
+    expect(screen.getByText(`1,989 ${calc.parcelSuffix}`)).toBeInTheDocument();
+    expect(screen.getByText(`360,000 ${calc.currency}`)).toBeInTheDocument();
+
+    const pricing = byId("pricing");
+    expect(pricing.querySelectorAll("article")).toHaveLength(3);
     for (const plan of ["Starter", "Pro", "Business"]) {
-      expect(screen.getByText(plan)).toBeInTheDocument();
+      expect(within(pricing).getByRole("heading", { level: 3, name: plan })).toBeInTheDocument();
     }
+    expect(pricing.querySelectorAll('a[href="/signup"]')).toHaveLength(3);
 
-    expect(screen.getByTestId("wilaya-coverage-map")).toHaveAttribute("aria-label", t.mapAriaLabel);
-    expect(screen.getByText(`16 · ${t.cityAlgiers}`)).toBeInTheDocument();
-    expect(screen.getByText(`11 · ${t.cityTamanrasset}`)).toBeInTheDocument();
-    expect(screen.getByText(t.mapCalloutWilayas)).toBeInTheDocument();
-    expect(screen.getByText(t.mapCalloutMunicipalities)).toBeInTheDocument();
-    expect(screen.getByText(t.ctaHeading)).toBeInTheDocument();
+    expect(screen.getByText(copy.footer.t2)).toBeInTheDocument();
+    expect(document.querySelectorAll("video")).toHaveLength(0);
   }, 20000);
 
-  it("renders the three ways app cards as CSS scenes without video", () => {
+  it("switches hero slides from the tab buttons", () => {
     renderLanding();
-    const t = TRANSLATIONS.ar.landing;
-    const ways = screen.getByTestId("ways-cards");
+    const hero = LANDING_COPY.ar.hero;
+    const tabs = within(screen.getByRole("tablist", { name: hero.t7 })).getAllByRole("button");
 
-    expect(screen.getByRole("heading", { level: 2, name: t.waysHeading })).toBeInTheDocument();
-    expect(within(ways).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(ways).getAllByRole("article")).toHaveLength(3);
-    for (const title of [t.waysCard1Title, t.waysCard2Title, t.waysCard3Title]) {
-      expect(within(ways).getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
+    expect(tabs.map((tab) => tab.textContent)).toEqual([hero.t8, hero.t9, hero.t10, hero.t11]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(document.querySelectorAll("[data-hero-slide]")).toHaveLength(4);
+    expect(document.querySelector('[data-hero-slide="0"]')).toHaveClass("is-active");
+
+    fireEvent.click(tabs[2]!);
+    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).toHaveAttribute("aria-selected", "false");
+    expect(document.querySelector('[data-hero-slide="2"]')).toHaveClass("is-active");
+    expect(document.querySelector('[data-hero-slide="0"]')).toHaveClass("is-exiting");
+    expect(document.querySelector('[data-hero-slide="1"]')).toHaveClass("is-waiting");
+    expect(byId("heroProgressFill").className).toContain("hero-progress-fill");
+  });
+
+  it("auto-rotates hero slides and pauses while hovered", () => {
+    vi.useFakeTimers();
+    try {
+      renderLanding();
+      const showcase = byId("heroShowcase");
+      expect(activeHeroSlide()).toBe("0");
+
+      act(() => {
+        vi.advanceTimersByTime(3800);
+      });
+      expect(activeHeroSlide()).toBe("1");
+
+      fireEvent.mouseEnter(showcase);
+      expect(byId("heroProgressFill").className).toContain("is-paused");
+      act(() => {
+        vi.advanceTimersByTime(12000);
+      });
+      expect(activeHeroSlide()).toBe("1");
+
+      fireEvent.mouseLeave(showcase);
+      expect(byId("heroProgressFill").className).not.toContain("is-paused");
+      act(() => {
+        vi.advanceTimersByTime(3800);
+      });
+      expect(activeHeroSlide()).toBe("2");
+    } finally {
+      vi.useRealTimers();
     }
-    expect(within(ways).getByRole("link", { name: t.waysLinkCarriers })).toHaveAttribute(
-      "href",
-      "#carriers",
+  });
+
+  it("opens the carrier and integration modals from cards and closes them", () => {
+    renderLanding();
+    const carriersModal = byId("carriersModal");
+    const integrationsModal = byId("integrationsModal");
+    expect(carriersModal.className).toContain("hidden");
+    expect(integrationsModal.className).toContain("hidden");
+
+    fireEvent.click(
+      document.querySelector('#carriers [data-open-carriers][data-carrier-id="yalidine"]')!,
     );
-    expect(within(ways).getByRole("link", { name: t.waysLinkWorkflow })).toHaveAttribute(
-      "href",
-      "#workflow",
+    expect(carriersModal.className).toContain("flex");
+    expect(carriersModal.querySelectorAll("[data-carrier-card]")).toHaveLength(12);
+    expect(carriersModal.querySelector('[data-carrier-card="yalidine"]')!.className).toContain(
+      "ring-2",
     );
-    expect(within(ways).getByRole("link", { name: t.waysLinkStart })).toHaveAttribute(
-      "href",
-      "/signup",
+    expect(carriersModal.querySelector('[data-carrier-card="zrexpress"]')!.className).not.toContain(
+      "ring-2",
     );
-    expect(document.querySelectorAll("video")).toHaveLength(0);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(carriersModal.className).toContain("hidden");
+    expect(document.body.style.overflow).toBe("");
+
+    const bentoCarriers = document.querySelector('#features [role="button"][data-open-carriers]')!;
+    fireEvent.keyDown(bentoCarriers, { key: "Enter" });
+    expect(carriersModal.className).toContain("flex");
+    expect(carriersModal.querySelectorAll(".ring-2")).toHaveLength(0);
+    fireEvent.mouseDown(carriersModal);
+    expect(carriersModal.className).toContain("hidden");
+
+    fireEvent.click(
+      document.querySelector("#carriers button[data-open-carriers]:not([data-carrier-id])")!,
+    );
+    expect(carriersModal.className).toContain("flex");
+    fireEvent.click(byId("closeCarriersModal"));
+    expect(carriersModal.className).toContain("hidden");
+
+    const bentoIntegrations = document.querySelector(
+      '#features [role="button"][data-open-integrations]',
+    )!;
+    fireEvent.click(bentoIntegrations);
+    expect(integrationsModal.className).toContain("flex");
+    expect(integrationsModal.querySelectorAll("img")).toHaveLength(12);
+    expect(document.body.style.overflow).toBe("hidden");
+    fireEvent.click(byId("closeIntegrationsModalFooter"));
+    expect(integrationsModal.className).toContain("hidden");
+    expect(document.body.style.overflow).toBe("");
+
+    fireEvent.keyDown(bentoIntegrations, { key: " " });
+    expect(integrationsModal.className).toContain("flex");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(integrationsModal.className).toContain("hidden");
   });
 
   it("uses only design assets that exist in public", () => {
@@ -118,20 +322,19 @@ describe("LandingPage Stitch design", () => {
       .filter((src): src is string => Boolean(src));
     const unique = [...new Set(sources)];
 
-    expect(unique).toHaveLength(16);
+    expect(unique).toHaveLength(27);
     for (const src of unique) {
-      expect(src.startsWith("/images/stitch/")).toBe(true);
+      expect(src.startsWith("/images/landing/")).toBe(true);
       expect(existsSync(resolve(process.cwd(), "public", src.replace(/^\//, "")))).toBe(true);
     }
     expect(unique).toEqual(
       expect.arrayContaining([
-        "/images/stitch/hero-dashboard.png",
-        "/images/stitch/spotlight-confirmation.png",
-        "/images/stitch/spotlight-finance.png",
-        "/images/stitch/workflow-connect.png",
-        "/images/stitch/workflow-confirm.png",
-        "/images/stitch/workflow-track.png",
-        "/images/stitch/cta-network.png",
+        "/images/landing/logo.svg",
+        "/images/landing/shopify.svg",
+        "/images/landing/zapier.svg",
+        "/images/landing/carrier-yalidine.png",
+        "/images/landing/workflow-step-2.png",
+        "/images/landing/workflow-step-3.png",
       ]),
     );
   });
@@ -142,13 +345,11 @@ describe("LandingPage Stitch design", () => {
   ] as const)("renders the %s copy without Arabic", (lang, dir) => {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
     renderLanding();
-    const t = TRANSLATIONS[lang].landing;
+    const copy = LANDING_COPY[lang];
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      `${t.heroTitlePrefix} ${t.heroTitleAccent} ${t.heroTitleSuffix}`,
-    );
-    expect(screen.getByText(t.spotlightConfirmationTitle)).toBeInTheDocument();
-    expect(screen.getByText(t.ctaHeading)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.hero.t2);
+    expect(screen.getByText(copy.pricing.t2)).toBeInTheDocument();
+    expect(byId("hubCardTitle")).toHaveTextContent(copy.map.t31);
     expect(document.documentElement.dir).toBe(dir);
     expect(document.body.textContent ?? "").not.toMatch(ARABIC);
   });
