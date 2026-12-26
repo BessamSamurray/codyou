@@ -1,6 +1,10 @@
 import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/coddz";
-import { LANGUAGE_STORAGE_KEY, type TranslationBundle } from "@/lib/i18n";
+import {
+  LANGUAGE_STORAGE_KEY,
+  getStoredLang,
+  type TranslationBundle,
+} from "@/lib/i18n";
 
 export interface LanguageContextValue {
   lang: Lang;
@@ -13,13 +17,14 @@ export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const listeners = new Set<() => void>();
 const storageListeners = new WeakMap<() => void, (event: StorageEvent) => void>();
+let revision = 0;
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
 
   if (typeof window !== "undefined") {
     const onStorage = (event: StorageEvent) => {
-      if (event.key === LANGUAGE_STORAGE_KEY) listener();
+      if (event.key === LANGUAGE_STORAGE_KEY) notify();
     };
     storageListeners.set(listener, onStorage);
     window.addEventListener("storage", onStorage);
@@ -36,7 +41,21 @@ export function subscribe(listener: () => void) {
 }
 
 export function notify() {
+  revision += 1;
   listeners.forEach((listener) => listener());
+}
+
+/**
+ * Snapshot includes a revision so notifying does not depend on the stored
+ * language string changing. Otherwise a reload of the translation bundle for
+ * the same language would not re-render the provider.
+ */
+export function getLanguageSnapshot(): string {
+  return `${getStoredLang()}:${revision}`;
+}
+
+export function getLanguageServerSnapshot(): string {
+  return "ar:0";
 }
 
 // The server cannot read localStorage, so every SSR render starts in Arabic.

@@ -1,8 +1,9 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { getLoadedTranslation, getStoredLang, loadTranslation } from "@/lib/i18n";
+import { getLoadedTranslation, loadTranslation } from "@/lib/i18n";
 import {
   LanguageContext,
-  getServerSnapshot,
+  getLanguageServerSnapshot,
+  getLanguageSnapshot,
   notify,
   setLang,
   subscribe,
@@ -17,7 +18,12 @@ import {
 // which threw "useLanguage must be used within LanguageProvider" and left
 // open tabs stuck on the error page until a manual reload.
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const lang = useSyncExternalStore(subscribe, getStoredLang, getServerSnapshot);
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    getLanguageSnapshot,
+    getLanguageServerSnapshot,
+  );
+  const lang = snapshot.slice(0, snapshot.lastIndexOf(":")) as "ar" | "fr" | "en";
 
   useEffect(() => {
     if (typeof document === "undefined") return;
