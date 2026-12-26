@@ -254,6 +254,17 @@ function PayoutsPage() {
           </div>
         )}
 
+        {payouts.some((p) => payoutExpected(String(p.id), shipments) - Number(p.amount ?? 0) !== 0) && (
+          <div className="rounded-xl border border-warning bg-warning-container p-5">
+            <h2 className="font-headline text-title-md text-on-warning-container">
+              Mismatched payouts
+            </h2>
+            <p className="mt-1 font-body text-body-md text-on-warning-container">
+              {payouts.filter((p) => payoutExpected(String(p.id), shipments) - Number(p.amount ?? 0) !== 0).length} payouts differ from expected COD.
+            </p>
+          </div>
+        )}
+
         <section className="grid grid-cols-1 gap-gutter-md sm:grid-cols-3">
           {kpis.map((kpi) => (
             <article
