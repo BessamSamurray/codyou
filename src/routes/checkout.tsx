@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { RequireAuth } from "@/components/require-auth";
-import { ComingSoon } from "@/components/coming-soon";
+import { CheckoutPage as CheckoutPageComponent } from "@/components/checkout-page";
 
 function CheckoutPage() {
   const { t } = useLanguage();
-  return <ComingSoon title={t.nav.checkout} />;
+  return <CheckoutPageComponent />;
 }
 
 export const Route = createFileRoute("/checkout")({

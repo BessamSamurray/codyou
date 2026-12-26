@@ -14,6 +14,7 @@ import { CreateOrderDialog } from "@/components/orders/create-order-dialog";
 import { OrderDetailDrawer } from "@/components/orders/order-detail-drawer";
 import { OrdersFilters } from "@/components/orders/orders-filters";
 import { OrdersTable } from "@/components/orders/orders-table";
+import { SmsNotificationLog } from "@/components/orders/sms-log";
 import { fieldClass } from "@/components/orders/field-classes";
 import {
   useOrders,
@@ -559,6 +560,8 @@ function OrdersPage() {
           </>
         )}
       </div>
+
+      <SmsNotificationLog storeId={storeId} />
 
       {createOpen && (
         <CreateOrderDialog dialogRef={createDialogRef} onClose={() => setCreateOpen(false)} />

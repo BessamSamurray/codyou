@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeAlgerianPhone } from "./coddz";
 
-export type SmsStatus = "sent" | "failed";
+export type SmsStatus = "queued" | "sent" | "delivered" | "failed" | "retrying";
 
 export interface SmsNotification {
   id: string;
@@ -12,6 +12,10 @@ export interface SmsNotification {
   provider: string;
   message: string;
   error: string | null;
+  provider_message_id: string | null;
+  delivered_at: string | null;
+  retry_count: number;
+  next_retry_at: string | null;
   created_at: string;
 }
 

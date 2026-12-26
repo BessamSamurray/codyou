@@ -39,12 +39,12 @@ async function sendSmsMessage(
   config: { provider: SmsProvider; from?: string; url?: string; key?: string },
   to: string,
   message: string,
-): Promise<{ ok: boolean; provider: string; error?: string }> {
+): Promise<{ ok: boolean; provider: string; error?: string; providerMessageId?: string; initialStatus?: string }> {
   if (config.provider === "test") {
     // Simulation mode: works without real credentials so the feature is
     // end-to-end testable in development. Flip SMS_PROVIDER to "twilio" or
     // "generic" (with SMS_GATEWAY_URL/SMS_API_KEY) to send real SMS.
-    return { ok: true, provider: "test" };
+    return { ok: true, provider: "test", initialStatus: "delivered" };
   }
 
   if (config.provider === "twilio") {
@@ -54,6 +54,7 @@ async function sendSmsMessage(
     if (!accountSid || !authToken || !from) {
       return { ok: false, provider: "twilio", error: "Twilio is not fully configured" };
     }
+    const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/sms-webhook?provider=twilio`;
     try {
       const resp = await fetch(
         `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
@@ -63,10 +64,19 @@ async function sendSmsMessage(
             Authorization: `Basic ${btoa(`${accountSid}:${authToken}`)}`,
             "Content-Type": "application/x-www-form-urlencoded",
           },
-          body: new URLSearchParams({ From: from, To: to, Body: message }).toString(),
+          body: new URLSearchParams({
+            From: from,
+            To: to,
+            Body: message,
+            StatusCallback: callbackUrl,
+            StatusCallbackMethod: "POST",
+          }).toString(),
         },
       );
-      if (resp.ok) return { ok: true, provider: "twilio" };
+      if (resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        return { ok: true, provider: "twilio", providerMessageId: data?.sid, initialStatus: "queued" };
+      }
       const text = await resp.text();
       return { ok: false, provider: "twilio", error: `Twilio ${resp.status}: ${text}` };
     } catch (err) {
@@ -78,6 +88,7 @@ async function sendSmsMessage(
     if (!config.url || !config.key) {
       return { ok: false, provider: "generic", error: "Generic SMS gateway is not fully configured" };
     }
+    const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/sms-webhook?provider=generic`;
     try {
       const resp = await fetch(config.url, {
         method: "POST",
@@ -89,9 +100,18 @@ async function sendSmsMessage(
           to,
           from: config.from,
           body: message,
+          callback_url: callbackUrl,
         }),
       });
-      if (resp.ok) return { ok: true, provider: "generic" };
+      if (resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        return {
+          ok: true,
+          provider: "generic",
+          providerMessageId: data?.id ?? data?.message_id ?? data?.sid,
+          initialStatus: "sent",
+        };
+      }
       const text = await resp.text();
       return { ok: false, provider: "generic", error: `Gateway ${resp.status}: ${text}` };
     } catch (err) {
@@ -147,10 +167,12 @@ Deno.serve(async (req) => {
     store_id: storeId,
     order_id: orderId ?? null,
     phone,
-    status: result.ok ? "sent" : "failed",
+    status: result.initialStatus ?? (result.ok ? "sent" : "failed"),
     provider: result.provider,
     message,
     error: result.error ?? null,
+    provider_message_id: result.providerMessageId ?? null,
+    delivered_at: result.initialStatus === "delivered" ? new Date().toISOString() : null,
   });
   if (logError) console.error("Failed to log SMS notification:", logError.message);
 
@@ -158,5 +180,5 @@ Deno.serve(async (req) => {
     return respond(jsonError(result.error ?? "Failed to send SMS", 502));
   }
 
-  return respond(jsonOk({ success: true, provider: result.provider }, 200));
+  return respond(jsonOk({ success: true, provider: result.provider, providerMessageId: result.providerMessageId }, 200));
 });
