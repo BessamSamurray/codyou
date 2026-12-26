@@ -1649,6 +1649,34 @@ const frExtras = {
     metaTitle: "COD YOU | Gestionnaire COD pour les marchands algériens",
     metaDescription:
       "COD YOU : une plateforme algérienne pour gérer les commandes en contre-remboursement, confirmer les commandes, se connecter aux transporteurs et calculer les profits.",
+    waysEyebrow: "Des outils connectés",
+    waysHeading: "Trois façons de faire tourner votre boutique avec COD YOU",
+    waysIntro:
+      "Même plateforme, même tableau de bord. Choisissez ce que vous connectez et oubliez le travail manuel.",
+    waysCard1Badge: "Recommandé",
+    waysCard1Name: "Shopify · WooCommerce",
+    waysCard1Title: "Connectez votre boutique, les commandes arrivent seules",
+    waysCard1Desc:
+      "Connectez Shopify, WooCommerce ou l'API : chaque nouvelle commande arrive directement dans votre liste COD YOU, sans saisie manuelle.",
+    waysCard2Name: "Yalidine · ZR Express · DHD",
+    waysCard2Title: "Confirmez la commande et remettez-la au transporteur en un clic",
+    waysCard2Desc:
+      "Les frais de livraison sont calculés automatiquement depuis votre compte transporteur, choisissez un bureau ou la livraison à domicile, et imprimez le bordereau aussitôt.",
+    waysCard3Name: "Sheets · WhatsApp · Meta Pixel",
+    waysCard3Title: "Synchronisez les applis que vous utilisez déjà chaque jour",
+    waysCard3Desc:
+      "Envoyez les commandes vers Google Sheets ou Airtable, expédiez les confirmations WhatsApp et Telegram, et déclenchez les événements Meta et TikTok Pixel automatiquement.",
+    waysLinkCarriers: "Voir les transporteurs",
+    waysLinkWorkflow: "Comment ça marche",
+    waysLinkStart: "Essayez COD YOU gratuitement",
+    waysSceneStoreQ: "Une nouvelle commande de votre boutique",
+    waysSceneProduct: "Sac en cuir",
+    waysSceneImported: "Arrivé dans COD YOU",
+    waysSceneCall: "Appel de confirmation",
+    waysSceneLabel: "Bordereau d'expédition",
+    waysSceneDesk: "Bureau Alger",
+    waysSceneMsg: "Votre commande est confirmée",
+    waysSceneSynced: "Synchronisé",
   },
   plans: {
     starterOrderLimit: "Jusqu'à 50 commandes/mois",

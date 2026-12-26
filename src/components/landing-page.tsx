@@ -5,6 +5,7 @@ import { PLANS } from "@/config/plans";
 import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
 import { HeroLottie } from "@/components/hero-lottie";
 import { MeshBackground } from "@/components/mesh-background";
+import { ThreeWaysSection } from "@/components/landing/three-ways-section";
 
 const ASSETS = {
   logo: "/images/stitch/logo.svg",
@@ -520,6 +521,8 @@ export function LandingPage() {
             ))}
           </div>
         </section>
+
+        <ThreeWaysSection />
 
         <section
           id="workflow"

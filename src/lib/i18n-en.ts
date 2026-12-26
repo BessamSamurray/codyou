@@ -1629,6 +1629,33 @@ const enExtras = {
     metaTitle: "COD YOU | Cash on delivery manager for Algerian merchants",
     metaDescription:
       "COD YOU: an Algerian platform for managing cash-on-delivery orders, confirming orders, integrating carriers, and calculating profits.",
+    waysEyebrow: "Connected tools",
+    waysHeading: "Three ways to put your store to work with COD YOU",
+    waysIntro: "Same platform, same dashboard. Choose what to connect and skip the manual work.",
+    waysCard1Badge: "Recommended",
+    waysCard1Name: "Shopify · WooCommerce",
+    waysCard1Title: "Connect your store, orders land on their own",
+    waysCard1Desc:
+      "Connect Shopify, WooCommerce or the API, and every new order drops straight into your COD YOU order list — no manual entry.",
+    waysCard2Name: "Yalidine · ZR Express · DHD",
+    waysCard2Title: "Confirm the order and hand it to the carrier in one tap",
+    waysCard2Desc:
+      "Delivery fees are quoted automatically from your carrier account, pick a stop desk or home delivery, and print the label right away.",
+    waysCard3Name: "Sheets · WhatsApp · Meta Pixel",
+    waysCard3Title: "Sync the apps you already use every day",
+    waysCard3Desc:
+      "Push orders to Google Sheets or Airtable, send WhatsApp and Telegram confirmations, and fire Meta and TikTok Pixel events automatically.",
+    waysLinkCarriers: "See the carriers",
+    waysLinkWorkflow: "How it works",
+    waysLinkStart: "Try COD YOU free",
+    waysSceneStoreQ: "A new order from your store",
+    waysSceneProduct: "Leather bag",
+    waysSceneImported: "Landed in COD YOU",
+    waysSceneCall: "Confirmation call",
+    waysSceneLabel: "Shipping label",
+    waysSceneDesk: "Algiers stop desk",
+    waysSceneMsg: "Your order is confirmed",
+    waysSceneSynced: "Synced",
   },
   plans: {
     starterOrderLimit: "Up to 50 orders/month",

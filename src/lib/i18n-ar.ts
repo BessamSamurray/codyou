@@ -1612,6 +1612,33 @@ const arExtras = {
     metaTitle: "COD YOU | مدير الدفع عند الاستلام للتجار في الجزائر",
     metaDescription:
       "COD YOU: منصة جزائرية لإدارة طلبات الدفع عند الاستلام، تأكيد الطلبات، الربط مع شركات التوصيل وحساب الأرباح.",
+    waysEyebrow: "أدوات مرتبطة ببعضها",
+    waysHeading: "ثلاث طرق لتشغيل متجرك مع COD YOU",
+    waysIntro: "نفس المنصة ونفس لوحة التحكم. اختر ما تريد ربطه واسترح من العمل اليدوي.",
+    waysCard1Badge: "الأكثر استخدامًا",
+    waysCard1Name: "Shopify · WooCommerce",
+    waysCard1Title: "اربط متجرك وتصل الطلبات وحدها",
+    waysCard1Desc:
+      "اربط Shopify أو WooCommerce أو API، وكل طلب جديد يدخل مباشرة إلى قائمة طلبات COD YOU بدون إدخال يدوي.",
+    waysCard2Name: "Yalidine · ZR Express · DHD",
+    waysCard2Title: "أكّد الطلب وأرسله للناقل بنقرة",
+    waysCard2Desc:
+      "تُحسب رسوم التوصيل تلقائيًا من حساب شركة التوصيل، اختر المكتب أو التوصيل للمنزل، وأصدر البوليصة فورًا.",
+    waysCard3Name: "Sheets · WhatsApp · Meta Pixel",
+    waysCard3Title: "زامن التطبيقات التي تستخدمها يوميًا",
+    waysCard3Desc:
+      "أرسل الطلبات إلى Google Sheets أو Airtable، أرسل تأكيدات WhatsApp وTelegram، وأرسل أحداث Meta وTikTok Pixel تلقائيًا.",
+    waysLinkCarriers: "شركات التوصيل",
+    waysLinkWorkflow: "كيف تعمل",
+    waysLinkStart: "جرّب COD YOU مجانًا",
+    waysSceneStoreQ: "طلب جديد من متجرك",
+    waysSceneProduct: "حقيبة جلدية",
+    waysSceneImported: "دخل تلقائيًا إلى COD YOU",
+    waysSceneCall: "مكالمة تأكيد",
+    waysSceneLabel: "بوليصة الشحن",
+    waysSceneDesk: "مكتب الجزائر",
+    waysSceneMsg: "تم تأكيد طلبك",
+    waysSceneSynced: "تمت المزامنة",
   },
   plans: {
     starterOrderLimit: "حتى 50 طلب/شهر",

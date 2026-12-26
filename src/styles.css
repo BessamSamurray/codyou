@@ -521,6 +521,983 @@
   }
 }
 
+/* Landing "Three ways" cards: pure-CSS app/tool scenes on a shared 12s loop.
+   Base styles are the final visible state; animation is added only when the
+   visitor has not asked for reduced motion. */
+.cod-ways-card {
+  overflow: hidden;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.cod-ways-card:hover {
+  border-color: #b9d6c3;
+  box-shadow: 0 16px 32px -18px rgba(0, 33, 19, 0.28);
+}
+
+.cod-ways-preview {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(82, 183, 136, 0.3) 0%, transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(173, 242, 195, 0.6) 0%, transparent 62%),
+    #eef4ef;
+}
+
+.cod-ways-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  overflow: hidden;
+  color: var(--foreground);
+}
+
+.cod-ways-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(44, 110, 73, 0.16);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 33, 19, 0.08);
+  color: var(--primary);
+  font-family: var(--font-headline);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cod-ways-pulse {
+  display: block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cod-ways-question {
+  font-family: var(--font-headline);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.cod-ways-apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.cod-ways-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid rgba(25, 28, 25, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 3px rgba(0, 33, 19, 0.06);
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cod-ways-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.cod-ways-dot-shopify {
+  background: #95bf47;
+}
+
+.cod-ways-dot-woo {
+  background: #7f54b3;
+}
+
+.cod-ways-dot-sheets {
+  background: #0f9d58;
+}
+
+.cod-ways-dot-airtable {
+  background: #18bfff;
+}
+
+.cod-ways-dot-whatsapp {
+  background: #25d366;
+}
+
+.cod-ways-dot-meta {
+  background: #0866ff;
+}
+
+.cod-ways-apps-arrow {
+  color: var(--primary);
+  opacity: 0.75;
+}
+
+.cod-ways-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-family: var(--font-headline);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cod-ways-chip-new {
+  background: var(--status-new-bg);
+  color: var(--status-new);
+}
+
+.cod-ways-chip-ok {
+  background: var(--status-confirmed-bg);
+  color: var(--status-confirmed);
+}
+
+.cod-ways-price {
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cod-ways-price-strong {
+  color: var(--primary);
+  font-size: 12px;
+}
+
+/* Scene 1: store order lands in COD YOU */
+.cod-ways-s1-badge {
+  align-self: flex-start;
+}
+
+.cod-ways-s1-ticket {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(25, 28, 25, 0.07);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(0, 33, 19, 0.18);
+}
+
+.cod-ways-thumb {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #e7d3b3 0%, #b98b57 100%);
+}
+
+.cod-ways-ticket-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cod-ways-ticket-name {
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cod-ways-ticket-meta {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.cod-ways-ticket-end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.cod-ways-s1-chip {
+  transform-origin: center;
+}
+
+.cod-ways-synced {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+  font-family: var(--font-headline);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Scene 2: confirm, then ship with the carrier */
+.cod-ways-s2-status {
+  position: relative;
+  align-self: flex-start;
+  width: 100%;
+  height: 20px;
+}
+
+.cod-ways-s2-old,
+.cod-ways-s2-new {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  transform-origin: center;
+}
+
+.cod-ways-s2-old {
+  opacity: 0;
+}
+
+.cod-ways-s2-call {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(25, 28, 25, 0.07);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(0, 33, 19, 0.18);
+}
+
+.cod-ways-avatar {
+  position: relative;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #adf2c3;
+  color: #002110;
+}
+
+.cod-ways-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cod-ways-call-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cod-ways-call-body b {
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cod-ways-line {
+  display: block;
+  width: 60%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--secondary);
+}
+
+.cod-ways-phone {
+  flex: none;
+  color: var(--primary);
+}
+
+.cod-ways-s2-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid rgba(25, 28, 25, 0.07);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(0, 33, 19, 0.22);
+}
+
+.cod-ways-label-head,
+.cod-ways-label-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cod-ways-label-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cod-ways-label-title .material-symbols-outlined,
+.cod-ways-desk .material-symbols-outlined {
+  color: var(--primary);
+}
+
+.cod-ways-carrier {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-headline);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform-origin: center;
+}
+
+.cod-ways-codewrap {
+  position: relative;
+  display: flex;
+  min-height: 32px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-container-low);
+}
+
+.cod-ways-barcode {
+  display: block;
+  width: 100%;
+  height: 34px;
+  border-radius: 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #191c19 0 2px,
+    transparent 2px 4px,
+    #191c19 4px 5px,
+    transparent 5px 8px,
+    #191c19 8px 11px,
+    transparent 11px 13px,
+    #191c19 13px 14px,
+    transparent 14px 17px
+  );
+  opacity: 0.85;
+}
+
+.cod-ways-s2-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(82, 183, 136, 0.6), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cod-ways-desk {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Scene 3: sync with the apps the merchant already uses */
+.cod-ways-s3-sheet {
+  overflow: hidden;
+  border: 1px solid rgba(25, 28, 25, 0.07);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(0, 33, 19, 0.18);
+}
+
+.cod-ways-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  background: var(--surface-container-low);
+}
+
+.cod-ways-sheet-head i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d5dfd6;
+}
+
+.cod-ways-sheet-head i:first-child {
+  background: var(--accent);
+}
+
+.cod-ways-sheet-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+}
+
+.cod-ways-sheet-row > .cod-ways-s3-cell:first-child {
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cod-ways-bubble {
+  display: inline-flex;
+  max-width: 100%;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-end-start-radius: 4px;
+  border-start-start-radius: 12px;
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+  background: var(--primary);
+  box-shadow: 0 6px 14px -6px rgba(44, 110, 73, 0.5);
+  color: var(--primary-foreground);
+  font-family: var(--font-headline);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+@keyframes cod-ways-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(82, 183, 136, 0);
+  }
+}
+
+@keyframes cod-ways-s1-badge {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  6%,
+  91% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cod-ways-s1-question {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  9%,
+  92% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cod-ways-s1-apps {
+  0%,
+  7% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  12%,
+  92% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cod-ways-s1-ticket {
+  0%,
+  13% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  20%,
+  93% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+}
+
+@keyframes cod-ways-s1-chip {
+  0%,
+  19% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  26%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cod-ways-s1-imported {
+  0%,
+  27% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  33%,
+  94% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cod-ways-s2-old {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  3%,
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.92);
+  }
+}
+
+@keyframes cod-ways-s2-new {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  31%,
+  93% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes cod-ways-s2-call {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  10%,
+  93% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cod-ways-s2-ring {
+  0%,
+  9% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  10% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes cod-ways-s2-label {
+  0%,
+  34% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  43%,
+  93% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(1);
+  }
+}
+
+@keyframes cod-ways-s2-carrier {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-4deg);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(1.15) rotate(-3deg);
+  }
+  49%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes cod-ways-s2-scan {
+  0%,
+  49% {
+    opacity: 0;
+    transform: translateX(-130%);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-130%);
+  }
+  62% {
+    opacity: 1;
+    transform: translateX(430%);
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translateX(430%);
+  }
+}
+
+@keyframes cod-ways-s3-app {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+  4%,
+  94% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+@keyframes cod-ways-s3-sheet {
+  0%,
+  9% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  15%,
+  94% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(1);
+  }
+}
+
+@keyframes cod-ways-s3-cell {
+  0% {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+  4%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cod-ways-s3-bubble {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  33%,
+  93% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+@keyframes cod-ways-s3-synced {
+  0%,
+  37% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  43%,
+  94% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cod-ways-rise {
+  from {
+    transform: translateY(26px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes cod-ways-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cod-ways-pulse {
+    animation: cod-ways-pulse 1.6s ease-out infinite;
+  }
+
+  .cod-ways-s1-badge {
+    animation: cod-ways-s1-badge 12s linear infinite;
+  }
+
+  .cod-ways-s1-question {
+    animation: cod-ways-s1-question 12s linear infinite;
+  }
+
+  .cod-ways-s1-apps {
+    animation: cod-ways-s1-apps 12s linear infinite;
+  }
+
+  .cod-ways-s1-ticket {
+    animation: cod-ways-s1-ticket 12s linear infinite;
+  }
+
+  .cod-ways-s1-chip {
+    animation: cod-ways-s1-chip 12s linear infinite;
+  }
+
+  .cod-ways-s1-imported {
+    animation: cod-ways-s1-imported 12s linear infinite;
+  }
+
+  .cod-ways-s2-old {
+    animation: cod-ways-s2-old 12s linear infinite;
+  }
+
+  .cod-ways-s2-new {
+    animation: cod-ways-s2-new 12s linear infinite;
+  }
+
+  .cod-ways-s2-call {
+    animation: cod-ways-s2-call 12s linear infinite;
+  }
+
+  .cod-ways-s2-ring {
+    animation: cod-ways-s2-ring 12s linear infinite;
+  }
+
+  .cod-ways-s2-label {
+    animation: cod-ways-s2-label 12s linear infinite;
+  }
+
+  .cod-ways-s2-carrier {
+    animation: cod-ways-s2-carrier 12s linear infinite;
+  }
+
+  .cod-ways-s2-scan {
+    animation: cod-ways-s2-scan 12s linear infinite;
+  }
+
+  .cod-ways-s3-app {
+    animation: cod-ways-s3-app 12s linear infinite backwards;
+  }
+
+  .cod-ways-s3-app:nth-child(2) {
+    animation-delay: 0.24s;
+  }
+
+  .cod-ways-s3-app:nth-child(3) {
+    animation-delay: 0.48s;
+  }
+
+  .cod-ways-s3-app:nth-child(4) {
+    animation-delay: 0.72s;
+  }
+
+  .cod-ways-s3-sheet {
+    animation: cod-ways-s3-sheet 12s linear infinite;
+  }
+
+  .cod-ways-s3-cell {
+    animation: cod-ways-s3-cell 12s linear infinite backwards;
+  }
+
+  .cod-ways-s3-cell:nth-child(1) {
+    animation-delay: 1s;
+  }
+
+  .cod-ways-s3-cell:nth-child(2) {
+    animation-delay: 1.28s;
+  }
+
+  .cod-ways-s3-cell:nth-child(3) {
+    animation-delay: 1.56s;
+  }
+
+  .cod-ways-s3-bubble {
+    animation: cod-ways-s3-bubble 12s linear infinite;
+  }
+
+  .cod-ways-s3-synced {
+    animation: cod-ways-s3-synced 12s linear infinite;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cod-ways-reveal {
+      animation:
+        cod-ways-rise linear both,
+        cod-ways-appear linear both;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% cover 25%,
+        entry 0% cover 25%;
+    }
+  }
+}
+
 /* Capacitor / iOS safe-area support */
 :root {
   --safe-area-top: env(safe-area-inset-top, 0px);

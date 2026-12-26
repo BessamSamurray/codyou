@@ -85,6 +85,32 @@ describe("LandingPage Stitch design", () => {
     expect(screen.getByText(t.ctaHeading)).toBeInTheDocument();
   }, 20000);
 
+  it("renders the three ways app cards as CSS scenes without video", () => {
+    renderLanding();
+    const t = TRANSLATIONS.ar.landing;
+    const ways = screen.getByTestId("ways-cards");
+
+    expect(screen.getByRole("heading", { level: 2, name: t.waysHeading })).toBeInTheDocument();
+    expect(within(ways).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(ways).getAllByRole("article")).toHaveLength(3);
+    for (const title of [t.waysCard1Title, t.waysCard2Title, t.waysCard3Title]) {
+      expect(within(ways).getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
+    }
+    expect(within(ways).getByRole("link", { name: t.waysLinkCarriers })).toHaveAttribute(
+      "href",
+      "#carriers",
+    );
+    expect(within(ways).getByRole("link", { name: t.waysLinkWorkflow })).toHaveAttribute(
+      "href",
+      "#workflow",
+    );
+    expect(within(ways).getByRole("link", { name: t.waysLinkStart })).toHaveAttribute(
+      "href",
+      "/signup",
+    );
+    expect(document.querySelectorAll("video")).toHaveLength(0);
+  });
+
   it("uses only design assets that exist in public", () => {
     renderLanding();
     const sources = Array.from(document.querySelectorAll("img"))
