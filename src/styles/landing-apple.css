@@ -678,3 +678,12 @@ html { scroll-behavior: smooth; }
 }
 
 .landing-apple [id] { scroll-margin-top: 96px; }
+
+.landing-apple main section:not(.is-motion-visible) * {
+  animation-play-state: paused !important;
+}
+
+.landing-apple main section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}

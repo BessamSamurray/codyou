@@ -64,6 +64,29 @@ export function LandingPage() {
   );
 
   useEffect(() => {
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>(".landing-apple main section"),
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle("is-motion-visible", entry.isIntersecting);
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
+    );
+
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top < window.innerHeight) {
+        section.classList.add("is-motion-visible");
+      }
+      observer.observe(section);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!anyOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
