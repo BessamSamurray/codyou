@@ -10,16 +10,27 @@ export interface TourStep {
   placement?: "top" | "bottom" | "left" | "right";
 }
 
+export interface TourLabels {
+  skip: string;
+  back: string;
+  next: string;
+  finish: string;
+}
+
 interface ProductTourProps {
   steps: TourStep[];
+  labels: TourLabels;
   storageKey: string;
   onComplete?: () => void;
 }
 
-export function ProductTour({ steps, storageKey, onComplete }: ProductTourProps) {
+const COMPACT_QUERY = "(max-width: 639px)";
+
+export function ProductTour({ steps, labels, storageKey, onComplete }: ProductTourProps) {
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [compact, setCompact] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,9 +44,23 @@ export function ProductTour({ steps, storageKey, onComplete }: ProductTourProps)
     return () => clearTimeout(timer);
   }, [storageKey]);
 
+  useEffect(() => {
+    if (!open) return;
+    const mq = window.matchMedia(COMPACT_QUERY);
+    const sync = () => setCompact(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [open]);
+
   const measure = useCallback(() => {
     if (!open || current >= steps.length) return;
-    const el = document.querySelector(steps[current]?.target ?? "");
+    // Prefer the first visible match: the same selector may hit a desktop rail
+    // that is display:none on phones (and vice versa).
+    const el = Array.from(document.querySelectorAll(steps[current]?.target ?? "")).find((node) => {
+      const box = node.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    });
     if (el) {
       setRect(el.getBoundingClientRect());
       el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -76,6 +101,7 @@ export function ProductTour({ steps, storageKey, onComplete }: ProductTourProps)
 
   const step = steps[current]!;
   const isLast = current + 1 >= steps.length;
+  const cardOnTop = rect ? rect.top + rect.height / 2 > window.innerHeight / 2 : false;
 
   return createPortal(
     <div ref={overlayRef} className="fixed inset-0 z-[9999]">
@@ -96,22 +122,29 @@ export function ProductTour({ steps, storageKey, onComplete }: ProductTourProps)
         />
       )}
 
-      {/* Card */}
+      {/* Card: bottom sheet on phones, anchored near the target on larger screens */}
       <div
         className={cn(
-          "absolute max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl",
+          "rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl",
           "transition-all duration-300",
+          compact
+            ? `fixed inset-x-3 ${cardOnTop ? "top-3" : "bottom-3"}`
+            : "absolute w-96 max-w-[calc(100vw-2rem)]",
         )}
-        style={{
-          top: rect
-            ? Math.min(rect.bottom + 12, window.innerHeight - 260)
-            : window.innerHeight / 2 - 100,
-          left: rect
-            ? Math.max(16, Math.min(rect.left, window.innerWidth - 384))
-            : window.innerWidth / 2 - 192,
-        }}
+        style={
+          compact
+            ? undefined
+            : {
+                top: rect
+                  ? Math.min(rect.bottom + 12, window.innerHeight - 260)
+                  : window.innerHeight / 2 - 100,
+                left: rect
+                  ? Math.max(16, Math.min(rect.left, window.innerWidth - 400))
+                  : window.innerWidth / 2 - 192,
+              }
+        }
       >
-        <p className="font-body text-label-sm text-on-surface-variant">
+        <p className="font-body text-label-sm text-on-surface-variant" dir="ltr">
           {current + 1} / {steps.length}
         </p>
         <h3 className="mt-1 font-headline text-title-lg text-on-surface">{step.title}</h3>
@@ -120,18 +153,18 @@ export function ProductTour({ steps, storageKey, onComplete }: ProductTourProps)
           <button
             type="button"
             onClick={finish}
-            className="text-xs text-on-surface-variant underline"
+            className="inline-flex min-h-11 items-center text-xs text-on-surface-variant underline"
           >
-            Skip tour
+            {labels.skip}
           </button>
           <div className="flex items-center gap-2">
             {current > 0 && (
               <Button variant="outline" size="sm" onClick={back}>
-                Back
+                {labels.back}
               </Button>
             )}
             <Button size="sm" onClick={next}>
-              {isLast ? "Finish" : "Next"}
+              {isLast ? labels.finish : labels.next}
             </Button>
           </div>
         </div>

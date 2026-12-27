@@ -385,14 +385,14 @@ function OrdersPage() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-lg">
-        <div className="flex items-center justify-between gap-gutter-md">
-          <div>
+        <div className="flex flex-col gap-gutter-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-gutter-md">
+          <div className="min-w-0">
             <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               {t.orders.title}
             </h1>
             <p className="font-body text-body-md text-on-surface-variant">{t.orders.subtitle}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-gutter-sm">
+          <div className="flex flex-wrap items-center gap-gutter-sm">
             <button
               type="button"
               onClick={exportCSV}

@@ -488,7 +488,7 @@ export function SignupWizard() {
             </span>
             <Link
               to="/auth"
-              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-primary-container/30"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-primary-container/30"
             >
               <span>{t.signup.signIn}</span>
               <MaterialIcon name="login" className="text-[16px]" />
@@ -675,7 +675,7 @@ export function SignupWizard() {
                       onClick={() => setShowPw((value) => !value)}
                       aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
                       aria-pressed={showPw}
-                      className="absolute end-3 flex items-center text-on-surface-variant hover:text-primary"
+                      className="absolute end-0 flex h-full w-11 items-center justify-center text-on-surface-variant hover:text-primary"
                     >
                       <MaterialIcon
                         name={showPw ? "visibility_off" : "visibility"}

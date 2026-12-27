@@ -213,14 +213,14 @@ function PayoutsPage() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-          <div>
+        <div className="flex flex-col gap-gutter-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-gutter-md">
+          <div className="min-w-0">
             <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               {t.payouts.title}
             </h1>
             <p className="font-body text-body-md text-on-surface-variant">{t.payouts.subtitle}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-gutter-sm">
+          <div className="flex flex-wrap items-center gap-gutter-sm">
             <button
               type="button"
               onClick={exportCSV}
@@ -254,13 +254,20 @@ function PayoutsPage() {
           </div>
         )}
 
-        {payouts.some((p) => payoutExpected(String(p.id), shipments) - Number(p.amount ?? 0) !== 0) && (
+        {payouts.some(
+          (p) => payoutExpected(String(p.id), shipments) - Number(p.amount ?? 0) !== 0,
+        ) && (
           <div className="rounded-xl border border-warning bg-warning-container p-5">
             <h2 className="font-headline text-title-md text-on-warning-container">
               Mismatched payouts
             </h2>
             <p className="mt-1 font-body text-body-md text-on-warning-container">
-              {payouts.filter((p) => payoutExpected(String(p.id), shipments) - Number(p.amount ?? 0) !== 0).length} payouts differ from expected COD.
+              {
+                payouts.filter(
+                  (p) => payoutExpected(String(p.id), shipments) - Number(p.amount ?? 0) !== 0,
+                ).length
+              }{" "}
+              payouts differ from expected COD.
             </p>
           </div>
         )}

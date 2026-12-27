@@ -421,11 +421,14 @@ export function OnboardingWizard() {
           <CardTitle className="font-headline text-headline-md text-on-surface">
             {t.onboarding.title}
           </CardTitle>
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex w-full items-center justify-center gap-1 sm:gap-2">
             {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((n) => (
-              <div key={n} className="flex items-center gap-2">
+              <div
+                key={n}
+                className="flex min-w-0 flex-1 items-center gap-1 last:flex-none sm:gap-2"
+              >
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold sm:h-8 sm:w-8 sm:text-sm ${
                     n < step
                       ? "bg-primary text-on-primary border-primary"
                       : n === step
@@ -439,7 +442,9 @@ export function OnboardingWizard() {
                   {n < step ? <Check className="w-4 h-4" /> : n}
                 </div>
                 {n < TOTAL_STEPS && (
-                  <div className={`w-6 h-0.5 ${n < step ? "bg-primary" : "bg-outline-variant"}`} />
+                  <div
+                    className={`h-0.5 flex-1 sm:w-6 sm:flex-none ${n < step ? "bg-primary" : "bg-outline-variant"}`}
+                  />
                 )}
               </div>
             ))}

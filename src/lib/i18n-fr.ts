@@ -1492,11 +1492,11 @@ const frExtras = {
     trustStripLabel: "Gages de confiance",
     trustSecure: "Chiffrement sécurisé",
     trustWilayas: "58 wilayas",
-    trustCarriers: "8 transporteurs",
+    trustCarriers: "12 transporteurs",
     copyright: "COD YOU © 2026",
     signInHeading: "Connectez-vous maintenant",
     signInSubtitle:
-      "Gérez vos commandes et expéditions avec 8 transporteurs algériens depuis une interface unique.",
+      "Gérez vos commandes et expéditions avec 12 transporteurs algériens depuis une interface unique.",
     slide1Badge: "Liaison immédiate avec Meta CAPI et Google Sheets",
     slide1Title: "Confirmations plus rapides. Moins de retours. Profits plus clairs.",
     slide1Desc:
@@ -1505,7 +1505,7 @@ const frExtras = {
     slide2Title: "Une équipe de confirmation intégrée en une seule interface.",
     slide2Desc:
       "Répartition automatique des commandes aux confirmateurs avec suivi des réponses et des confirmations en temps réel.",
-    slide3Badge: "Couverture de 58 wilayas avec 8 transporteurs",
+    slide3Badge: "Couverture de 58 wilayas avec 12 transporteurs",
     slide3Title: "Livraison intelligente dans plus de 58 wilayas algériennes.",
     slide3Desc:
       "Connectez votre boutique avec Yalidine et ZR Express et Maystro et autres en un clic.",
@@ -1535,7 +1535,7 @@ const frExtras = {
     valueFasterDesc:
       "Répartition intelligente vers l’équipe d’appel et filtrage des fausses commandes.",
     valueWilayasTitle: "58 wilayas",
-    valueWilayasDesc: "Connexion directe avec plus de 8 transporteurs algériens.",
+    valueWilayasDesc: "Connexion directe avec plus de 12 transporteurs algériens.",
     valueProfitsTitle: "Profits clairs",
     valueProfitsDesc: "Calcul instantané du bénéfice net après livraison et retour.",
   },
@@ -1612,7 +1612,7 @@ const frExtras = {
     trustSecureDesc: "Chiffrement de bout en bout sur chaque commande",
     trustWilayasLabel: "Couverture nationale",
     trustWilayasDesc: "Couverture de toutes les 58 wilayas et communes",
-    trustCarriersLabel: "8 transporteurs",
+    trustCarriersLabel: "12 transporteurs",
     trustCarriersDesc: "Meilleurs partenaires d'expédition à travers l'Algérie",
     trustSupportLabel: "Support 24/7",
     trustSupportDesc: "Équipe de support prête à vous aider à tout moment",
@@ -1834,6 +1834,21 @@ const frExtras = {
     loadStoresFailed: "Impossible de charger vos boutiques. Actualisez la page pour réessayer.",
     decisionFailed: "Impossible de terminer l'autorisation. Actualisez la page et réessayez.",
     retry: "Actualiser",
+  },
+  tour: {
+    welcomeTitle: "Bienvenue sur votre tableau de bord",
+    welcomeDesc:
+      "Ceci est votre centre de pilotage. Consultez en un coup d\u2019œil les commandes du jour, les revenus et la performance de livraison.",
+    notificationsTitle: "Notifications",
+    notificationsDesc:
+      "Les alertes pour les confirmations en attente, les retours, le stock faible et les expéditions bloquées apparaissent ici.",
+    navigationTitle: "Navigation",
+    navigationDesc:
+      "Accédez aux commandes, expéditions, produits, analyses et paramètres depuis la barre de navigation.",
+    skip: "Passer la visite",
+    back: "Retour",
+    next: "Suivant",
+    finish: "Terminer",
   },
   legal: {
     privacyTitle: "Politique de confidentialité",

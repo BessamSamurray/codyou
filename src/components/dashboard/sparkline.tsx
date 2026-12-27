@@ -12,7 +12,7 @@ export function Sparkline({ values, color }: { values: number[]; color: string }
     .join(" ");
 
   return (
-    <svg viewBox="0 0 80 24" className="h-6 w-20 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 80 24" className="h-6 w-12 shrink-0 sm:w-20" aria-hidden="true">
       <polygon points={`0,24 ${points} 80,24`} fill={color} opacity="0.12" />
       <polyline
         points={points}

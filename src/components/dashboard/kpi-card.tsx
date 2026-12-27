@@ -58,8 +58,10 @@ export function KpiCard({
 }) {
   const content = (
     <>
-      <div className="flex items-center justify-between gap-gutter-sm">
-        <h3 className="truncate font-body text-label-md text-on-surface-variant">{label}</h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="min-w-0 font-body text-label-md leading-snug text-on-surface-variant">
+          {label}
+        </h3>
         <Sparkline values={values} color={color} />
       </div>
       <div className="flex flex-wrap items-end justify-between gap-gutter-sm">

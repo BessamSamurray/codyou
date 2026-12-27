@@ -1474,11 +1474,11 @@ const enExtras = {
     trustStripLabel: "Trust signals",
     trustSecure: "Secure encryption",
     trustWilayas: "58 wilayas",
-    trustCarriers: "8 delivery carriers",
+    trustCarriers: "12 delivery carriers",
     copyright: "COD YOU © 2026",
     signInHeading: "Sign in now",
     signInSubtitle:
-      "Manage your orders and shipments with 8 Algerian delivery carriers from a single interface.",
+      "Manage your orders and shipments with 12 Algerian delivery carriers from a single interface.",
     slide1Badge: "Instant connection with Meta CAPI and Google Sheets",
     slide1Title: "Faster confirmations. Fewer returns. Clearer profits.",
     slide1Desc:
@@ -1487,7 +1487,7 @@ const enExtras = {
     slide2Title: "A complete confirmation team in one interface.",
     slide2Desc:
       "Automatic order distribution to confirmers with real-time response and confirmation tracking.",
-    slide3Badge: "58 wilayas coverage with 8 carriers",
+    slide3Badge: "58 wilayas coverage with 12 carriers",
     slide3Title: "Smart shipping to more than 58 Algerian wilayas.",
     slide3Desc: "Connect your store with Yalidine, ZR Express, Maystro and more with one click.",
     slide4Badge: "Accurate net profit and settlement calculation",
@@ -1515,7 +1515,7 @@ const enExtras = {
     valueFasterTitle: "Faster confirmation",
     valueFasterDesc: "Smart routing to your call team and filtering of fake orders.",
     valueWilayasTitle: "58 wilayas",
-    valueWilayasDesc: "Direct connection with more than 8 Algerian carriers.",
+    valueWilayasDesc: "Direct connection with more than 12 Algerian carriers.",
     valueProfitsTitle: "Clear profits",
     valueProfitsDesc: "Instant net profit calculation after delivery and returns.",
   },
@@ -1592,7 +1592,7 @@ const enExtras = {
     trustSecureDesc: "End-to-end encryption on every order",
     trustWilayasLabel: "Full coverage",
     trustWilayasDesc: "Coverage across all 58 provinces and towns",
-    trustCarriersLabel: "8 delivery carriers",
+    trustCarriersLabel: "12 delivery carriers",
     trustCarriersDesc: "Top shipping partners across Algeria",
     trustSupportLabel: "24/7 support",
     trustSupportDesc: "Support team ready to help anytime",
@@ -1809,6 +1809,21 @@ const enExtras = {
     loadStoresFailed: "Could not load your stores. Refresh the page to try again.",
     decisionFailed: "Could not complete the authorization. Refresh the page and try again.",
     retry: "Refresh",
+  },
+  tour: {
+    welcomeTitle: "Welcome to your dashboard",
+    welcomeDesc:
+      "This is your command center. See daily orders, revenue, and delivery performance at a glance.",
+    notificationsTitle: "Notifications",
+    notificationsDesc:
+      "Alerts for pending confirmations, returns, low stock, and stuck shipments appear here.",
+    navigationTitle: "Navigation",
+    navigationDesc:
+      "Access orders, shipments, products, analytics, and settings from the navigation bar.",
+    skip: "Skip tour",
+    back: "Back",
+    next: "Next",
+    finish: "Finish",
   },
   legal: {
     privacyTitle: "Privacy Policy",

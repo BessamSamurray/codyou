@@ -198,17 +198,17 @@ export function CreateOrderDialog({
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl"
         ref={dialogRef}
       >
-        <div className="mb-4 flex items-center justify-between gap-gutter-md">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onClose()}
             aria-label={t.common.close}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
-          <div className="flex items-center gap-2">
-            <div>
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="min-w-0">
               <h2 id="orders-create-title" className="font-headline text-title-lg text-on-surface">
                 {t.orders.newOrder}
               </h2>

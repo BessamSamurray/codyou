@@ -388,7 +388,10 @@ export function formatDate(value: string | Date | null | undefined, lang: Lang3 
       month: "2-digit",
       day: "2-digit",
       numberingSystem: "latn",
-    }).format(d);
+    })
+      .format(d)
+      .replace(/[\u200E\u200F\u061C]/g, "")
+      .trim();
   } catch {
     return algeriaDateISO(d);
   }

@@ -243,6 +243,11 @@ function AuthPage() {
         .photo-overlay-grad {
           background: linear-gradient(180deg, rgba(4, 47, 30, 0) 0%, rgba(4, 47, 30, 0) 50%, rgba(6, 78, 59, 0.68) 75%, rgba(4, 47, 30, 0.94) 100%);
         }
+        @media (max-width: 1023px) {
+          .photo-overlay-grad {
+            background: linear-gradient(180deg, rgba(4, 47, 30, 0) 0%, rgba(4, 47, 30, 0.12) 36%, rgba(6, 78, 59, 0.84) 58%, rgba(4, 47, 30, 0.97) 88%);
+          }
+        }
         .auth-panel-bg {
           background: radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0) 42%),
                       radial-gradient(circle at 10% 92%, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0) 36%),
@@ -310,7 +315,7 @@ function AuthPage() {
             </Link>
             <Link
               to="/"
-              className="font-headline text-label-md text-on-surface-variant hover:text-primary"
+              className="inline-flex min-h-11 items-center px-2 -my-2 font-headline text-label-md text-on-surface-variant hover:text-primary"
               data-design-text-token="label-md"
             >
               {t.nav.home}
@@ -452,7 +457,7 @@ function AuthPage() {
                   </label>
                   <Link
                     to="/reset-password"
-                    className="font-headline text-label-sm text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center px-1 -my-3.5 font-headline text-label-sm text-primary hover:underline"
                     data-design-text-token="label-sm"
                   >
                     {t.auth.forgotLink}
@@ -492,7 +497,7 @@ function AuthPage() {
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
                     aria-pressed={showPw}
-                    className="absolute end-3 flex items-center text-on-surface-variant hover:text-primary"
+                    className="absolute end-0 flex h-11 w-11 items-center justify-center text-on-surface-variant hover:text-primary"
                   >
                     <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                       {showPw ? "visibility_off" : "visibility"}
@@ -513,7 +518,7 @@ function AuthPage() {
                 )}
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2.5 self-start">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 self-start -my-2">
                 <input
                   data-auth-remember
                   type="checkbox"
@@ -521,7 +526,7 @@ function AuthPage() {
                   onChange={(e) => setRemember(e.target.checked)}
                   aria-label={t.auth.rememberMe}
                   title={t.auth.rememberMe}
-                  className="h-4 w-4 shrink-0 rounded border-outline-variant accent-primary"
+                  className="h-[18px] w-[18px] shrink-0 rounded border-outline-variant accent-primary"
                 />
                 <span className="font-body text-label-sm text-on-surface-variant">
                   {t.auth.rememberMeShort}
@@ -603,7 +608,7 @@ function AuthPage() {
               {t.auth.noAccount}{" "}
               <Link
                 to="/signup"
-                className="font-headline text-label-md text-primary hover:underline"
+                className="inline-block -my-3 py-3 font-headline text-label-md text-primary hover:underline"
                 data-design-text-token="label-md"
               >
                 {t.auth.createStoreFree}
@@ -707,7 +712,7 @@ function AuthPage() {
               </div>
 
               <div
-                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-surface-container-lowest/90 px-3 py-2 shadow-md"
+                className="inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-surface-container-lowest/90 px-2 py-1.5 shadow-md sm:gap-1.5 sm:px-3 sm:py-2"
                 role="tablist"
                 aria-label={t.auth.slidesAriaLabel}
                 title={autoplayPaused ? t.auth.autoplayPaused : undefined}
@@ -722,19 +727,23 @@ function AuthPage() {
                       aria-pressed={activeDot}
                       aria-label={t.auth.slideDotAriaLabel.replace("{n}", String(idx + 1))}
                       onClick={() => goToSlide(idx)}
-                      className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
-                        activeDot
-                          ? `w-7 ${autoplayPaused ? "bg-primary" : "bg-primary/25"}`
-                          : "w-2 bg-outline-variant hover:bg-primary/50"
-                      }`}
+                      className={`group relative flex h-9 items-center justify-center rounded-full ${activeDot ? "w-9" : "w-8"}`}
                     >
-                      {activeDot && !autoplayPaused && (
-                        <span
-                          key={slide}
-                          className="login-slide-progress absolute inset-y-0 start-0 rounded-full bg-primary"
-                          style={{ animationDuration: `${CAROUSEL_AUTOPLAY_MS}ms` }}
-                        />
-                      )}
+                      <span
+                        className={`relative block h-2 overflow-hidden rounded-full transition-all duration-300 ${
+                          activeDot
+                            ? `w-7 ${autoplayPaused ? "bg-primary" : "bg-primary/25"}`
+                            : "w-2 bg-outline-variant group-hover:bg-primary/50"
+                        }`}
+                      >
+                        {activeDot && !autoplayPaused && (
+                          <span
+                            key={slide}
+                            className="login-slide-progress absolute inset-y-0 start-0 rounded-full bg-primary"
+                            style={{ animationDuration: `${CAROUSEL_AUTOPLAY_MS}ms` }}
+                          />
+                        )}
+                      </span>
                     </button>
                   );
                 })}

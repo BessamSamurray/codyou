@@ -98,8 +98,8 @@ export function OrdersFilters({
         </button>
       )}
 
-      <div className="flex items-end gap-2 sm:ml-auto">
-        <label className="flex flex-col gap-1">
+      <div className="flex w-full flex-wrap items-end gap-2 sm:ms-auto sm:w-auto">
+        <label className="flex min-w-0 flex-auto flex-col gap-1 sm:flex-none">
           <span className="sr-only">{t.orders.viewsLabel}</span>
           <select
             value={activeView}
@@ -108,7 +108,7 @@ export function OrdersFilters({
               if (view) onApplyView(view);
             }}
             aria-label={t.orders.viewsLabel}
-            className={filterFieldClass}
+            className={`${filterFieldClass} w-full sm:w-auto`}
           >
             <option value="">{t.orders.viewsLabel}</option>
             {views.map((view) => (
@@ -131,7 +131,7 @@ export function OrdersFilters({
           }}
           placeholder={t.orders.viewNamePlaceholder}
           aria-label={t.orders.viewNamePlaceholder}
-          className={`${filterFieldClass} w-40`}
+          className={`${filterFieldClass} w-full sm:w-40`}
         />
 
         <button

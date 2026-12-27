@@ -271,8 +271,11 @@ function AnalyticsPage() {
             <span
               className={`font-body text-label-sm tabular-nums ${revenueChange >= 0 ? "text-success" : "text-error"}`}
             >
-              {revenueChange >= 0 ? "+" : ""}
-              {revenueChange.toFixed(1)}% {t.analytics.comparedLastMonth}
+              <bdi dir="ltr">
+                {revenueChange >= 0 ? "+" : ""}
+                {revenueChange.toFixed(1)}%
+              </bdi>{" "}
+              {t.analytics.comparedLastMonth}
             </span>
           </article>
           <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
@@ -280,13 +283,16 @@ function AnalyticsPage() {
               {t.analytics.deliveryRate}
             </span>
             <span className="font-headline text-headline-md tabular-nums text-on-surface">
-              {deliveryRate.toFixed(1)}%
+              <bdi dir="ltr">{deliveryRate.toFixed(1)}%</bdi>
             </span>
             <span
               className={`font-body text-label-sm tabular-nums ${deliveryChange >= 0 ? "text-success" : "text-error"}`}
             >
-              {deliveryChange >= 0 ? "+" : ""}
-              {deliveryChange.toFixed(1)}% {t.analytics.improvement}
+              <bdi dir="ltr">
+                {deliveryChange >= 0 ? "+" : ""}
+                {deliveryChange.toFixed(1)}%
+              </bdi>{" "}
+              {t.analytics.improvement}
             </span>
           </article>
           <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
@@ -294,7 +300,7 @@ function AnalyticsPage() {
               {t.analytics.returnRate}
             </span>
             <span className="font-headline text-headline-md tabular-nums text-warning">
-              {returnRate.toFixed(1)}%
+              <bdi dir="ltr">{returnRate.toFixed(1)}%</bdi>
             </span>
             <span className="font-body text-label-sm tabular-nums text-on-surface-variant">
               {t.analytics.belowAverage}

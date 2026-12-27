@@ -477,7 +477,7 @@ function DeliveryPage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-container px-3.5 py-1.5">
                 <span className="h-2 w-2 rounded-full bg-primary" />
                 <span className="font-headline text-label-md tabular-nums text-on-accent-container">
-                  {t.delivery.avg} {avgRate}%
+                  {t.delivery.avg} <bdi dir="ltr">{avgRate}%</bdi>
                 </span>
               </div>
             </div>
@@ -536,7 +536,7 @@ function DeliveryPage() {
                           : "bg-surface-container-low text-on-surface-variant"
                       }`}
                     >
-                      {active ? `${r.rate}%` : "—"}
+                      {active ? <bdi dir="ltr">{r.rate}%</bdi> : "—"}
                     </span>
                   </div>
                   <div className="flex flex-col gap-1.5">

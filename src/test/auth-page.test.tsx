@@ -92,7 +92,7 @@ describe("AuthPage Stitch design", () => {
     // Main copy
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("سجّل دخولك الآن");
     expect(
-      screen.getByText("أدر طلباتك وشحناتك مع 8 شركات توصيل جزائرية من واجهة واحدة."),
+      screen.getByText("أدر طلباتك وشحناتك مع 12 شركة توصيل جزائرية من واجهة واحدة."),
     ).toBeInTheDocument();
 
     // Google + divider
@@ -124,7 +124,7 @@ describe("AuthPage Stitch design", () => {
     expect(screen.getByLabelText("شواهد الثقة")).toBeInTheDocument();
     expect(screen.getByText("تشفير آمن")).toBeInTheDocument();
     expect(screen.getByText("58 ولاية")).toBeInTheDocument();
-    expect(screen.getByText("8 شركات توصيل")).toBeInTheDocument();
+    expect(screen.getByText("12 شركة توصيل")).toBeInTheDocument();
     expect(document.querySelectorAll("[data-auth-trust-item]")).toHaveLength(3);
 
     // Submit
@@ -138,7 +138,7 @@ describe("AuthPage Stitch design", () => {
     );
 
     // Footer
-    expect(screen.getByText("اتصال مشفر وآمن 100%")).toBeInTheDocument();
+    expect(screen.getByText(/اتصال مشفر وآمن/)).toBeInTheDocument();
     expect(screen.getByText("COD YOU © 2026")).toBeInTheDocument();
 
     // Carousel: 4 images, 4 dots, badge/title/desc, stat card
@@ -195,12 +195,12 @@ describe("AuthPage Stitch design", () => {
       expect(screen.getByText("تأكيد الطلبات بالذكاء التلقائي")).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: "الشريحة 3" }));
-      expect(screen.getByText("تغطية 58 ولاية مع 8 شركات توصيل")).toBeInTheDocument();
+      expect(screen.getByText("تغطية 58 ولاية مع 12 شركة توصيل")).toBeInTheDocument();
 
       act(() => {
         vi.advanceTimersByTime(8000);
       });
-      expect(screen.getByText("تغطية 58 ولاية مع 8 شركات توصيل")).toBeInTheDocument();
+      expect(screen.getByText("تغطية 58 ولاية مع 12 شركة توصيل")).toBeInTheDocument();
       expect(document.querySelector('[data-slide-dot="2"] .login-slide-progress')).toBeNull();
     } finally {
       vi.useRealTimers();

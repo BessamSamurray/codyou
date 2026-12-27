@@ -219,7 +219,7 @@ describe("Delivery performance by carrier", () => {
     expect(screen.getByText("50%")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
     // Average of the two active carriers: (50 + 100) / 2.
-    expect(screen.getByText("متوسط 75.0%")).toBeInTheDocument();
+    expect(screen.getByText("75.0%").closest("span")?.textContent).toContain("متوسط");
     expect(tiles()).toHaveLength(12);
     expect(tiles().filter((tile) => tile.getAttribute("data-status") === "active")).toHaveLength(2);
   });

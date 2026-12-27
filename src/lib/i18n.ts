@@ -437,6 +437,18 @@ export interface TranslationBundle {
       close: string;
     };
   };
+  tour: {
+    welcomeTitle: string;
+    welcomeDesc: string;
+    notificationsTitle: string;
+    notificationsDesc: string;
+    navigationTitle: string;
+    navigationDesc: string;
+    skip: string;
+    back: string;
+    next: string;
+    finish: string;
+  };
   orders: {
     title: string;
     subtitle: string;

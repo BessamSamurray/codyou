@@ -35,8 +35,8 @@ export function BulkActionsBar({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="flex items-center justify-between gap-gutter-md rounded-xl border border-accent bg-accent-container px-4 py-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accent-container px-4 py-3">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
         <span className="font-body text-body-md text-on-accent-container">
           {selectedCount} {t.orders.selected}
         </span>
@@ -101,7 +101,7 @@ export function BulkActionsBar({
       <button
         type="button"
         onClick={() => onClearSelection()}
-        className="text-on-accent-container hover:text-on-surface"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-on-accent-container hover:bg-surface-container-low hover:text-on-surface"
         aria-label="Clear selection"
       >
         <span className="material-symbols-outlined text-[20px]">close</span>

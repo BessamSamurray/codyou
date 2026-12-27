@@ -344,14 +344,16 @@ function SettingsPage() {
             </div>
           </header>
 
-          <section className="flex items-center justify-between gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
-            <div className="flex items-center gap-gutter-md">
+          <section className="flex items-center justify-between gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+            <div className="flex min-w-0 items-center gap-gutter-md">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary">
                 <span className="material-symbols-outlined text-[28px]">store</span>
               </span>
               <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2">
-                  <h2 className="font-headline text-headline-md text-on-surface">{displayName}</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="min-w-0 break-words font-headline text-headline-md text-on-surface">
+                    {displayName}
+                  </h2>
                   <span className="rounded-full bg-accent-container px-2.5 py-0.5 font-body text-label-sm text-on-accent-container">
                     {t.settings.verified}
                   </span>
@@ -695,8 +697,8 @@ function SettingsPage() {
             </div>
           </section>
 
-          <section className="flex items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-            <div className="flex flex-col gap-0.5">
+          <section className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
+            <div className="flex min-w-0 flex-col gap-0.5">
               <h3 className="font-headline text-title-md text-error">{t.settings.accountMgmt}</h3>
               <p className="font-body text-body-md text-on-surface-variant">
                 {t.settings.accountMgmtSub}
@@ -707,7 +709,7 @@ function SettingsPage() {
               onClick={() =>
                 toast(t.settings.pauseStore, { description: t.settings.pauseStoreDescription })
               }
-              className="rounded-md bg-error-container px-4 py-2 font-headline text-label-md text-on-error-container transition-colors duration-state-change hover:bg-error hover:text-on-error"
+              className="shrink-0 rounded-md bg-error-container px-4 py-2.5 font-headline text-label-md text-on-error-container transition-colors duration-state-change hover:bg-error hover:text-on-error sm:py-2"
             >
               {t.settings.pauseStore}
             </button>

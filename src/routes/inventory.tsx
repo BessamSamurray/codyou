@@ -120,8 +120,8 @@ function InventoryPage() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
-        <div className="flex items-center justify-between gap-gutter-md">
-          <div>
+        <div className="flex flex-col gap-gutter-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-gutter-md">
+          <div className="min-w-0">
             <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               {t.inventory.title}
             </h1>

@@ -184,14 +184,14 @@ function ProductsPage() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-lg">
-        <div className="flex items-center justify-between gap-gutter-md">
-          <div>
+        <div className="flex flex-col gap-gutter-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-gutter-md">
+          <div className="min-w-0">
             <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               {t.products.title}
             </h1>
             <p className="font-body text-body-md text-on-surface-variant">{t.products.subtitle}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-gutter-sm">
+          <div className="flex flex-wrap items-center gap-gutter-sm">
             <button
               type="button"
               onClick={exportCSV}
@@ -399,20 +399,20 @@ function ProductsPage() {
           <div
             ref={editDialogRef}
             tabIndex={-1}
-            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl outline-none"
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xl outline-none sm:p-6"
           >
             {/* header */}
-            <div className="flex items-center justify-between gap-gutter-md">
+            <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setEditOpen(false)}
                 aria-label={t.common.close}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
-              <div className="flex items-center gap-2">
-                <div>
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0">
                   <h2
                     id="product-edit-title"
                     className="font-headline text-title-lg text-on-surface"

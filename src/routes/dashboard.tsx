@@ -758,26 +758,29 @@ function DashboardPage() {
         </Suspense>
         <ProductTour
           storageKey={`product_tour_${storeId ?? "default"}`}
+          labels={{
+            skip: t.tour.skip,
+            back: t.tour.back,
+            next: t.tour.next,
+            finish: t.tour.finish,
+          }}
           steps={[
             {
               target: "h1",
-              title: "Welcome to your dashboard",
-              description:
-                "This is your command center. See daily orders, revenue, and delivery performance at a glance.",
+              title: t.tour.welcomeTitle,
+              description: t.tour.welcomeDesc,
               placement: "bottom",
             },
             {
               target: '[aria-label*="notifications" i], .notifications-trigger',
-              title: "Notifications",
-              description:
-                "Alerts for pending confirmations, returns, low stock, and stuck shipments appear here.",
+              title: t.tour.notificationsTitle,
+              description: t.tour.notificationsDesc,
               placement: "bottom",
             },
             {
               target: "nav, [role='navigation']",
-              title: "Navigation",
-              description:
-                "Access orders, shipments, products, analytics, and settings from the sidebar.",
+              title: t.tour.navigationTitle,
+              description: t.tour.navigationDesc,
               placement: "right",
             },
           ]}

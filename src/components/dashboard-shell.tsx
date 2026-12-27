@@ -280,7 +280,7 @@ export function DashboardShell({
 
   const LiveBadge = ({ compact = false }: { compact?: boolean }) => (
     <span
-      className={`inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-1 font-body text-label-sm text-on-surface-variant ${compact ? "hidden sm:inline-flex" : ""}`}
+      className={`${compact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-1 font-body text-label-sm text-on-surface-variant`}
     >
       <span className={`h-2 w-2 rounded-full ${dotClass}`} />
       {liveLabel}
@@ -385,16 +385,16 @@ export function DashboardShell({
             className="sticky top-0 z-30 border-b border-outline-variant bg-surface px-page-margin pb-2.5 pt-3 lg:hidden"
           >
             <div className="flex items-center justify-between gap-gutter-sm">
-              <div className="flex items-center gap-gutter-sm">
+              <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
                 <button
                   type="button"
                   onClick={() => setMenuOpen(true)}
                   aria-label={t.nav.more}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border cod-glass text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[20px]">menu</span>
                 </button>
-                <div className="flex min-w-0 flex-col">
+                <div className="flex min-w-0 flex-1 flex-col">
                   <HeaderTips className="font-headline text-title-md text-on-surface" />
                   <span className="truncate font-body text-label-md text-on-surface-variant">
                     {displayName}
@@ -406,12 +406,12 @@ export function DashboardShell({
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-gutter-sm">
+              <div className="flex shrink-0 items-center gap-gutter-sm">
                 <button
                   type="button"
                   onClick={handleNotificationsOpen}
                   aria-label={t.dashboard.morning.notifications}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
+                  className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border cod-glass text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[20px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
@@ -425,7 +425,7 @@ export function DashboardShell({
                   type="button"
                   onClick={() => void handleSignOut()}
                   aria-label={t.nav.signOut}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border cod-glass text-on-surface"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border cod-glass text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[20px]">logout</span>
                 </button>
@@ -464,7 +464,7 @@ export function DashboardShell({
                   type="button"
                   onClick={handleNotificationsOpen}
                   aria-label={t.dashboard.morning.notifications}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full cod-glass text-on-surface border hover:bg-surface-container-low shrink-0"
+                  className="relative inline-flex h-11 w-11 items-center justify-center rounded-full cod-glass text-on-surface border hover:bg-surface-container-low shrink-0"
                 >
                   <span className="material-symbols-outlined text-[20px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
@@ -509,7 +509,7 @@ export function DashboardShell({
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 px-page-margin py-5 pb-32 outline-none lg:px-6 lg:py-6 lg:pb-6"
+            className="flex-1 px-page-margin py-5 pb-36 outline-none lg:px-6 lg:py-6 lg:pb-6"
           >
             {children}
           </main>
@@ -534,7 +534,7 @@ export function DashboardShell({
       <nav
         data-mobile-bottom-nav
         aria-label={t.nav.bottomNav}
-        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t cod-glass px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t border-outline-variant bg-surface px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
       >
         {NAV.filter((item) => item.mobile).map((item) => {
           const active = pathname === item.to;
@@ -595,28 +595,28 @@ export function DashboardShell({
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.home}
-            className={`absolute inset-y-0 flex w-72 max-w-[85%] flex-col justify-between gap-gutter-xl cod-glass p-5 ${
+            className={`absolute inset-y-0 flex w-72 max-w-[85%] flex-col gap-gutter-md bg-surface p-5 shadow-2xl ${
               lang === "ar" ? "right-0 border-l" : "left-0 border-r"
             }`}
           >
-            <div className="flex flex-col gap-gutter-xl">
-              <div className="flex items-center justify-between gap-gutter-sm">
-                <div className="flex items-center gap-gutter-sm">
-                  <BrandMark size={36} />
-                  <span className="font-headline text-title-md">{brand}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label={t.common.close}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-on-surface-variant"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
+            <div className="flex shrink-0 items-center justify-between gap-gutter-sm">
+              <div className="flex items-center gap-gutter-sm">
+                <BrandMark size={36} />
+                <span className="font-headline text-title-md">{brand}</span>
               </div>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label={t.common.close}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-on-surface-variant"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
               <NavLinks onNavigate={() => setMenuOpen(false)} />
             </div>
-            <div className="flex flex-col gap-gutter-md">
+            <div className="flex shrink-0 flex-col gap-gutter-md border-t border-outline-variant pt-4">
               <LanguageSelect />
               <UserCard onNavigate={() => setMenuOpen(false)} />
             </div>
@@ -639,7 +639,7 @@ export function DashboardShell({
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.more}
-            className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t cod-glass px-5 pb-24 pt-3"
+            className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-outline-variant bg-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-outline-variant" />
             <header className="flex items-center justify-between gap-gutter-sm">
@@ -648,7 +648,7 @@ export function DashboardShell({
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label={t.common.close}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-on-surface-variant"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-on-surface-variant"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
