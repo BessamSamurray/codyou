@@ -5,7 +5,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { assignLocation } from "@/lib/browser-navigation";
 import { BRAND_NAME } from "@/lib/coddz";
-import { LOGIN_LOGO_DATA_URI } from "@/components/login-stitch-data";
+import { CODYOU_LOGO } from "@/components/login-showcase-data";
 
 export const Route = createFileRoute("/oauth/authorize")({
   component: OAuthAuthorizePage,
@@ -220,7 +220,7 @@ function OAuthAuthorizePage() {
     <header className="flex items-center justify-between gap-4">
       <Link to="/" className="flex items-center gap-2.5">
         <img
-          src={LOGIN_LOGO_DATA_URI}
+          src={CODYOU_LOGO}
           alt={BRAND_NAME}
           className="h-9 w-9 shrink-0 object-contain"
           decoding="async"

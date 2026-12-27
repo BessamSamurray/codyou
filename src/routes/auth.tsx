@@ -6,16 +6,12 @@ import { asActiveStore } from "@/lib/store-access";
 import { supabase } from "@/integrations/supabase/client";
 import { assignLocation } from "@/lib/browser-navigation";
 import { BRAND_NAME } from "@/lib/coddz";
-import {
-  LOGIN_LOGO_DATA_URI,
-  LOGIN_SLIDES,
-  LOGIN_SLIDE_IMAGES,
-} from "@/components/login-stitch-data";
+import { LoginShowcase } from "@/components/login-showcase";
+import { CODYOU_LOGO } from "@/components/login-showcase-data";
 
 const REMEMBER_EMAIL_KEY = "codyou.auth.rememberedEmail";
 const REMEMBER_AT_KEY = "codyou.auth.rememberedAt";
 const REMEMBER_DAYS = 30;
-const CAROUSEL_AUTOPLAY_MS = 2000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type FieldErrors = { email: string; password: string };
@@ -72,6 +68,105 @@ function readSafeAuthRedirect(): string | null {
   }
 }
 
+/* Ported from the Stitch login design: fonts, collage drift, and the
+ * white-to-emerald logo intro sequence. */
+const PAGE_STYLES = `
+  .lp-font {
+    font-family: "IBM Plex Sans Arabic", "Alexandria", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .font-en {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-mono-num {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  @keyframes collage-drift-a {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes collage-drift-b {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(8px); }
+  }
+  @keyframes badge-bob {
+    0%, 100% { transform: translateY(0px) rotate(4deg); }
+    50% { transform: translateY(-6px) rotate(2deg); }
+  }
+  @keyframes bar-pulse {
+    0%, 100% { transform: scaleY(0.92); }
+    50% { transform: scaleY(1); }
+  }
+  .drift-a { animation: collage-drift-a 5.2s ease-in-out infinite; }
+  .drift-b { animation: collage-drift-b 5.8s ease-in-out infinite; }
+  .badge-bob { animation: badge-bob 4.4s ease-in-out infinite; }
+  .bar-breath { transform-origin: bottom; animation: bar-pulse 3.2s ease-in-out infinite; }
+
+  @keyframes emerald-reveal {
+    0%, 14% { opacity: 0; clip-path: circle(0% at 50% 50%); }
+    20% { opacity: 1; }
+    44%, 100% { opacity: 1; clip-path: circle(120% at 50% 50%); }
+  }
+  @keyframes logo-intro-stage {
+    0% { opacity: 0; transform: scale(0.76); filter: blur(4px); }
+    14% { opacity: 1; transform: scale(1.02); filter: blur(0px); }
+    26%, 64% { opacity: 1; transform: scale(1); filter: blur(0px); }
+    88%, 100% { opacity: 0; transform: scale(1.38); filter: blur(10px); visibility: hidden; }
+  }
+  @keyframes intro-text-tone {
+    0%, 22% { color: #064E3B; }
+    38%, 100% { color: #FFFFFF; }
+  }
+  @keyframes intro-sub-tone {
+    0%, 22% { color: #047857; }
+    38%, 100% { color: #D1FAE5; }
+  }
+  @keyframes logo-ring-pulse {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+  @keyframes collage-reveal {
+    0%, 58% { opacity: 0; transform: rotate(-12deg) scale(0.86) translateY(28px); }
+    88% { opacity: 1; transform: rotate(-12deg) scale(1.015) translateY(0px); }
+    100% { opacity: 1; transform: rotate(-12deg) scale(1) translateY(0px); }
+  }
+  @keyframes top-badge-reveal {
+    0%, 68% { opacity: 0; transform: translateY(-8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .animate-emerald-reveal { animation: emerald-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .animate-logo-intro { animation: logo-intro-stage 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .animate-intro-text { animation: intro-text-tone 2.6s ease forwards; }
+  .animate-intro-sub { animation: intro-sub-tone 2.6s ease forwards; }
+  .animate-ring-1 { animation: logo-ring-pulse 1.5s ease-out infinite; }
+  .animate-ring-2 { animation: logo-ring-pulse 1.5s ease-out 0.5s infinite; }
+  .animate-collage-reveal { animation: collage-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .animate-top-badge { animation: top-badge-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drift-a,
+    .drift-b,
+    .badge-bob,
+    .bar-breath,
+    .animate-emerald-reveal,
+    .animate-intro-text,
+    .animate-intro-sub,
+    .animate-ring-1,
+    .animate-ring-2,
+    .animate-collage-reveal,
+    .animate-top-badge {
+      animation: none;
+    }
+    .animate-logo-intro {
+      animation: none;
+      display: none;
+    }
+  }
+`;
+
 function AuthPage() {
   const { t } = useLanguage();
   const { user, onboardingCompleted, storeLoaded, refreshStore } = useAuth();
@@ -84,11 +179,10 @@ function AuthPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>(emptyFieldErrors);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
-  const [slide, setSlide] = useState(0);
-  const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
 
   useEffect(() => {
@@ -106,20 +200,6 @@ function AuthPage() {
       navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
     }
   }, [user, storeLoaded, onboardingCompleted, loading, navigate, redirectTo]);
-
-  useEffect(() => {
-    if (autoplayPaused) return;
-    const timer = window.setInterval(
-      () => setSlide((s) => (s + 1) % LOGIN_SLIDES.length),
-      CAROUSEL_AUTOPLAY_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, [autoplayPaused]);
-
-  const goToSlide = (index: number) => {
-    setAutoplayPaused(true);
-    setSlide(index % LOGIN_SLIDES.length);
-  };
 
   const validateEmail = (value: string) => {
     const trimmed = value.trim();
@@ -148,6 +228,7 @@ function AuthPage() {
     setGoogleLoading(true);
     setFieldErrors(emptyFieldErrors);
     setError("");
+    setNotice("");
     setResendMessage("");
     setNeedsConfirmation(false);
     const { error } = await supabase.auth.signInWithOAuth({
@@ -160,6 +241,14 @@ function AuthPage() {
     }
   };
 
+  const handleApple = () => {
+    setFieldErrors(emptyFieldErrors);
+    setError("");
+    setResendMessage("");
+    setNeedsConfirmation(false);
+    setNotice(t.auth.appleUnavailable);
+  };
+
   const handleResendConfirmation = async () => {
     const emailError = validateEmail(email);
     if (emailError) {
@@ -169,6 +258,7 @@ function AuthPage() {
     setFieldErrors((prev) => ({ ...prev, email: "" }));
     setResendLoading(true);
     setResendMessage("");
+    setNotice("");
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: email.trim(),
@@ -192,12 +282,14 @@ function AuthPage() {
     setFieldErrors(nextErrors);
     if (nextErrors.email || nextErrors.password) {
       setError("");
+      setNotice("");
       setResendMessage("");
       setNeedsConfirmation(false);
       return;
     }
     setLoading(true);
     setError("");
+    setNotice("");
     setResendMessage("");
     setNeedsConfirmation(false);
     try {
@@ -237,206 +329,88 @@ function AuthPage() {
     }
   };
 
+  const feedbackText =
+    error ||
+    notice ||
+    resendMessage ||
+    (googleLoading
+      ? t.auth.oauthRedirecting.replace("{method}", "Google")
+      : loading
+        ? t.auth.signingIn
+        : "");
+  const feedbackIsError = Boolean(error || notice);
+
   return (
-    <div className="bg-surface text-on-surface font-body antialiased">
-      <style>{`
-        .photo-overlay-grad {
-          background: linear-gradient(180deg, rgba(4, 47, 30, 0) 0%, rgba(4, 47, 30, 0) 50%, rgba(6, 78, 59, 0.68) 75%, rgba(4, 47, 30, 0.94) 100%);
-        }
-        @media (max-width: 1023px) {
-          .photo-overlay-grad {
-            background: linear-gradient(180deg, rgba(4, 47, 30, 0) 0%, rgba(4, 47, 30, 0.12) 36%, rgba(6, 78, 59, 0.84) 58%, rgba(4, 47, 30, 0.97) 88%);
-          }
-        }
-        .auth-panel-bg {
-          background: radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0) 42%),
-                      radial-gradient(circle at 10% 92%, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0) 36%),
-                      #ffffff;
-        }
-        .cta-emerald-grad {
-          background: linear-gradient(135deg, #065f46 0%, #059669 100%);
-          box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.35);
-        }
-        .cta-emerald-grad:hover {
-          background: linear-gradient(135deg, #047857 0%, #10b981 100%);
-          box-shadow: 0 12px 28px -6px rgba(5, 150, 105, 0.45);
-        }
-        @keyframes login-progress {
-          from { width: 0; }
-          to { width: 100%; }
-        }
-        .login-slide-progress {
-          animation-name: login-progress;
-          animation-timing-function: linear;
-          animation-fill-mode: forwards;
-        }
-        @keyframes login-route-flow {
-          to { stroke-dashoffset: -44; }
-        }
-        .login-route-flow {
-          stroke-dasharray: 6 16;
-          animation: login-route-flow 2.4s linear infinite;
-        }
-        @keyframes login-card-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
-        }
-        .login-float-card {
-          animation: login-card-float 4.5s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .login-slide-progress,
-          .login-route-flow,
-          .login-float-card {
-            animation: none;
-          }
-        }
-      `}</style>
+    <div className="lp-font bg-white text-ink antialiased">
+      <style>{PAGE_STYLES}</style>
       <div
-        className="grid min-h-screen w-full grid-cols-1 overflow-hidden bg-surface lg:grid-cols-12"
+        className="grid min-h-screen w-full grid-cols-1 overflow-x-hidden bg-white lg:grid-cols-12"
         data-stitch-vh="min-h-[1024px]===min-h-screen"
       >
-        {/* Right Column (5 cols): Compact Auth Form */}
-        <div className="order-1 flex min-w-0 flex-col justify-between border-outline-variant auth-panel-bg px-4 py-6 sm:px-10 sm:py-8 lg:order-1 lg:col-span-5 lg:border-l">
-          <header className="flex items-center justify-between gap-4">
-            <Link to="/" className="flex items-center gap-2.5">
-              <img
-                src={LOGIN_LOGO_DATA_URI}
-                alt="COD YOU"
-                className="h-10 w-10 shrink-0 object-contain"
-                decoding="async"
-              />
-              <span
-                className="font-headline text-title-lg text-on-surface"
-                data-design-text-token="title-lg"
-              >
-                COD YOU
-              </span>
-            </Link>
+        {/* Right Half (RTL): ultra-clean white pill-input login form */}
+        <section className="flex flex-col justify-between bg-white px-8 py-7 sm:px-14 lg:col-span-6">
+          <div className="flex items-center justify-between">
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center px-2 -my-2 font-headline text-label-md text-on-surface-variant hover:text-primary"
-              data-design-text-token="label-md"
+              className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
             >
-              {t.nav.home}
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                arrow_forward
+              </span>
+              <span>{t.auth.backHome}</span>
             </Link>
-          </header>
+            <span className="font-mono-num text-[12px] text-ink-muted">COD YOU · DZ</span>
+          </div>
 
-          <main className="mx-auto flex w-full max-w-[380px] flex-col gap-5 py-6 sm:py-8">
-            <div className="flex flex-col gap-2">
-              <h1
-                className="font-display text-[34px] leading-[1.2] text-on-surface sm:text-headline-lg"
-                data-design-text-token="headline-lg"
-              >
+          <div className="mx-auto my-4 w-full max-w-[380px] space-y-5">
+            <div className="space-y-2 text-center">
+              <img
+                src={CODYOU_LOGO}
+                alt="COD YOU"
+                className="mx-auto mb-2 h-24 w-24 object-contain"
+              />
+              <h1 className="text-[26px] font-bold tracking-tight text-ink sm:text-[28px]">
                 {t.auth.signInHeading}
               </h1>
-              <p
-                className="font-body text-body-md text-on-surface-variant"
-                data-design-text-token="body-md"
-              >
-                {t.auth.signInSubtitle}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void handleGoogle()}
-              disabled={googleLoading}
-              className="flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3.5 shadow-sm transition-all hover:border-primary/50 hover:bg-primary-container/20 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                ></path>
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-                ></path>
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-                ></path>
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-                ></path>
-              </svg>
-              <span
-                className="font-headline text-label-lg text-on-surface"
-                data-design-text-token="label-lg"
-              >
-                {googleLoading ? t.auth.signingIn : t.auth.continueWithGoogle}
-              </span>
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-outline-variant"></div>
-              <span
-                className="font-body text-label-sm text-on-surface-variant"
-                data-design-text-token="label-sm"
-              >
-                {t.auth.orEmail}
-              </span>
-              <div className="h-px flex-1 bg-outline-variant"></div>
+              <p className="text-[14px] text-ink-muted">{t.auth.signInSubtitle}</p>
             </div>
 
             <form
-              className="flex flex-col gap-4"
+              className="space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 void handleSignIn();
               }}
             >
-              <div className="flex w-full flex-col gap-1.5">
-                <label
-                  htmlFor="auth-email"
-                  className="font-headline text-label-md text-on-surface"
-                  data-design-text-token="label-md"
-                >
+              <div>
+                <label htmlFor="login-email" className="sr-only">
                   {t.auth.email}
                 </label>
-                <div className="relative flex items-center">
-                  <input
-                    id="auth-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    dir="ltr"
-                    value={email}
-                    onChange={(e) => updateEmail(e.target.value)}
-                    onBlur={() =>
-                      setFieldErrors((prev) => ({ ...prev, email: validateEmail(email) }))
-                    }
-                    aria-invalid={Boolean(fieldErrors.email)}
-                    aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
-                    className={`w-full rounded-lg border bg-surface-container-low/60 py-3 ps-11 pe-4 text-right font-mono text-mono-md text-on-surface transition-colors focus:bg-surface-container-lowest focus:outline-none focus:ring-2 ${
-                      fieldErrors.email
-                        ? "border-error focus:border-error focus:ring-error/20"
-                        : "border-outline-variant focus:border-primary focus:ring-primary/20"
-                    }`}
-                  />
-                  <span className="pointer-events-none absolute start-3 flex items-center text-on-surface-variant">
-                    <span
-                      data-auth-input-icon
-                      className="material-symbols-outlined text-[20px]"
-                      aria-hidden="true"
-                    >
-                      mail
-                    </span>
-                  </span>
-                </div>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  value={email}
+                  placeholder={t.auth.email}
+                  onChange={(e) => updateEmail(e.target.value)}
+                  onBlur={() =>
+                    setFieldErrors((prev) => ({ ...prev, email: validateEmail(email) }))
+                  }
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+                  className={`h-12 w-full rounded-full border px-5 text-[14px] text-ink transition-all placeholder:text-ink-muted focus:bg-white focus:ring-4 focus:outline-none ${
+                    fieldErrors.email
+                      ? "border-red-300 bg-[#F3F4F6] focus:border-red-400 focus:ring-red-100"
+                      : "border-transparent bg-[#F3F4F6] focus:border-emerald-brand focus:ring-emerald-brand/10"
+                  }`}
+                />
                 {fieldErrors.email && (
                   <p
-                    id="auth-email-error"
+                    id="login-email-error"
                     role="alert"
-                    className="flex items-center gap-1 text-label-sm text-error"
+                    className="mt-1.5 flex items-center gap-1 px-1 text-[12px] text-red-600"
                   >
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                       error
@@ -446,69 +420,52 @@ function AuthPage() {
                 )}
               </div>
 
-              <div className="flex w-full flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="auth-password"
-                    className="font-headline text-label-md text-on-surface"
-                    data-design-text-token="label-md"
-                  >
-                    {t.auth.password}
-                  </label>
-                  <Link
-                    to="/reset-password"
-                    className="inline-flex min-h-11 items-center px-1 -my-3.5 font-headline text-label-sm text-primary hover:underline"
-                    data-design-text-token="label-sm"
-                  >
-                    {t.auth.forgotLink}
-                  </Link>
-                </div>
-                <div className="relative flex items-center">
+              <div>
+                <label htmlFor="login-password" className="sr-only">
+                  {t.auth.password}
+                </label>
+                <div className="relative">
                   <input
-                    id="auth-password"
+                    id="login-password"
                     name="password"
                     type={showPw ? "text" : "password"}
                     autoComplete="current-password"
                     dir="ltr"
                     value={password}
+                    placeholder={t.auth.password}
                     onChange={(e) => updatePassword(e.target.value)}
                     onBlur={() =>
                       setFieldErrors((prev) => ({ ...prev, password: validatePassword(password) }))
                     }
                     aria-invalid={Boolean(fieldErrors.password)}
-                    aria-describedby={fieldErrors.password ? "auth-password-error" : undefined}
-                    className={`w-full rounded-lg border bg-surface-container-low/60 py-3 ps-11 pe-11 text-right font-mono text-mono-md text-on-surface transition-colors focus:bg-surface-container-lowest focus:outline-none focus:ring-2 ${
+                    aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+                    className={`h-12 w-full rounded-full border pr-5 pl-12 text-[14px] text-ink transition-all placeholder:text-ink-muted focus:bg-white focus:ring-4 focus:outline-none ${
                       fieldErrors.password
-                        ? "border-error focus:border-error focus:ring-error/20"
-                        : "border-outline-variant focus:border-primary focus:ring-primary/20"
+                        ? "border-red-300 bg-[#F3F4F6] focus:border-red-400 focus:ring-red-100"
+                        : "border-transparent bg-[#F3F4F6] focus:border-emerald-brand focus:ring-emerald-brand/10"
                     }`}
                   />
-                  <span className="pointer-events-none absolute start-3 flex items-center text-on-surface-variant">
-                    <span
-                      data-auth-input-icon
-                      className="material-symbols-outlined text-[20px]"
-                      aria-hidden="true"
-                    >
-                      lock
-                    </span>
-                  </span>
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
                     aria-pressed={showPw}
-                    className="absolute end-0 flex h-11 w-11 items-center justify-center text-on-surface-variant hover:text-primary"
+                    className="absolute top-1/2 left-4 -translate-y-1/2 text-ink-muted transition-colors hover:text-ink"
                   >
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                      {showPw ? "visibility_off" : "visibility"}
+                    <span
+                      id="eye-icon"
+                      className="material-symbols-outlined text-[20px]"
+                      aria-hidden="true"
+                    >
+                      {showPw ? "visibility" : "visibility_off"}
                     </span>
                   </button>
                 </div>
                 {fieldErrors.password && (
                   <p
-                    id="auth-password-error"
+                    id="login-password-error"
                     role="alert"
-                    className="flex items-center gap-1 text-label-sm text-error"
+                    className="mt-1.5 flex items-center gap-1 px-1 text-[12px] text-red-600"
                   >
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                       error
@@ -518,342 +475,125 @@ function AuthPage() {
                 )}
               </div>
 
-              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 self-start -my-2">
-                <input
-                  data-auth-remember
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  aria-label={t.auth.rememberMe}
-                  title={t.auth.rememberMe}
-                  className="h-[18px] w-[18px] shrink-0 rounded border-outline-variant accent-primary"
-                />
-                <span className="font-body text-label-sm text-on-surface-variant">
-                  {t.auth.rememberMeShort}
-                </span>
-              </label>
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-md bg-error-container/40 p-2 text-sm text-error"
+              <div className="flex items-center justify-between px-1 pt-0.5 text-[13px]">
+                <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-ink select-none">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                    aria-label={t.auth.rememberMe}
+                    title={t.auth.rememberMe}
+                    className="h-4 w-4 rounded-full border-gray-300 text-emerald-brand focus:ring-emerald-brand/20"
+                  />
+                  <span>{t.auth.rememberMeShort}</span>
+                </label>
+                <Link
+                  to="/reset-password"
+                  className="font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-emerald-brand"
                 >
-                  {error}
-                </div>
-              )}
-              {resendMessage && (
-                <div className="rounded-md bg-accent-container/40 p-2 text-sm text-primary">
-                  {resendMessage}
-                </div>
-              )}
-              {needsConfirmation && (
-                <button
-                  type="button"
-                  onClick={() => void handleResendConfirmation()}
-                  disabled={resendLoading}
-                  className="w-full rounded-lg border border-outline-variant px-5 py-3 font-headline text-label-lg text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-70"
-                >
-                  {resendLoading ? "..." : t.auth.resendConfirmation}
-                </button>
-              )}
+                  {t.auth.forgotLink}
+                </Link>
+              </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="cta-emerald-grad mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-headline text-label-lg text-on-primary transition-all disabled:cursor-not-allowed disabled:opacity-70"
+                className="h-12 w-full rounded-full bg-emerald-brand text-[15px] font-semibold text-white shadow-[0_10px_25px_-8px_rgba(4,120,87,0.5)] transition-all hover:bg-emerald-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <span data-design-text-token="label-lg">
-                  {loading ? t.auth.signingIn : t.auth.signInBtn}
-                </span>
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  arrow_back
-                </span>
+                {loading ? t.auth.signingIn : t.auth.signInBtn}
               </button>
             </form>
 
-            <div
-              data-auth-trust-strip
-              aria-label={t.auth.trustStripLabel}
-              role="list"
-              className="flex flex-wrap items-center justify-center gap-2"
-            >
-              {[
-                { key: "secure", icon: "verified_user", label: t.auth.trustSecure },
-                { key: "wilayas", icon: "location_on", label: t.auth.trustWilayas },
-                { key: "carriers", icon: "local_shipping", label: t.auth.trustCarriers },
-              ].map((item) => (
-                <div
-                  key={item.key}
-                  data-auth-trust-item
-                  role="listitem"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low/60 px-2.5 py-1.5"
-                >
-                  <span
-                    className="material-symbols-outlined text-[15px] text-primary"
-                    aria-hidden="true"
-                  >
-                    {item.icon}
-                  </span>
-                  <span className="font-headline text-label-sm text-on-surface-variant">
-                    {item.label}
-                  </span>
-                </div>
-              ))}
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-gray-200"></div>
+              <span className="mx-3 shrink text-[12px] text-ink-muted">{t.auth.orEmail}</span>
+              <div className="flex-grow border-t border-gray-200"></div>
             </div>
 
-            <p
-              className="text-center font-body text-body-md text-on-surface-variant"
-              data-design-text-token="body-md"
-            >
-              {t.auth.noAccount}{" "}
-              <Link
-                to="/signup"
-                className="inline-block -my-3 py-3 font-headline text-label-md text-primary hover:underline"
-                data-design-text-token="label-md"
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => void handleGoogle()}
+                disabled={googleLoading}
+                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white text-[14px] font-semibold text-ink transition-all hover:bg-gray-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {t.auth.createStoreFree}
-              </Link>
-            </p>
-          </main>
+                <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                  ></path>
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                  ></path>
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                  ></path>
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                  ></path>
+                </svg>
+                <span>Google</span>
+              </button>
 
-          <footer className="flex flex-col items-start gap-2 border-t border-outline-variant pt-4 text-on-surface-variant sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-body text-label-sm" data-design-text-token="label-sm">
-              {t.auth.secureConnection}
-            </span>
-            <span className="font-mono text-label-sm tabular-nums" dir="ltr">
-              {t.auth.copyright}
-            </span>
-          </footer>
-        </div>
+              <button
+                type="button"
+                onClick={handleApple}
+                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white text-[14px] font-semibold text-ink transition-all hover:bg-gray-50 active:scale-[0.99]"
+              >
+                <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43Zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45Z"></path>
+                </svg>
+                <span>Apple</span>
+              </button>
+            </div>
 
-        {/* Left Column (7 cols): 4-Slide 2-Second 3D Hero Showcase */}
-        <aside className="order-2 flex min-w-0 items-stretch bg-surface p-3 sm:p-6 lg:order-2 lg:col-span-7">
-          <div
-            id="hero-carousel"
-            className="relative min-h-[430px] w-full overflow-hidden rounded-xl border border-outline-variant shadow-lg sm:min-h-[440px] lg:min-h-0"
-          >
-            {LOGIN_SLIDE_IMAGES.map((_img, idx) => (
-              <img
-                key={idx}
-                src={_img.src}
-                alt={
-                  idx === 0
-                    ? t.auth.loginHero1Alt
-                    : idx === 1
-                      ? t.auth.loginHero2Alt
-                      : idx === 2
-                        ? t.auth.loginHero3Alt
-                        : t.auth.loginHero4Alt
-                }
-                data-slide-img={idx}
-                loading="eager"
-                decoding="async"
-                onError={(e) => {
-                  const el = e.currentTarget;
-                  if (el.dataset["fallbackApplied"]) return;
-                  el.dataset["fallbackApplied"] = "1";
-                  el.src = LOGIN_SLIDE_IMAGES[0]?.src ?? _img.src;
-                }}
-                className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${idx === slide ? "scale-100 opacity-100" : "scale-105 opacity-0"}`}
-              />
-            ))}
-
-            <div className="photo-overlay-grad pointer-events-none absolute inset-0 z-[1]"></div>
-
-            <svg
-              data-login-route-lines
-              className="pointer-events-none absolute inset-0 z-[2] h-full w-full"
-              viewBox="0 0 600 600"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M38 365 C 150 320, 160 220, 285 248 S 430 320, 558 210"
-                fill="none"
-                stroke="rgba(255,255,255,0.5)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                className="login-route-flow"
-              />
-              <path
-                d="M60 250 C 175 185, 235 305, 355 265 S 475 170, 566 188"
-                fill="none"
-                stroke="rgba(16,185,129,0.45)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                className="login-route-flow"
-                style={{ animationDelay: "-1.2s" }}
-              />
-              <circle cx="38" cy="365" r="4" fill="#10b981" fillOpacity="0.9" />
-              <circle cx="285" cy="248" r="4" fill="#fbbf24" fillOpacity="0.9" />
-              <circle cx="558" cy="210" r="4" fill="#ffffff" fillOpacity="0.85" />
-            </svg>
-
-            {/* Top Bar: Floating Badge + 4 Slide Indicators */}
-            <div className="absolute inset-x-3 top-3 z-[3] flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-6 sm:flex-nowrap sm:items-center sm:gap-4">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-surface-container-lowest/95 px-3 py-2 shadow-md sm:px-4">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-primary"></span>
+            {feedbackText && (
+              <div
+                id="auth-feedback"
+                role={feedbackIsError ? "alert" : "status"}
+                className={`flex items-center justify-center gap-2 rounded-2xl border p-3.5 text-[13px] font-semibold ${
+                  feedbackIsError
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-brand-dark"
+                }`}
+              >
                 <span
-                  id="hero-slide-badge"
-                  className="font-headline text-[12px] leading-5 text-on-surface transition-opacity duration-300 sm:text-label-md"
-                  data-design-text-token="label-md"
+                  className={`material-symbols-outlined text-[18px] ${
+                    feedbackIsError ? "text-red-600" : "text-emerald-brand"
+                  }`}
+                  aria-hidden="true"
                 >
-                  {slide === 0
-                    ? t.auth.slide1Badge
-                    : slide === 1
-                      ? t.auth.slide2Badge
-                      : slide === 2
-                        ? t.auth.slide3Badge
-                        : t.auth.slide4Badge}
+                  {feedbackIsError ? "error" : "check_circle"}
                 </span>
+                <span id="auth-feedback-text">{feedbackText}</span>
               </div>
+            )}
 
-              <div
-                className="inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-surface-container-lowest/90 px-2 py-1.5 shadow-md sm:gap-1.5 sm:px-3 sm:py-2"
-                role="tablist"
-                aria-label={t.auth.slidesAriaLabel}
-                title={autoplayPaused ? t.auth.autoplayPaused : undefined}
+            {needsConfirmation && (
+              <button
+                type="button"
+                onClick={() => void handleResendConfirmation()}
+                disabled={resendLoading}
+                className="h-11 w-full rounded-full border border-gray-200 bg-white text-[14px] font-semibold text-ink transition-all hover:bg-gray-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {LOGIN_SLIDES.map((_, idx) => {
-                  const activeDot = idx === slide;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      data-slide-dot={idx}
-                      aria-pressed={activeDot}
-                      aria-label={t.auth.slideDotAriaLabel.replace("{n}", String(idx + 1))}
-                      onClick={() => goToSlide(idx)}
-                      className={`group relative flex h-9 items-center justify-center rounded-full ${activeDot ? "w-9" : "w-8"}`}
-                    >
-                      <span
-                        className={`relative block h-2 overflow-hidden rounded-full transition-all duration-300 ${
-                          activeDot
-                            ? `w-7 ${autoplayPaused ? "bg-primary" : "bg-primary/25"}`
-                            : "w-2 bg-outline-variant group-hover:bg-primary/50"
-                        }`}
-                      >
-                        {activeDot && !autoplayPaused && (
-                          <span
-                            key={slide}
-                            className="login-slide-progress absolute inset-y-0 start-0 rounded-full bg-primary"
-                            style={{ animationDuration: `${CAROUSEL_AUTOPLAY_MS}ms` }}
-                          />
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Floating logistics status cards */}
-            <div
-              className="absolute inset-x-3 top-[96px] z-[3] flex items-start justify-between gap-1.5 sm:inset-x-6 sm:gap-3"
-              aria-label={t.auth.orderStatusAriaLabel}
-            >
-              <div
-                data-login-status-card
-                className="login-float-card flex min-w-0 flex-1 items-center gap-1.5 rounded-xl bg-surface-container-lowest/90 px-2 py-2 shadow-lg backdrop-blur-sm sm:flex-col sm:items-start sm:gap-1 sm:px-3 sm:py-2.5"
-                style={{ animationDelay: "-0.4s" }}
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 sm:h-7 sm:w-7">
-                  <span className="material-symbols-outlined text-[15px] sm:text-[17px]">
-                    receipt_long
-                  </span>
-                </span>
-                <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
-                  {t.auth.statusNewOrder}
-                </span>
-              </div>
-
-              <div
-                data-login-status-card
-                className="login-float-card flex min-w-0 flex-1 items-center gap-1.5 rounded-xl bg-surface-container-lowest/90 px-2 py-2 shadow-lg backdrop-blur-sm sm:flex-col sm:items-start sm:gap-1 sm:px-3 sm:py-2.5"
-                style={{ animationDelay: "-1.7s" }}
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 sm:h-7 sm:w-7">
-                  <span className="material-symbols-outlined text-[15px] sm:text-[17px]">
-                    check_circle
-                  </span>
-                </span>
-                <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
-                  {t.auth.statusConfirmed}
-                </span>
-              </div>
-
-              <div
-                data-login-status-card
-                className="login-float-card flex min-w-0 flex-1 items-center gap-1.5 rounded-xl bg-surface-container-lowest/90 px-2 py-2 shadow-lg backdrop-blur-sm sm:flex-col sm:items-start sm:gap-1 sm:px-3 sm:py-2.5"
-                style={{ animationDelay: "-3s" }}
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 sm:h-7 sm:w-7">
-                  <span className="material-symbols-outlined text-[15px] sm:text-[17px]">
-                    local_shipping
-                  </span>
-                </span>
-                <span className="truncate font-headline text-[10px] font-medium leading-tight text-on-surface sm:text-label-sm">
-                  {t.auth.statusReadyToShip}
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom Overlay Story Card */}
-            <div className="absolute inset-x-3 bottom-3 z-[3] flex flex-col items-stretch gap-3 sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-              <div
-                className="flex max-w-lg flex-col gap-1.5 transition-opacity duration-300 sm:gap-2"
-                id="hero-slide-copy"
-              >
-                <h2
-                  id="hero-slide-title"
-                  className="font-headline text-[28px] leading-[1.2] text-on-primary sm:text-headline-lg"
-                  data-design-text-token="headline-lg"
-                >
-                  {slide === 0
-                    ? t.auth.slide1Title
-                    : slide === 1
-                      ? t.auth.slide2Title
-                      : slide === 2
-                        ? t.auth.slide3Title
-                        : t.auth.slide4Title}
-                </h2>
-                <p
-                  id="hero-slide-desc"
-                  className="font-body text-[14px] leading-6 text-primary-container sm:text-body-md"
-                  data-design-text-token="body-md"
-                >
-                  {slide === 0
-                    ? t.auth.slide1Desc
-                    : slide === 1
-                      ? t.auth.slide2Desc
-                      : slide === 2
-                        ? t.auth.slide3Desc
-                        : t.auth.slide4Desc}
-                </p>
-              </div>
-
-              <div className="flex w-fit shrink-0 items-center gap-3 self-start rounded-xl bg-surface-container-lowest p-3 shadow-xl sm:self-auto sm:p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
-                  <span className="material-symbols-outlined text-[20px]">verified</span>
-                </span>
-                <div className="flex flex-col">
-                  <span
-                    className="font-headline text-title-md tabular-nums text-on-surface"
-                    dir="ltr"
-                  >
-                    +4,200
-                  </span>
-                  <span className="font-body text-label-sm text-on-surface-variant">
-                    {t.auth.statActiveStore}
-                  </span>
-                </div>
-              </div>
-            </div>
+                {resendLoading ? "..." : t.auth.resendConfirmation}
+              </button>
+            )}
           </div>
-        </aside>
+
+          <p className="text-center text-[13px] text-ink-muted">
+            {t.auth.noAccount}{" "}
+            <Link to="/signup" className="font-semibold text-emerald-brand hover:underline">
+              {t.auth.createStoreFree}
+            </Link>
+          </p>
+        </section>
+
+        {/* Left Half: white-to-emerald animated showcase */}
+        <LoginShowcase />
       </div>
     </div>
   );

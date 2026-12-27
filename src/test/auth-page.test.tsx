@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "@/hooks/language-provider";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { LANGUAGE_STORAGE_KEY } from "@/lib/i18n";
@@ -84,143 +84,104 @@ describe("AuthPage Stitch design", () => {
   it("keeps every designed section, field, and link from the HTML", () => {
     renderAuth();
 
-    // Header
-    expect(screen.getByRole("img", { name: "COD YOU" })).toBeInTheDocument();
-    expect(screen.getAllByText("COD YOU").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: /الرئيسية/i })[0]).toHaveAttribute("href", "/");
+    // Header row: back link + mono brand label
+    expect(screen.getAllByRole("link", { name: /العودة للرئيسية/i })[0]).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(screen.getByText("COD YOU · DZ")).toBeInTheDocument();
 
-    // Main copy
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("سجّل دخولك الآن");
-    expect(
-      screen.getByText("أدر طلباتك وشحناتك مع 12 شركة توصيل جزائرية من واجهة واحدة."),
-    ).toBeInTheDocument();
+    // Logo, heading, and subtitle
+    expect(screen.getAllByRole("img", { name: "COD YOU" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("تسجيل الدخول إلى COD YOU");
+    expect(screen.getByText("أدر طلباتك وشحناتك عبر 58 ولاية في مكان واحد")).toBeInTheDocument();
 
-    // Google + divider
-    expect(screen.getByRole("button", { name: /المتابعة بـ Google/i })).toBeInTheDocument();
-    expect(screen.getByText("أو تسجيل الدخول بالبريد الإلكتروني")).toBeInTheDocument();
-
-    // Form fields
+    // Form fields (sr-only labels keep them accessible)
     const email = screen.getByLabelText("البريد الإلكتروني");
     expect(email).toHaveAttribute("type", "email");
     expect(email).toHaveAttribute("dir", "ltr");
-    expect(screen.getByText("كلمة المرور")).toBeInTheDocument();
-    expect(screen.getByText("نسيت كلمة المرور؟").closest("a")).toHaveAttribute(
-      "href",
-      "/reset-password",
-    );
-    const password = document.querySelector('input[type="password"]') as HTMLInputElement | null;
-    expect(password).not.toBeNull();
+    expect(email).toHaveAttribute("id", "login-email");
+    const password = screen.getByLabelText("كلمة المرور") as HTMLInputElement;
+    expect(password.type).toBe("password");
     expect(password).toHaveAttribute("dir", "ltr");
+    expect(password).toHaveAttribute("id", "login-password");
+    expect(document.querySelector("#eye-icon")).not.toBeNull();
 
-    // Field icons and remember-me checkbox
-    expect(document.querySelectorAll("[data-auth-input-icon]")).toHaveLength(2);
+    // Remember-me + forgot-password row
     const remember = screen.getByRole("checkbox", {
       name: "تذكرني على هذا الجهاز لمدة 30 يومًا",
     });
     expect(remember).toBeChecked();
     expect(screen.getByText("تذكرني")).toBeInTheDocument();
+    expect(screen.getByText("نسيت كلمة المرور؟").closest("a")).toHaveAttribute(
+      "href",
+      "/reset-password",
+    );
 
-    // Trust strip under the form
-    expect(screen.getByLabelText("شواهد الثقة")).toBeInTheDocument();
-    expect(screen.getByText("تشفير آمن")).toBeInTheDocument();
-    expect(screen.getByText("58 ولاية")).toBeInTheDocument();
-    expect(screen.getByText("12 شركة توصيل")).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-auth-trust-item]")).toHaveLength(3);
-
-    // Submit
-    expect(screen.getByRole("button", { name: /دخول/i })).toBeInTheDocument();
+    // Submit + divider + OAuth buttons
+    expect(screen.getByRole("button", { name: "تسجيل الدخول" })).toBeInTheDocument();
+    expect(screen.getByText("أو الدخول عبر")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Google/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Apple/ })).toBeInTheDocument();
 
     // Signup prompt
     expect(screen.getByText(/ليس لديك حساب؟/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "أنشئ متجرك مجانًا" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "أنشئ متجرك الآن" })).toHaveAttribute(
       "href",
       "/signup",
     );
 
-    // Footer
-    expect(screen.getByText(/اتصال مشفر وآمن/)).toBeInTheDocument();
-    expect(screen.getByText("COD YOU © 2026")).toBeInTheDocument();
-
-    // Carousel: 4 images, 4 dots, badge/title/desc, stat card
-    expect(
-      screen.getByRole("img", { name: "لوحة تحكم COD YOU ثلاثية الأبعاد" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "فريق تأكيد الطلبات في COD YOU" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("img", { name: "شبكة التوصيل عبر 58 ولاية جزائرية" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "حساب صافي الأرباح والتسويات" })).toBeInTheDocument();
-    for (let i = 1; i <= 4; i++) {
-      expect(screen.getByRole("button", { name: `الشريحة ${i}` })).toBeInTheDocument();
-    }
-    expect(screen.getByText("ربط فوري مع Meta CAPI و Google Sheets")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "تأكيد أسرع. مرتجعات أقل. أرباح أوضح.",
+    // Showcase: emerald backdrop, intro overlay, brand badge, collage
+    expect(document.querySelector("#emerald-backdrop")).not.toBeNull();
+    expect(document.querySelector("#logo-intro-overlay")).not.toBeNull();
+    expect(document.querySelector("#intro-title")).toHaveTextContent("COD YOU");
+    expect(document.querySelector("#intro-subtitle")).toHaveTextContent(
+      "58 Wilayas · Smart COD Platform",
     );
-    expect(
-      screen.getByText(
-        "كل ما يحتاجه التاجر الجزائري لإدارة التجارة الإلكترونية بالدفع عند الاستلام باحترافية.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText("+4,200")).toBeInTheDocument();
-    expect(screen.getByText("متجر نشط في الجزائر")).toBeInTheDocument();
+    const badge = document.querySelector("#top-brand-badge");
+    expect(badge).not.toBeNull();
+    expect(badge).toHaveTextContent("COD YOU");
+    expect(document.querySelector("#collage-stage")).not.toBeNull();
 
-    // Logistics overlays added on top of the carousel image.
-    expect(screen.getByLabelText("حالة الطلب")).toBeInTheDocument();
-    expect(screen.getByText("طلب جديد")).toBeInTheDocument();
-    expect(screen.getByText("تم التأكيد")).toBeInTheDocument();
-    expect(screen.getByText("جاهز للشحن")).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-login-status-card]")).toHaveLength(3);
-    expect(document.querySelector("[data-login-route-lines]")).not.toBeNull();
-    expect(document.querySelector('[data-slide-dot="0"] .login-slide-progress')).not.toBeNull();
+    // All 26 collage cards (kit cards) are present
+    const collage = document.querySelector("#collage-stage")!;
+    expect(collage.querySelectorAll(":scope > div > div").length).toBeGreaterThanOrEqual(26);
+
+    // Spot-check one card per column so nothing is dropped in a refactor
+    expect(screen.getByText("TikTok CAPI")).toBeInTheDocument();
+    expect(screen.getByText("WooCommerce")).toBeInTheDocument();
+    expect(screen.getByText("Zapier Webhooks")).toBeInTheDocument();
+    expect(screen.getByText("Google Ads")).toBeInTheDocument();
+    expect(screen.getAllByText("248,900 DA").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("1,420,000 DA")).toBeInTheDocument();
+    expect(screen.getByText("+34.6% Growth")).toBeInTheDocument();
+    expect(screen.getAllByText(/58 Wilayas/).length).toBeGreaterThanOrEqual(1);
   });
 
-  it("switches carousel content when a slide dot is clicked", () => {
+  it("replays the logo intro when the brand badge is clicked", () => {
     renderAuth();
-    fireEvent.click(screen.getByRole("button", { name: "الشريحة 2" }));
-    expect(screen.getByText("تأكيد الطلبات بالذكاء التلقائي")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "فريق تأكيد متكامل في واجهة واحدة.",
-    );
-  });
-
-  it("pauses carousel autoplay after a dot is clicked", () => {
-    vi.useFakeTimers();
-    try {
-      renderAuth();
-
-      act(() => {
-        vi.advanceTimersByTime(2000);
-      });
-      expect(screen.getByText("تأكيد الطلبات بالذكاء التلقائي")).toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("button", { name: "الشريحة 3" }));
-      expect(screen.getByText("تغطية 58 ولاية مع 12 شركة توصيل")).toBeInTheDocument();
-
-      act(() => {
-        vi.advanceTimersByTime(8000);
-      });
-      expect(screen.getByText("تغطية 58 ولاية مع 12 شركة توصيل")).toBeInTheDocument();
-      expect(document.querySelector('[data-slide-dot="2"] .login-slide-progress')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+    const overlay = document.querySelector("#logo-intro-overlay");
+    expect(overlay).not.toBeNull();
+    fireEvent.click(document.querySelector("#top-brand-badge")!);
+    // The intro remounts under a new key, so a fresh overlay node appears.
+    expect(document.querySelector("#logo-intro-overlay")).not.toBeNull();
+    expect(document.querySelector("#logo-intro-overlay")).not.toBe(overlay);
   });
 
   it("shows inline validation and toggles remember me", () => {
     renderAuth();
 
-    fireEvent.click(screen.getByRole("button", { name: /دخول/i }));
+    fireEvent.click(screen.getByRole("button", { name: "تسجيل الدخول" }));
 
     expect(screen.getByText("البريد الإلكتروني مطلوب")).toBeInTheDocument();
     expect(screen.getByText("كلمة المرور مطلوبة")).toBeInTheDocument();
     const email = screen.getByLabelText("البريد الإلكتروني");
     expect(email).toHaveAttribute("aria-invalid", "true");
-    expect(email).toHaveAttribute("aria-describedby", "auth-email-error");
+    expect(email).toHaveAttribute("aria-describedby", "login-email-error");
 
     fireEvent.change(email, { target: { value: "not-an-email" } });
     fireEvent.change(screen.getByLabelText("كلمة المرور"), { target: { value: "secret" } });
-    fireEvent.click(screen.getByRole("button", { name: /دخول/i }));
+    fireEvent.click(screen.getByRole("button", { name: "تسجيل الدخول" }));
 
     expect(screen.getByText("بريد إلكتروني غير صالح")).toBeInTheDocument();
     expect(screen.queryByText("كلمة المرور مطلوبة")).toBeNull();
@@ -230,6 +191,16 @@ describe("AuthPage Stitch design", () => {
     });
     fireEvent.click(remember);
     expect(remember).not.toBeChecked();
+  });
+
+  it("toggles password visibility from the eye icon", () => {
+    renderAuth();
+    const password = screen.getByLabelText("كلمة المرور") as HTMLInputElement;
+    expect(password.type).toBe("password");
+    fireEvent.click(screen.getByRole("button", { name: "إظهار كلمة المرور" }));
+    expect(password.type).toBe("text");
+    fireEvent.click(screen.getByRole("button", { name: "إخفاء كلمة المرور" }));
+    expect(password.type).toBe("password");
   });
 
   it("renders right-to-left for Arabic", () => {

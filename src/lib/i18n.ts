@@ -1492,6 +1492,8 @@ export interface TranslationBundle {
     signInFailed: string;
     sessionNotConfirmed: string;
     signingIn: string;
+    oauthRedirecting: string;
+    appleUnavailable: string;
     brandTagline: string;
     backHome: string;
     welcomeTitle: string;

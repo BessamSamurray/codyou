@@ -112,6 +112,11 @@
   --color-on-error-container: #410002;
   --color-warning: #8c5000;
   --color-on-warning: #ffffff;
+  /* Login showcase palette (Stitch login design) */
+  --color-ink: #111827;
+  --color-ink-muted: #6b7280;
+  --color-emerald-brand: #047857;
+  --color-emerald-brand-dark: #064e3b;
   --font-arabic: "IBM Plex Sans Arabic", sans-serif;
   --font-latin: "IBM Plex Sans Arabic", sans-serif;
   --font-display: "IBM Plex Sans Arabic", "Alexandria", sans-serif;
