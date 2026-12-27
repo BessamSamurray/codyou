@@ -1,0 +1,108 @@
+// COD YOU MCP server (Streamable HTTP transport, stateless JSON responses).
+// POST /functions/v1/mcp with "Authorization: Bearer <COD YOU API key>".
+// verify_jwt = false in supabase/config.toml because API keys are not Supabase JWTs.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/helpers.ts";
+import { authenticateApiKey, extractApiKey } from "../_shared/mcp/auth.ts";
+import { handleMcpRequest, parseErrorResponse } from "../_shared/mcp/protocol.ts";
+import { createMcpHandler } from "../_shared/mcp/server.ts";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+const RATE_LIMIT_PER_MINUTE = 120;
+const RATE_WINDOW_MS = 60_000;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(storeId: string): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_WINDOW_MS;
+  const recent = (rateBuckets.get(storeId) ?? []).filter((t) => t > windowStart);
+  if (recent.length >= RATE_LIMIT_PER_MINUTE) {
+    rateBuckets.set(storeId, recent);
+    return true;
+  }
+  recent.push(now);
+  rateBuckets.set(storeId, recent);
+  if (rateBuckets.size > 500) {
+    for (const [key, times] of rateBuckets) {
+      if (!times.some((t) => t > windowStart)) rateBuckets.delete(key);
+    }
+  }
+  return false;
+}
+
+function mcpCors(origin: string | undefined): Record<string, string> {
+  const headers = corsHeaders(origin, { permissive: true });
+  headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+  headers["Access-Control-Allow-Headers"] =
+    `${headers["Access-Control-Allow-Headers"]}, Accept, Mcp-Protocol-Version, Mcp-Session-Id`;
+  return headers;
+}
+
+function jsonResponse(body: unknown, status: number, headers: Record<string, string>): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers },
+  });
+}
+
+Deno.serve(async (req) => {
+  const cors = mcpCors(req.headers.get("origin") ?? undefined);
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
+  if (req.method !== "POST") {
+    return new Response(
+      JSON.stringify({
+        error: "Method not allowed. MCP is served over POST (Streamable HTTP, JSON responses).",
+      }),
+      {
+        status: 405,
+        headers: { "Content-Type": "application/json", Allow: "POST, OPTIONS", ...cors },
+      },
+    );
+  }
+
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+  const auth = await authenticateApiKey(admin, extractApiKey(req.headers));
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: auth.message }), {
+      status: auth.status,
+      headers: {
+        "Content-Type": "application/json",
+        "WWW-Authenticate": 'Bearer realm="codyou"',
+        ...cors,
+      },
+    });
+  }
+
+  if (isRateLimited(auth.storeId)) {
+    return new Response(
+      JSON.stringify({ error: "Rate limit exceeded (120 requests/minute). Retry shortly." }),
+      {
+        status: 429,
+        headers: { "Content-Type": "application/json", "Retry-After": "60", ...cors },
+      },
+    );
+  }
+
+  let payload: unknown;
+  try {
+    const raw = await req.text();
+    payload = JSON.parse(raw);
+  } catch {
+    return jsonResponse(parseErrorResponse(), 400, cors);
+  }
+
+  const handler = createMcpHandler({
+    client: admin,
+    ctx: { storeId: auth.storeId, userId: auth.userId },
+  });
+  const result = await handleMcpRequest(handler, payload);
+  if (result.status === 202) {
+    return new Response(null, { status: 202, headers: cors });
+  }
+  return jsonResponse(result.body, result.status, cors);
+});

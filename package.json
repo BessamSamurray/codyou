@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "mcp": "node scripts/mcp-local.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

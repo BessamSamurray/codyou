@@ -28,3 +28,7 @@ verify_jwt = true
 # Svix HMAC signature, timestamp tolerance and svix-id in carrier-webhook.
 [functions.carrier-webhook]
 verify_jwt = false
+
+# MCP server is authenticated with COD YOU API keys (Bearer), not Supabase JWTs.
+[functions.mcp]
+verify_jwt = false
