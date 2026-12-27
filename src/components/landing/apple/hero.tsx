@@ -295,7 +295,7 @@ export function LandingHero() {
                     <div className="anim-store-float rounded-xl bg-[#ECFDF5] border border-[#10B981]/30 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-yalidine.png"
+                          src="/images/landing/carrier-yalidine.webp"
                           alt="Yalidine"
                           className="w-8 h-8 rounded-lg object-cover"
                         />
@@ -311,7 +311,7 @@ export function LandingHero() {
                     <div className="anim-store-float-alt rounded-xl bg-[#F5F5F7] border border-outline-variant/40 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-zr-express.png"
+                          src="/images/landing/carrier-zr-express.webp"
                           alt="ZR Express"
                           className="w-8 h-8 rounded-lg object-cover"
                         />
@@ -327,7 +327,7 @@ export function LandingHero() {
                     <div className="anim-store-float rounded-xl bg-[#F5F5F7] border border-outline-variant/40 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-maystro.png"
+                          src="/images/landing/carrier-maystro.webp"
                           alt="Maystro"
                           className="w-8 h-8 rounded-lg object-cover"
                         />
@@ -465,7 +465,7 @@ export function LandingHero() {
                     <div className="anim-store-float rounded-xl bg-[#ECFDF5] border border-[#10B981]/30 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-yalidine.png"
+                          src="/images/landing/carrier-yalidine.webp"
                           alt="Yalidine"
                           className="w-9 h-9 rounded-lg object-cover"
                         />
@@ -481,7 +481,7 @@ export function LandingHero() {
                     <div className="anim-store-float-alt rounded-xl bg-[#F5F5F7] border border-outline-variant/40 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-zr-express.png"
+                          src="/images/landing/carrier-zr-express.webp"
                           alt="ZR Express"
                           className="w-9 h-9 rounded-lg object-cover"
                         />
@@ -497,7 +497,7 @@ export function LandingHero() {
                     <div className="anim-store-float-alt rounded-xl bg-[#F5F5F7] border border-outline-variant/40 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-maystro.png"
+                          src="/images/landing/carrier-maystro.webp"
                           alt="Maystro"
                           className="w-9 h-9 rounded-lg object-cover"
                         />
@@ -513,7 +513,7 @@ export function LandingHero() {
                     <div className="anim-store-float rounded-xl bg-[#F5F5F7] border border-outline-variant/40 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-noest.png"
+                          src="/images/landing/carrier-noest.webp"
                           alt="Noest"
                           className="w-9 h-9 rounded-lg object-cover"
                         />
@@ -639,7 +639,7 @@ export function LandingHero() {
                     <div className="anim-store-float rounded-xl bg-[#043927] border border-white/15 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-yalidine.png"
+                          src="/images/landing/carrier-yalidine.webp"
                           alt="Yalidine"
                           className="w-8 h-8 rounded-lg object-cover"
                         />
@@ -650,7 +650,7 @@ export function LandingHero() {
                     <div className="anim-store-float-alt rounded-xl bg-[#043927] border border-white/15 p-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src="/images/landing/carrier-zr-express.png"
+                          src="/images/landing/carrier-zr-express.webp"
                           alt="ZR Express"
                           className="w-8 h-8 rounded-lg object-cover"
                         />

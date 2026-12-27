@@ -3,11 +3,10 @@ import { useLanguage } from "@/hooks/use-language";
 import { LANDING_COPY } from "./copy";
 
 interface IntegrationsModalProps {
-  open: boolean;
   onClose: () => void;
 }
 
-export function IntegrationsModal({ open, onClose }: IntegrationsModalProps) {
+export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
   const { lang } = useLanguage();
   const {
     t1,
@@ -47,7 +46,7 @@ export function IntegrationsModal({ open, onClose }: IntegrationsModalProps) {
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`${open ? "flex" : "hidden"} fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-4`}
+      className="flex fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="integrationsModalTitle"

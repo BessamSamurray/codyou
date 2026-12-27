@@ -30,7 +30,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-yalidine.png"
+                src="/images/landing/carrier-yalidine.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Yalidine"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -43,7 +45,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-zr-express.png"
+                src="/images/landing/carrier-zr-express.webp"
+                loading="lazy"
+                decoding="async"
                 alt="ZR Express"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -56,7 +60,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-dhd.png"
+                src="/images/landing/carrier-dhd.webp"
+                loading="lazy"
+                decoding="async"
                 alt="DHD"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -69,7 +75,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-noest.png"
+                src="/images/landing/carrier-noest.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Noest"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -82,7 +90,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-maystro.png"
+                src="/images/landing/carrier-maystro.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Maystro"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -95,7 +105,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-ecotrack.png"
+                src="/images/landing/carrier-ecotrack.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Ecotrack"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -108,7 +120,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-guepex.png"
+                src="/images/landing/carrier-guepex.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Guepex"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -121,7 +135,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-procolis.png"
+                src="/images/landing/carrier-procolis.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Procolis"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -134,7 +150,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-zimou.png"
+                src="/images/landing/carrier-zimou.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Zimou Express"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -147,7 +165,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-osen.png"
+                src="/images/landing/carrier-osen.webp"
+                loading="lazy"
+                decoding="async"
                 alt="OSEN Logistic"
                 className="w-10 h-10 rounded-lg bg-white p-1 object-contain"
               />
@@ -160,7 +180,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-ecom.png"
+                src="/images/landing/carrier-ecom.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Ecom Delivery"
                 className="w-10 h-10 rounded-lg bg-white p-1 object-contain"
               />
@@ -173,7 +195,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-terminal-one.png"
+                src="/images/landing/carrier-terminal-one.webp"
+                loading="lazy"
+                decoding="async"
                 alt="Terminal One"
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -189,7 +213,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-yalidine.png"
+                src="/images/landing/carrier-yalidine.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -203,7 +229,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-zr-express.png"
+                src="/images/landing/carrier-zr-express.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -217,7 +245,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-dhd.png"
+                src="/images/landing/carrier-dhd.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -231,7 +261,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-noest.png"
+                src="/images/landing/carrier-noest.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -245,7 +277,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-maystro.png"
+                src="/images/landing/carrier-maystro.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -259,7 +293,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-ecotrack.png"
+                src="/images/landing/carrier-ecotrack.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -273,7 +309,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-guepex.png"
+                src="/images/landing/carrier-guepex.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -287,7 +325,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-procolis.png"
+                src="/images/landing/carrier-procolis.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -301,7 +341,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-zimou.png"
+                src="/images/landing/carrier-zimou.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />
@@ -315,7 +357,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-osen.png"
+                src="/images/landing/carrier-osen.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg bg-white p-1 object-contain"
               />
@@ -329,7 +373,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-ecom.png"
+                src="/images/landing/carrier-ecom.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg bg-white p-1 object-contain"
               />
@@ -343,7 +389,9 @@ export function LandingCarriers() {
               className="cursor-pointer rounded-2xl bg-[#065F46] hover:bg-[#047857] border border-white/15 hover:border-[#6EE7B7]/60 px-5 py-3 flex items-center gap-3.5 transition-colors"
             >
               <img
-                src="/images/landing/carrier-terminal-one.png"
+                src="/images/landing/carrier-terminal-one.webp"
+                loading="lazy"
+                decoding="async"
                 alt=""
                 className="w-10 h-10 rounded-lg object-cover"
               />

@@ -73,7 +73,7 @@ export function LandingMetrics() {
       className="bg-[#064E3B] text-white py-16 px-6 relative overflow-hidden"
     >
       <div
-        className="anim-glow-drift pointer-events-none absolute top-1/2 left-1/2 w-[720px] h-[320px] rounded-full bg-[#10B981]/25 blur-[90px]"
+        className="anim-glow-drift metrics-glow pointer-events-none absolute top-1/2 left-1/2 w-[720px] h-[320px] rounded-full"
         aria-hidden="true"
       />
       <div className="max-w-[1024px] mx-auto flex flex-col items-center text-center gap-10 relative z-10">

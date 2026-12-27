@@ -2,24 +2,32 @@ import { useLanguage } from "@/hooks/use-language";
 import { LANDING_COPY } from "./copy";
 
 export function LandingConnectedTools() {
-  const { lang } = useLanguage();
+  const { lang, dir } = useLanguage();
+  const {
+    t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12,
+    t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24,
+  } = LANDING_COPY[lang].connectedTools;
   return (
     <section
       id="connected-tools"
-      dir="ltr"
+      dir={dir}
       className="bg-[#fafcfa] text-[#191c19] py-20 px-6 border-t border-black/[0.04]"
-      style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
+      style={
+        lang === "ar"
+          ? undefined
+          : { fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }
+      }
     >
       <div className="w-full max-w-[1160px] mx-auto">
         <div className="max-w-2xl mb-10">
           <p className="text-[13px] font-bold tracking-wide text-[#2c6e49] mb-2.5">
-            Connected tools
+            {t1}
           </p>
           <h2 className="text-[34px] leading-[1.18] font-bold tracking-[-0.025em] text-[#191c19] mb-3">
-            Three ways to put your store to work with COD YOU
+            {t2}
           </h2>
           <p className="text-[16px] leading-[1.6] text-[#404942]">
-            Same platform, same dashboard. Choose what to connect and skip the manual work.
+            {t3}
           </p>
         </div>
         <div className="grid grid-cols-3 gap-6 items-stretch">
@@ -27,11 +35,11 @@ export function LandingConnectedTools() {
             <div className="preview-panel aspect-[4/3] rounded-[12px] border border-[#dbe5db]/60 p-4 flex flex-col justify-between relative overflow-hidden">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[14px] font-bold text-[#191c19] leading-snug pt-0.5">
-                  A new order from your store
+                  {t4}
                 </span>
                 <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-[#dbe5db] px-2.5 py-1 text-[12px] font-semibold text-[#191c19] shadow-[0_1px_2px_rgba(25,28,25,0.04)]">
                   <span className="ct-pulse-dot w-2 h-2 rounded-full bg-[#52b788]"></span>
-                  Recommended
+                  {t5}
                 </span>
               </div>
               <div className="flex flex-col gap-2.5 my-auto py-2">
@@ -79,19 +87,19 @@ export function LandingConnectedTools() {
                     </div>
                     <div className="min-w-0">
                       <div className="text-[14px] font-bold text-[#191c19] leading-tight truncate">
-                        Leather bag
+                        {t6}
                       </div>
                       <div className="font-mono-code text-[12px] font-medium text-[#6b7280] mt-0.5">
-                        #CY-1042
+                        <bdi dir="ltr">#CY-1042</bdi>
                       </div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <span className="text-[14px] font-bold text-[#191c19] leading-tight">
-                      4 500 DA
+                      {t7}
                     </span>
                     <span className="inline-flex items-center rounded-full bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 text-[11px] font-semibold">
-                      New
+                      {t8}
                     </span>
                   </div>
                 </div>
@@ -110,7 +118,7 @@ export function LandingConnectedTools() {
                     <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
                     <path d="m9 15 2 2 4-4"></path>
                   </svg>
-                  Landed in COD YOU
+                  {t9}
                 </span>
               </div>
             </div>
@@ -119,11 +127,10 @@ export function LandingConnectedTools() {
                 Shopify · WooCommerce
               </span>
               <h3 className="text-[18px] leading-[1.32] font-bold text-[#191c19] tracking-[-0.015em] mb-2">
-                Connect your store, orders land on their own
+                {t10}
               </h3>
               <p className="text-[14px] leading-[1.6] text-[#404942]">
-                Connect Shopify, WooCommerce or the API, and every new order drops straight into
-                your COD YOU order list — no manual entry.
+                {t11}
               </p>
             </div>
           </article>
@@ -142,7 +149,7 @@ export function LandingConnectedTools() {
                   >
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
-                  Confirmed
+                  {t12}
                 </span>
               </div>
               <div className="rounded-[12px] bg-white border border-[#dbe5db] px-3 py-2.5 shadow-[0_4px_12px_-4px_rgba(25,28,25,0.06)] flex items-center gap-3">
@@ -162,7 +169,7 @@ export function LandingConnectedTools() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-bold text-[#191c19] leading-tight mb-1.5">
-                    Confirmation call
+                    {t13}
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-[#eef4ef] overflow-hidden">
                     <div className="ct-progress h-full rounded-full bg-[#52b788]"></div>
@@ -199,17 +206,17 @@ export function LandingConnectedTools() {
                       <circle cx="5.5" cy="18.5" r="2.5"></circle>
                       <circle cx="18.5" cy="18.5" r="2.5"></circle>
                     </svg>
-                    <span>Shipping label</span>
+                    <span>{t14}</span>
                   </div>
                   <span className="rounded-full bg-[#2c6e49] text-white px-2.5 py-0.5 text-[12px] font-semibold">
                     Yalidine
                   </span>
                 </div>
                 <div
-                  className="relative overflow-hidden rounded-[8px] bg-[#f3f5f3] px-3 py-2 flex items-center justify-center gap-[3px]"
+                  className="ct-barcode-box relative overflow-hidden rounded-[8px] bg-[#f3f5f3] px-3 py-2 flex items-center justify-center gap-[3px]"
                   aria-hidden="true"
                 >
-                  <span className="ct-barcode-scan absolute inset-y-0 w-3 -translate-x-1/2 bg-linear-to-r from-transparent via-[#10b981] to-transparent shadow-[0_0_14px_3px_rgba(16,185,129,0.55)]"></span>
+                  <span className="ct-barcode-scan absolute inset-y-0 w-3 bg-linear-to-r from-transparent via-[#10b981] to-transparent shadow-[0_0_14px_3px_rgba(16,185,129,0.55)]"></span>
                   <span className="w-[2px] h-6 bg-[#191c19]"></span>
                   <span className="w-[1px] h-6 bg-[#191c19]"></span>
                   <span className="w-[3px] h-6 bg-[#191c19]"></span>
@@ -251,9 +258,9 @@ export function LandingConnectedTools() {
                       <path d="M4 9v11h16V9"></path>
                       <path d="M9 20v-6h6v6"></path>
                     </svg>
-                    Algiers stop desk
+                    {t15}
                   </span>
-                  <span className="text-[13px] font-bold text-[#191c19]">4 500 DA</span>
+                  <span className="text-[13px] font-bold text-[#191c19]">{t7}</span>
                 </div>
               </div>
             </div>
@@ -262,24 +269,23 @@ export function LandingConnectedTools() {
                 Yalidine · ZR Express · DHD
               </span>
               <h3 className="text-[18px] leading-[1.32] font-bold text-[#191c19] tracking-[-0.015em] mb-2">
-                Confirm the order and hand it to the carrier in one tap
+                {t16}
               </h3>
               <p className="text-[14px] leading-[1.6] text-[#404942] mb-4">
-                Delivery fees are quoted automatically from your carrier account, pick a stop desk
-                or home delivery, and print the label right away.
+                {t17}
               </p>
               <div className="mt-auto flex items-center gap-5 text-[13px] font-semibold">
                 <a
                   href="#carriers"
                   className="text-[#2c6e49] hover:text-[#191c19] transition-colors"
                 >
-                  See the carriers →
+                  {t18}
                 </a>
                 <a
                   href="#workflow"
                   className="text-[#2c6e49] hover:text-[#191c19] transition-colors"
                 >
-                  How it works →
+                  {t19}
                 </a>
               </div>
             </div>
@@ -320,11 +326,11 @@ export function LandingConnectedTools() {
                 </div>
                 <div className="ct-row-flash px-3 py-2.5 flex items-center justify-between gap-2">
                   <span className="font-mono-code text-[12px] font-medium text-[#404942]">
-                    #CY-1042
+                    <bdi dir="ltr">#CY-1042</bdi>
                   </span>
-                  <span className="text-[13px] font-bold text-[#191c19]">4 500 DA</span>
+                  <span className="text-[13px] font-bold text-[#191c19]">{t7}</span>
                   <span className="inline-flex items-center rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] px-2 py-0.5 text-[11px] font-semibold">
-                    Confirmed
+                    {t12}
                   </span>
                 </div>
               </div>
@@ -341,7 +347,7 @@ export function LandingConnectedTools() {
                   >
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                   </svg>
-                  <span>Your order is confirmed</span>
+                  <span>{t20}</span>
                 </div>
                 <div className="flex items-center justify-start">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#bfffda] text-[#002113] px-3 py-1.5 text-[12px] font-semibold shadow-[0_1px_2px_rgba(0,33,19,0.06)]">
@@ -359,7 +365,7 @@ export function LandingConnectedTools() {
                       <path d="M3 22v-6h6"></path>
                       <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
                     </svg>
-                    Synced
+                    {t21}
                   </span>
                 </div>
               </div>
@@ -369,18 +375,17 @@ export function LandingConnectedTools() {
                 Sheets · WhatsApp · Meta Pixel
               </span>
               <h3 className="text-[18px] leading-[1.32] font-bold text-[#191c19] tracking-[-0.015em] mb-2">
-                Sync the apps you already use every day
+                {t22}
               </h3>
               <p className="text-[14px] leading-[1.6] text-[#404942] mb-4">
-                Push orders to Google Sheets or Airtable, send WhatsApp and Telegram confirmations,
-                and fire Meta and TikTok Pixel events automatically.
+                {t23}
               </p>
               <div className="mt-auto text-[13px] font-semibold">
                 <a
                   href="#pricing"
                   className="text-[#2c6e49] hover:text-[#191c19] transition-colors"
                 >
-                  Try COD YOU free →
+                  {t24}
                 </a>
               </div>
             </div>

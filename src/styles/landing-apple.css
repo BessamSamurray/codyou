@@ -261,27 +261,37 @@ html[dir="ltr"] .landing-apple .dir-flip {
 }
 
 .hero-slide {
+  visibility: hidden;
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity, filter;
+    filter 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.65s;
+  will-change: transform, opacity;
+}
+
+.hero-slide:not(.is-active) * {
+  animation-play-state: paused !important;
 }
 
 .hero-slide.is-active {
+  visibility: visible;
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1) rotateY(0deg);
   filter: blur(0px);
   z-index: 10;
   pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .hero-slide.is-exiting {
+  visibility: visible;
   opacity: 0;
   transform: translate3d(42px, 0, -60px) scale(0.94) rotateY(-4deg);
   filter: blur(6px);
   z-index: 5;
   pointer-events: none;
+  transition-delay: 0s;
 }
 
 .hero-slide.is-waiting {
@@ -360,6 +370,15 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   animation: glow-drift 5.5s ease-in-out infinite;
 }
 
+.metrics-glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(16, 185, 129, 0.26) 0%,
+    rgba(16, 185, 129, 0.12) 45%,
+    rgba(16, 185, 129, 0) 100%
+  );
+}
+
 .bento-card {
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
@@ -409,12 +428,20 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   100% {
     transform: translateY(-3px);
     opacity: 0.65;
-    background-color: rgba(255, 255, 255, 0.9);
   }
   50% {
     transform: translateY(5px);
     opacity: 1;
-    background-color: #bfffda;
+  }
+}
+
+@keyframes ctDropArrowBg {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
@@ -422,8 +449,7 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   0%,
   100% {
     transform: translateY(0px) scale(1);
-    border-color: #dbe5db;
-    box-shadow: 0 4px 12px -4px rgba(25, 28, 25, 0.07);
+    opacity: 1;
   }
   22% {
     transform: translateY(-10px) scale(0.97);
@@ -432,32 +458,43 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   48%,
   80% {
     transform: translateY(0px) scale(1.02);
-    border-color: #52b788;
-    box-shadow: 0 12px 24px -6px rgba(44, 110, 73, 0.24);
+    opacity: 1;
+  }
+}
+
+@keyframes ctOrderGlow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  48%,
+  80% {
     opacity: 1;
   }
 }
 
 @keyframes ctProgress {
   0% {
-    width: 12%;
+    transform: scaleX(0.12);
   }
   55%,
   82% {
-    width: 96%;
+    transform: scaleX(0.96);
   }
   100% {
-    width: 12%;
+    transform: scaleX(0.12);
   }
 }
 
 @keyframes ctHeadsetPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.6);
+  0% {
+    transform: scale(1);
+    opacity: 1;
   }
-  60% {
-    box-shadow: 0 0 0 8px rgba(82, 183, 136, 0);
+  60%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
   }
 }
 
@@ -484,11 +521,11 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
 @keyframes ctBarcodeScan {
   0%,
   100% {
-    left: 6%;
+    transform: translateX(calc(-50% + 6cqw));
     opacity: 0.85;
   }
   50% {
-    left: 88%;
+    transform: translateX(calc(-50% + 88cqw));
     opacity: 1;
   }
 }
@@ -506,30 +543,34 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   0%,
   100% {
     transform: translateY(0px) scale(1);
-    border-color: #dbe5db;
-    background-color: #ffffff;
   }
   25% {
     transform: translateY(-6px) scale(1.05);
-    border-color: #2c6e49;
-    background-color: #eefaf3;
-    box-shadow: 0 6px 14px -4px rgba(44, 110, 73, 0.22);
   }
   50% {
     transform: translateY(0px) scale(1);
-    border-color: #dbe5db;
-    background-color: #ffffff;
+  }
+}
+
+@keyframes ctChipGlow {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
   }
 }
 
 @keyframes ctRowFlash {
   0%,
   100% {
-    background-color: #ffffff;
+    opacity: 0;
   }
   45%,
   68% {
-    background-color: #eefaf3;
+    opacity: 1;
   }
 }
 
@@ -543,10 +584,21 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   80% {
     transform: translateY(0px) scale(1.03);
     opacity: 1;
-    box-shadow: 0 8px 18px -4px rgba(44, 110, 73, 0.28);
   }
   100% {
     transform: translateY(5px) scale(0.96);
+    opacity: 1;
+  }
+}
+
+@keyframes ctChatGlow {
+  0%,
+  15%,
+  100% {
+    opacity: 0;
+  }
+  38%,
+  80% {
     opacity: 1;
   }
 }
@@ -572,26 +624,74 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
 }
 
 .ct-drop-arrow {
+  position: relative;
+  isolation: isolate;
   animation: ctDropArrow 1.5s ease-in-out infinite;
 }
 
+.ct-drop-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: #bfffda;
+  opacity: 0;
+  animation: ctDropArrowBg 1.5s ease-in-out infinite;
+}
+
 .ct-order-land {
+  position: relative;
   animation: ctOrderLand 3.2s ease-in-out infinite;
 }
 
+.ct-order-land::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid #52b788;
+  box-shadow: 0 12px 24px -6px rgba(44, 110, 73, 0.24);
+  opacity: 0;
+  animation: ctOrderGlow 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .ct-progress {
+  width: 100%;
+  transform-origin: left center;
   animation: ctProgress 2.8s ease-in-out infinite;
 }
 
+[dir="rtl"] .ct-progress {
+  transform-origin: right center;
+}
+
 .ct-headset-pulse {
+  position: relative;
+}
+
+.ct-headset-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(82, 183, 136, 0.6);
+  opacity: 0;
   animation: ctHeadsetPulse 2s ease-out infinite;
+  pointer-events: none;
 }
 
 .ct-phone-ring {
   animation: ctPhoneRing 2.2s ease-in-out infinite;
 }
 
+.ct-barcode-box {
+  container-type: inline-size;
+}
+
 .ct-barcode-scan {
+  left: 0;
   animation: ctBarcodeScan 2.2s ease-in-out infinite;
 }
 
@@ -600,15 +700,58 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
 }
 
 .ct-chip-wave {
+  position: relative;
+  isolation: isolate;
   animation: ctChipWave 2.6s ease-in-out infinite;
 }
 
+.ct-chip-wave::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid #2c6e49;
+  background: #eefaf3;
+  box-shadow: 0 6px 14px -4px rgba(44, 110, 73, 0.22);
+  opacity: 0;
+  animation: ctChipGlow 2.6s ease-in-out infinite;
+  animation-delay: inherit;
+  pointer-events: none;
+}
+
 .ct-row-flash {
+  position: relative;
+  isolation: isolate;
+}
+
+.ct-row-flash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #eefaf3;
+  opacity: 0;
   animation: ctRowFlash 2.6s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .ct-chat-pop {
+  position: relative;
+  isolation: isolate;
   animation: ctChatPop 2.8s ease-in-out infinite;
+}
+
+.ct-chat-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 8px 18px -4px rgba(44, 110, 73, 0.28);
+  opacity: 0;
+  animation: ctChatGlow 2.8s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .ct-pulse-dot {
@@ -660,6 +803,24 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   offset-rotate: 0deg;
   animation: dzParcelTravel var(--dur, 3.2s) linear infinite;
   animation-delay: var(--delay, 0s);
+}
+
+@keyframes dzPinPulse {
+  0%,
+  100% {
+    transform: scale(0.6667);
+    opacity: var(--pin-op-from, 0.18);
+  }
+  50% {
+    transform: scale(1.3333);
+    opacity: var(--pin-op-to, 0.18);
+  }
+}
+
+.dz-pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dzPinPulse var(--pin-dur, 2.2s) linear infinite;
 }
 
 .landing-apple .wilaya-map-pin.is-active > g > rect {

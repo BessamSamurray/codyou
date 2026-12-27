@@ -150,13 +150,6 @@ export function LandingWilayaMap() {
                     floodOpacity="0.16"
                   ></feDropShadow>
                 </filter>
-                <filter id="parcelGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
-                  <feMerge>
-                    <feMergeNode in="blur"></feMergeNode>
-                    <feMergeNode in="SourceGraphic"></feMergeNode>
-                  </feMerge>
-                </filter>
               </defs>
               <rect width="680" height="460" fill="url(#appleMapDots)"></rect>
               <ellipse cx="340" cy="215" rx="220" ry="155" fill="#10B981" opacity="0.08"></ellipse>
@@ -428,7 +421,6 @@ export function LandingWilayaMap() {
                 </text>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -438,6 +430,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -456,7 +450,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -466,10 +459,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -479,6 +473,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -497,7 +493,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -507,10 +502,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#059669" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -520,6 +516,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -538,7 +536,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -548,10 +545,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -561,6 +559,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -579,7 +579,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -589,10 +588,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#047857" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -602,6 +602,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -620,7 +622,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -630,10 +631,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -643,10 +645,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -656,6 +659,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6"
                   y="-6"
@@ -668,7 +673,6 @@ export function LandingWilayaMap() {
                 ></rect>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -678,6 +682,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -696,7 +702,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -706,6 +711,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -724,7 +731,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -734,10 +740,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -747,6 +754,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -765,7 +774,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -775,10 +783,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#059669" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -788,10 +797,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -801,6 +811,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -819,7 +831,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -829,10 +840,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -842,10 +854,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#047857" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel"
                 style={
                   {
@@ -855,6 +868,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
+                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -873,7 +888,6 @@ export function LandingWilayaMap() {
                 ></path>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -883,10 +897,11 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
-                filter="url(#parcelGlow)"
                 className="dz-parcel-dot"
                 style={
                   {
@@ -896,6 +911,8 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
+                <circle r="10" fill="#059669" opacity="0.12"></circle>
+                <circle r="7" fill="#059669" opacity="0.18"></circle>
                 <circle r="4.5" fill="#059669" stroke="#FFFFFF" strokeWidth="1.5"></circle>
               </g>
               <g
@@ -904,20 +921,7 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("algiers")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "algiers" ? " is-active" : ""}`}
               >
-                <circle r="15" fill="#10B981" opacity="0.22">
-                  <animate
-                    attributeName="r"
-                    values="10;20;10"
-                    dur="2.2s"
-                    repeatCount="indefinite"
-                  ></animate>
-                  <animate
-                    attributeName="opacity"
-                    values="0.35;0.05;0.35"
-                    dur="2.2s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </circle>
+                <circle r="15" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.2s", "--pin-op-from": "0.35", "--pin-op-to": "0.05" } as CSSProperties}></circle>
                 <circle r="7.5" fill="#047857" stroke="#FFFFFF" strokeWidth="2.5"></circle>
                 <g transform="translate(0, -18)">
                   <rect x="-36" y="-12" width="72" height="20" rx="10" fill="#064E3B"></rect>
@@ -939,14 +943,7 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("oran")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "oran" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" opacity="0.18">
-                  <animate
-                    attributeName="r"
-                    values="8;16;8"
-                    dur="2.6s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </circle>
+                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.6s" } as CSSProperties}></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(-44, -2)">
                   <rect
@@ -977,14 +974,7 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("constantine")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "constantine" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" opacity="0.18">
-                  <animate
-                    attributeName="r"
-                    values="8;16;8"
-                    dur="2.4s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </circle>
+                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.4s" } as CSSProperties}></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(48, -2)">
                   <rect
@@ -1015,14 +1005,7 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("ouargla")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "ouargla" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" opacity="0.18">
-                  <animate
-                    attributeName="r"
-                    values="8;16;8"
-                    dur="2.8s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </circle>
+                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.8s" } as CSSProperties}></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(44, 0)">
                   <rect
@@ -1053,14 +1036,7 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("tamanrasset")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "tamanrasset" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" opacity="0.18">
-                  <animate
-                    attributeName="r"
-                    values="8;16;8"
-                    dur="3s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </circle>
+                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "3s" } as CSSProperties}></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(48, 0)">
                   <rect
@@ -1086,7 +1062,7 @@ export function LandingWilayaMap() {
                 </g>
               </g>
             </svg>
-            <div className="absolute top-4 right-4 rounded-full bg-white/95 backdrop-blur-md border border-[#10B981]/25 px-3.5 py-1.5 shadow-sm flex items-center gap-2">
+            <div className="absolute top-4 right-4 rounded-full bg-white/95 border border-[#10B981]/25 px-3.5 py-1.5 shadow-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
               <span className="text-[12px] font-bold text-on-surface">{copy.t30}</span>
             </div>

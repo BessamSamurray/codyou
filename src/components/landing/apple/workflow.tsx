@@ -102,7 +102,9 @@ export function LandingWorkflow() {
           <article className="rounded-3xl bg-surface-container-low p-6 flex flex-col gap-5">
             <div className="rounded-2xl overflow-hidden bg-surface h-44">
               <img
-                src="/images/landing/workflow-step-2.png"
+                src="/images/landing/workflow-step-2.webp"
+                loading="lazy"
+                decoding="async"
                 alt={t6}
                 className="w-full h-full object-cover"
               />
@@ -116,7 +118,9 @@ export function LandingWorkflow() {
           <article className="rounded-3xl bg-surface-container-low p-6 flex flex-col gap-5">
             <div className="rounded-2xl overflow-hidden bg-surface h-44">
               <img
-                src="/images/landing/workflow-step-3.png"
+                src="/images/landing/workflow-step-3.webp"
+                loading="lazy"
+                decoding="async"
                 alt={t8}
                 className="w-full h-full object-cover"
               />

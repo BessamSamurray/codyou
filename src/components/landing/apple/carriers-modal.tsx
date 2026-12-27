@@ -3,12 +3,11 @@ import { useLanguage } from "@/hooks/use-language";
 import { LANDING_COPY } from "./copy";
 
 interface CarriersModalProps {
-  open: boolean;
   focusCarrier: string;
   onClose: () => void;
 }
 
-export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProps) {
+export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
   const { lang } = useLanguage();
   const {
     t1,
@@ -48,7 +47,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`${open ? "flex" : "hidden"} fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-4`}
+      className="flex fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="carriersModalTitle"
@@ -96,7 +95,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-yalidine.png"
+                  src="/images/landing/carrier-yalidine.webp"
                   alt="Yalidine"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -125,7 +124,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-zr-express.png"
+                  src="/images/landing/carrier-zr-express.webp"
                   alt="ZR Express"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -154,7 +153,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-dhd.png"
+                  src="/images/landing/carrier-dhd.webp"
                   alt="DHD"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -183,7 +182,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-noest.png"
+                  src="/images/landing/carrier-noest.webp"
                   alt="Noest"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -212,7 +211,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-maystro.png"
+                  src="/images/landing/carrier-maystro.webp"
                   alt="Maystro"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -241,7 +240,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-ecotrack.png"
+                  src="/images/landing/carrier-ecotrack.webp"
                   alt="Ecotrack"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -268,7 +267,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-guepex.png"
+                  src="/images/landing/carrier-guepex.webp"
                   alt="Guepex"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -295,7 +294,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-procolis.png"
+                  src="/images/landing/carrier-procolis.webp"
                   alt="Procolis"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -322,7 +321,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-zimou.png"
+                  src="/images/landing/carrier-zimou.webp"
                   alt="Zimou Express"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
@@ -352,7 +351,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
               <div className="flex items-start justify-between gap-2">
                 <div className="w-12 h-12 rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-black/10 shrink-0 flex items-center justify-center">
                   <img
-                    src="/images/landing/carrier-osen.png"
+                    src="/images/landing/carrier-osen.webp"
                     alt="OSEN Logistic"
                     className="w-full h-full object-contain"
                   />
@@ -383,7 +382,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
               <div className="flex items-start justify-between gap-2">
                 <div className="w-12 h-12 rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-black/10 shrink-0 flex items-center justify-center">
                   <img
-                    src="/images/landing/carrier-ecom.png"
+                    src="/images/landing/carrier-ecom.webp"
                     alt="Ecom Delivery"
                     className="w-full h-full object-contain"
                   />
@@ -413,7 +412,7 @@ export function CarriersModal({ open, focusCarrier, onClose }: CarriersModalProp
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <img
-                  src="/images/landing/carrier-terminal-one.png"
+                  src="/images/landing/carrier-terminal-one.webp"
                   alt="Terminal One Delivery"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />

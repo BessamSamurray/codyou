@@ -173,22 +173,30 @@ export function LandingFeatures() {
             <div className="flex items-center justify-between rounded-xl bg-[#F5F5F7] group-hover:bg-[#ECFDF5] transition-colors px-3 py-2">
               <div className="flex items-center -space-x-2 space-x-reverse">
                 <img
-                  src="/images/landing/carrier-yalidine.png"
+                  src="/images/landing/carrier-yalidine.webp"
+                  loading="lazy"
+                  decoding="async"
                   alt="Yalidine"
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
                 <img
-                  src="/images/landing/carrier-zr-express.png"
+                  src="/images/landing/carrier-zr-express.webp"
+                  loading="lazy"
+                  decoding="async"
                   alt="ZR Express"
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
                 <img
-                  src="/images/landing/carrier-maystro.png"
+                  src="/images/landing/carrier-maystro.webp"
+                  loading="lazy"
+                  decoding="async"
                   alt="Maystro"
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
                 <img
-                  src="/images/landing/carrier-noest.png"
+                  src="/images/landing/carrier-noest.webp"
+                  loading="lazy"
+                  decoding="async"
                   alt="Noest"
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />

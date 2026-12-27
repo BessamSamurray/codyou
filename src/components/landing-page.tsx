@@ -119,12 +119,10 @@ export function LandingPage() {
         </main>
         <LandingFooter />
       </div>
-      <CarriersModal
-        open={carriersModal !== null}
-        focusCarrier={carriersModal?.focusCarrier ?? ""}
-        onClose={closeModals}
-      />
-      <IntegrationsModal open={integrationsOpen} onClose={closeModals} />
+      {carriersModal !== null && (
+        <CarriersModal focusCarrier={carriersModal.focusCarrier} onClose={closeModals} />
+      )}
+      {integrationsOpen && <IntegrationsModal onClose={closeModals} />}
     </div>
   );
 }

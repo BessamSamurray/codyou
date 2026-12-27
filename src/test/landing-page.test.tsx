@@ -109,7 +109,8 @@ describe("LandingPage Stitch design", () => {
     }
 
     const tools = byId("connected-tools");
-    expect(tools).toHaveAttribute("dir", "ltr");
+    expect(tools).toHaveAttribute("dir", "rtl");
+    expect(within(tools).getByRole("heading", { level: 2, name: copy.connectedTools.t2 })).toBeInTheDocument();
     expect(tools.querySelectorAll("article")).toHaveLength(3);
     expect(tools.querySelector('a[href="#carriers"]')).not.toBeNull();
     expect(tools.querySelector('a[href="#workflow"]')).not.toBeNull();
@@ -262,15 +263,14 @@ describe("LandingPage Stitch design", () => {
 
   it("opens the carrier and integration modals from cards and closes them", () => {
     renderLanding();
-    const carriersModal = byId("carriersModal");
-    const integrationsModal = byId("integrationsModal");
-    expect(carriersModal.className).toContain("hidden");
-    expect(integrationsModal.className).toContain("hidden");
+    expect(document.getElementById("carriersModal")).toBeNull();
+    expect(document.getElementById("integrationsModal")).toBeNull();
+    expect(document.querySelectorAll("[data-carrier-card]")).toHaveLength(0);
 
     fireEvent.click(
       document.querySelector('#carriers [data-open-carriers][data-carrier-id="yalidine"]')!,
     );
-    expect(carriersModal.className).toContain("flex");
+    const carriersModal = byId("carriersModal");
     expect(carriersModal.querySelectorAll("[data-carrier-card]")).toHaveLength(12);
     expect(carriersModal.querySelector('[data-carrier-card="yalidine"]')!.className).toContain(
       "ring-2",
@@ -281,62 +281,65 @@ describe("LandingPage Stitch design", () => {
     expect(document.body.style.overflow).toBe("hidden");
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(carriersModal.className).toContain("hidden");
+    expect(document.getElementById("carriersModal")).toBeNull();
     expect(document.body.style.overflow).toBe("");
 
     const bentoCarriers = document.querySelector('#features [role="button"][data-open-carriers]')!;
     fireEvent.keyDown(bentoCarriers, { key: "Enter" });
-    expect(carriersModal.className).toContain("flex");
-    expect(carriersModal.querySelectorAll(".ring-2")).toHaveLength(0);
-    fireEvent.mouseDown(carriersModal);
-    expect(carriersModal.className).toContain("hidden");
+    expect(byId("carriersModal").querySelectorAll(".ring-2")).toHaveLength(0);
+    fireEvent.mouseDown(byId("carriersModal"));
+    expect(document.getElementById("carriersModal")).toBeNull();
 
     fireEvent.click(
       document.querySelector("#carriers button[data-open-carriers]:not([data-carrier-id])")!,
     );
-    expect(carriersModal.className).toContain("flex");
     fireEvent.click(byId("closeCarriersModal"));
-    expect(carriersModal.className).toContain("hidden");
+    expect(document.getElementById("carriersModal")).toBeNull();
 
+    expect(document.getElementById("integrationsModal")).toBeNull();
     const bentoIntegrations = document.querySelector(
       '#features [role="button"][data-open-integrations]',
     )!;
     fireEvent.click(bentoIntegrations);
-    expect(integrationsModal.className).toContain("flex");
-    expect(integrationsModal.querySelectorAll("img")).toHaveLength(12);
+    expect(byId("integrationsModal").querySelectorAll("img")).toHaveLength(12);
     expect(document.body.style.overflow).toBe("hidden");
     fireEvent.click(byId("closeIntegrationsModalFooter"));
-    expect(integrationsModal.className).toContain("hidden");
+    expect(document.getElementById("integrationsModal")).toBeNull();
     expect(document.body.style.overflow).toBe("");
 
     fireEvent.keyDown(bentoIntegrations, { key: " " });
-    expect(integrationsModal.className).toContain("flex");
+    expect(byId("integrationsModal")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(integrationsModal.className).toContain("hidden");
+    expect(document.getElementById("integrationsModal")).toBeNull();
   });
 
   it("uses only design assets that exist in public", () => {
     renderLanding();
-    const sources = Array.from(document.querySelectorAll("img"))
-      .map((image) => image.getAttribute("src"))
-      .filter((src): src is string => Boolean(src));
-    const unique = [...new Set(sources)];
+    const collect = () =>
+      Array.from(document.querySelectorAll("img"))
+        .map((image) => image.getAttribute("src"))
+        .filter((src): src is string => Boolean(src));
 
-    expect(unique).toHaveLength(27);
-    for (const src of unique) {
-      expect(src.startsWith("/images/landing/")).toBe(true);
-      expect(existsSync(resolve(process.cwd(), "public", src.replace(/^\//, "")))).toBe(true);
-    }
-    expect(unique).toEqual(
+    const initial = [...new Set(collect())];
+    expect(initial).toHaveLength(19);
+    expect(initial).toEqual(
       expect.arrayContaining([
         "/images/landing/logo.svg",
         "/images/landing/shopify.svg",
-        "/images/landing/zapier.svg",
-        "/images/landing/carrier-yalidine.png",
-        "/images/landing/workflow-step-2.png",
-        "/images/landing/workflow-step-3.png",
+        "/images/landing/carrier-yalidine.webp",
+        "/images/landing/workflow-step-2.webp",
+        "/images/landing/workflow-step-3.webp",
       ]),
     );
+
+    fireEvent.click(document.querySelector('#features [role="button"][data-open-integrations]')!);
+    const all = [...new Set(collect())];
+    expect(all).toHaveLength(27);
+    expect(all).toEqual(expect.arrayContaining(["/images/landing/zapier.svg"]));
+    for (const src of all) {
+      expect(src.startsWith("/images/landing/")).toBe(true);
+      expect(existsSync(resolve(process.cwd(), "public", src.replace(/^\//, "")))).toBe(true);
+    }
   });
 
   it.each([
@@ -350,6 +353,12 @@ describe("LandingPage Stitch design", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.hero.t2);
     expect(screen.getByText(copy.pricing.t2)).toBeInTheDocument();
     expect(byId("hubCardTitle")).toHaveTextContent(copy.map.t31);
+    const tools = byId("connected-tools");
+    expect(tools).toHaveAttribute("dir", dir);
+    expect(within(tools).getByRole("heading", { level: 2, name: copy.connectedTools.t2 })).toBeInTheDocument();
+    expect(within(tools).getByRole("heading", { level: 3, name: copy.connectedTools.t10 })).toBeInTheDocument();
+    expect(within(tools).getByText(copy.connectedTools.t9)).toBeInTheDocument();
+    expect(within(tools).getByText(copy.connectedTools.t24)).toBeInTheDocument();
     expect(document.documentElement.dir).toBe(dir);
     expect(document.body.textContent ?? "").not.toMatch(ARABIC);
   });
@@ -359,5 +368,9 @@ describe("LandingPage Stitch design", () => {
     expect(document.documentElement.lang).toBe("ar");
     expect(document.documentElement.dir).toBe("rtl");
     expect(document.body.textContent ?? "").toMatch(ARABIC);
+    const tools = byId("connected-tools");
+    expect(tools).toHaveAttribute("dir", "rtl");
+    expect(within(tools).getByRole("heading", { level: 2, name: LANDING_COPY.ar.connectedTools.t2 })).toBeInTheDocument();
+    expect(within(tools).getByText(LANDING_COPY.ar.connectedTools.t23)).toBeInTheDocument();
   });
 });
