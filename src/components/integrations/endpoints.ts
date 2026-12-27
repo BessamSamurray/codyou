@@ -7,4 +7,5 @@ export const ENDPOINTS = {
   shopify: `${PROJECT_URL}/functions/v1/ingest-shopify`,
   woocommerce: `${PROJECT_URL}/functions/v1/ingest-woocommerce`,
   chargily: `${PROJECT_URL}/functions/v1/ingest-order?provider=chargily`,
+  mcp: `${PROJECT_URL}/functions/v1/mcp`,
 };

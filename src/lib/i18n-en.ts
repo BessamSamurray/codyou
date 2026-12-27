@@ -1780,6 +1780,36 @@ const enExtras = {
     carrierProcolisDesc: "Professional parcel management",
     logoPreviewAlt: "Store logo",
   },
+  oauth: {
+    heading: "Connect an app to your store",
+    loading: "Loading…",
+    wantsAccess: "wants to access your COD YOU store.",
+    signedInAs: "Signed in as",
+    signInDesc:
+      "Sign in with your COD YOU account (the same email and password you use in the dashboard) to continue.",
+    signInBtn: "Sign in",
+    appLabel: "Application",
+    storeLabel: "Store",
+    permissionsTitle: "This app will be able to:",
+    permRead: "Read orders, customers, products, expenses and shipments",
+    permWrite: "Create and update orders, record confirmation calls and change order status",
+    permShip: "Adjust stock, add expenses and send orders to connected carriers",
+    disclaimer:
+      "The assistant asks for your confirmation before creating, updating or shipping anything. You can revoke access at any time from Integrations → API in your dashboard.",
+    authorize: "Authorize",
+    cancel: "Cancel",
+    authorizing: "Authorizing…",
+    errorInvalidClient:
+      "This application is not registered with COD YOU. Return to the app that sent you here and try connecting again.",
+    errorInvalidRedirect:
+      "The redirect address in this request is not valid for this application. Return to the app and try again.",
+    errorInvalidRequest:
+      "This authorization request is incomplete or malformed. Return to the app that sent you here and try connecting again.",
+    noStores: "No COD YOU store is linked to this account yet.",
+    loadStoresFailed: "Could not load your stores. Refresh the page to try again.",
+    decisionFailed: "Could not complete the authorization. Refresh the page and try again.",
+    retry: "Refresh",
+  },
   legal: {
     privacyTitle: "Privacy Policy",
     termsTitle: "Terms of Use",

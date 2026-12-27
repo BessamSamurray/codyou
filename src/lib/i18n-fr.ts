@@ -1803,6 +1803,38 @@ const frExtras = {
     carrierProcolisDesc: "Gestion professionnelle des colis",
     logoPreviewAlt: "Logo de la boutique",
   },
+  oauth: {
+    heading: "Connecter une application à votre boutique",
+    loading: "Chargement…",
+    wantsAccess: "souhaite accéder à votre boutique COD YOU.",
+    signedInAs: "Connecté en tant que",
+    signInDesc:
+      "Connectez-vous avec votre compte COD YOU (le même e-mail et mot de passe que dans le tableau de bord) pour continuer.",
+    signInBtn: "Se connecter",
+    appLabel: "Application",
+    storeLabel: "Boutique",
+    permissionsTitle: "Cette application pourra :",
+    permRead: "Lire les commandes, clients, produits, dépenses et expéditions",
+    permWrite:
+      "Créer et modifier des commandes, enregistrer les appels de confirmation et changer le statut",
+    permShip:
+      "Ajuster le stock, ajouter des dépenses et envoyer des commandes aux transporteurs connectés",
+    disclaimer:
+      "L'assistant vous demande confirmation avant de créer, modifier ou expédier quoi que ce soit. Vous pouvez révoquer l'accès à tout moment depuis Intégrations → API dans votre tableau de bord.",
+    authorize: "Autoriser",
+    cancel: "Annuler",
+    authorizing: "Autorisation…",
+    errorInvalidClient:
+      "Cette application n'est pas enregistrée auprès de COD YOU. Revenez à l'application qui vous a envoyé ici et réessayez.",
+    errorInvalidRedirect:
+      "L'adresse de redirection de cette demande n'est pas valide pour cette application. Revenez à l'application et réessayez.",
+    errorInvalidRequest:
+      "Cette demande d'autorisation est incomplète ou mal formée. Revenez à l'application qui vous a envoyé ici et réessayez.",
+    noStores: "Aucune boutique COD YOU n'est encore liée à ce compte.",
+    loadStoresFailed: "Impossible de charger vos boutiques. Actualisez la page pour réessayer.",
+    decisionFailed: "Impossible de terminer l'autorisation. Actualisez la page et réessayez.",
+    retry: "Actualiser",
+  },
   legal: {
     privacyTitle: "Politique de confidentialité",
     termsTitle: "Conditions d'utilisation",

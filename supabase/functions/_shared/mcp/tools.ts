@@ -4,6 +4,18 @@
 // scoped to the authenticated store id.
 
 import { dispatchOrderEvent } from "../app-integrations.ts";
+import { CarrierHttpError, safeCarrierError } from "../carriers/http.ts";
+import { CARRIER_MESSAGES } from "../carriers/messages.ts";
+import { getCarrier, isKnownCarrier, KNOWN_CARRIERS } from "../carriers/registry.ts";
+import { checkRateLimit, loadCarrierContext, writeCarrierLog } from "../carriers/server.ts";
+import type {
+  CarrierHub,
+  CarrierKey,
+  CarrierRequestContext,
+  CarrierTerritory,
+  CreatedParcel,
+} from "../carriers/types.ts";
+import { resolveTerritories } from "../carriers/zrexpress.ts";
 import {
   computeFlags,
   createOrder,
@@ -1056,6 +1068,307 @@ async function addExpense(
 }
 
 // ---------------------------------------------------------------------------
+// Carrier dispatch
+// ---------------------------------------------------------------------------
+
+const CARRIER_ERROR_HINTS: Partial<Record<string, string>> = {
+  noCredentials:
+    "the carrier is not connected for this store; connect it in COD YOU → Integrations first",
+  rateLimit: "too many carrier requests in the last minute; try again in a minute",
+  hubMissing: "a pickup hub (hub_id) is required for desk delivery",
+  territoryMissing:
+    "the wilaya or commune was not found at the carrier; retry with city_territory_id and district_territory_id",
+  trackingMissing: "the carrier accepted the parcel but did not return a tracking number yet",
+};
+
+function carrierFailure(error: unknown): ToolError {
+  if (error instanceof CarrierHttpError) {
+    const hint = CARRIER_ERROR_HINTS[error.messageKey];
+    const detail = CARRIER_MESSAGES[error.messageKey];
+    return new ToolError(
+      `Carrier error (${error.messageKey}): ${hint ? `${hint} — ${detail}` : detail}`,
+    );
+  }
+  return new ToolError(`Carrier request failed: ${safeCarrierError(error)}`);
+}
+
+function carrierTerritoryLevel(territory: CarrierTerritory): string {
+  return String(territory.level ?? "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+}
+
+function describeTerritories(choices: CarrierTerritory[], emptyText: string): string {
+  if (choices.length === 0) return emptyText;
+  const shown = choices.slice(0, 30).map((territory) => {
+    const code = territory.code ? `, code ${territory.code}` : "";
+    return `${territory.name} (${territory.level || "territory"}${code}, id ${territory.id})`;
+  });
+  const more = choices.length > 30 ? `; … and ${choices.length - 30} more` : "";
+  return shown.join("; ") + more;
+}
+
+async function sendOrderToCarrier(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const order = await findOrderRow(client, ctx.storeId, args["order"]);
+  const carrierRaw = asText(args["carrier"]) || "zrexpress";
+  if (!isKnownCarrier(carrierRaw)) {
+    throw new ToolError(
+      `Invalid carrier: "${carrierRaw}". Allowed values: ${KNOWN_CARRIERS.join(", ")}`,
+    );
+  }
+  const carrier: CarrierKey = carrierRaw;
+  const adapter = getCarrier(carrier);
+  if (!adapter) throw new ToolError(`Carrier not supported: ${carrier}`);
+  const carrierLabel = adapter.displayName ?? carrier;
+
+  const existing = await run(
+    client
+      .from("shipments")
+      .select(SHIPMENT_COLUMNS)
+      .eq("store_id", ctx.storeId)
+      .eq("order_id", order.id)
+      .eq("carrier_key", carrier)
+      .maybeSingle(),
+    "Failed to check existing shipments",
+  );
+  if (existing.data) {
+    return {
+      already_sent: true,
+      order_id: order.id,
+      order_number: order.number ?? null,
+      carrier: existing.data.carrier ?? carrierLabel,
+      carrier_key: carrier,
+      tracking_number: existing.data.tracking_number ?? null,
+      provider_status: existing.data.provider_status ?? null,
+      label_url: existing.data.label_url ?? null,
+      shipment_id: existing.data.id ?? null,
+      order_status: order.status ?? null,
+    };
+  }
+
+  const deliveryTypeOverride = argEnum(args, "delivery_type", DELIVERY_TYPES, false);
+  const currentDeliveryType = String(order.delivery_type ?? "home") === "desk" ? "desk" : "home";
+  const deliveryType = deliveryTypeOverride ?? currentDeliveryType;
+
+  let context: CarrierRequestContext;
+  let territories: CarrierTerritory[];
+  try {
+    const loaded = await loadCarrierContext(client, ctx.storeId, carrier);
+    context = { credentials: loaded.credentials, settings: loaded.settings };
+    territories = await adapter.listTerritories(context);
+  } catch (error) {
+    throw carrierFailure(error);
+  }
+
+  const explicitCity = asText(args["city_territory_id"]);
+  const explicitDistrict = asText(args["district_territory_id"]);
+  let cityId = explicitCity;
+  let districtId = explicitDistrict;
+  if (!cityId || !districtId) {
+    const resolution = resolveTerritories(
+      territories,
+      String(order.wilaya ?? ""),
+      order.commune ? String(order.commune) : null,
+    );
+    if (!cityId) cityId = resolution.cityTerritoryId ?? "";
+    if (!districtId && (!explicitCity || explicitCity === resolution.cityTerritoryId)) {
+      districtId = resolution.districtTerritoryId ?? "";
+    }
+    if (!cityId) {
+      throw new ToolError(
+        `Could not match wilaya "${order.wilaya ?? ""}" at ${carrierLabel}. Candidate wilayas: ${describeTerritories(resolution.choices, "none returned by the carrier")}. Retry with city_territory_id and district_territory_id.`,
+      );
+    }
+    if (!districtId) {
+      const candidates =
+        resolution.cityTerritoryId === cityId && resolution.choices.length > 0
+          ? resolution.choices
+          : territories.filter(
+              (territory) =>
+                carrierTerritoryLevel(territory) === "commune" && territory.parentId === cityId,
+            );
+      const communeLabel = order.commune ? `"${order.commune}"` : "(none)";
+      throw new ToolError(
+        `Could not match commune ${communeLabel} in wilaya "${order.wilaya ?? ""}" at ${carrierLabel}. Candidate communes: ${describeTerritories(candidates, "none returned by the carrier")}. Retry with district_territory_id (and city_territory_id if needed).`,
+      );
+    }
+  }
+
+  const hubId = asText(args["hub_id"]) || null;
+  if (deliveryType === "desk" && !hubId) {
+    let hubs: CarrierHub[];
+    try {
+      hubs = await adapter.listHubs(context, cityId);
+    } catch (error) {
+      throw carrierFailure(error);
+    }
+    const choices = hubs
+      .slice(0, 30)
+      .map((hub) => `${hub.name} (id ${hub.id}${hub.address ? `, ${hub.address}` : ""})`)
+      .join("; ");
+    const more = hubs.length > 30 ? `; … and ${hubs.length - 30} more` : "";
+    throw new ToolError(
+      `Desk delivery requires hub_id. Pickup hubs: ${hubs.length ? choices + more : "none returned by the carrier"}. Retry with hub_id.`,
+    );
+  }
+
+  const itemsRes = await run(
+    client
+      .from("order_items")
+      .select("name, price, quantity")
+      .eq("order_id", order.id)
+      .eq("store_id", ctx.storeId),
+    "Failed to load order items",
+  );
+  const items = ((itemsRes.data ?? []) as any[]).map((row) => ({
+    name: asText(row.name),
+    sku: null,
+    quantity: Number(row.quantity ?? 0),
+    price: Number(row.price ?? 0),
+  }));
+  if (items.length === 0) {
+    throw new ToolError(`Order ${order.number ?? order.id} has no items to send`);
+  }
+
+  try {
+    await checkRateLimit(client, ctx.storeId, carrier, "send");
+  } catch (error) {
+    throw carrierFailure(error);
+  }
+
+  if (deliveryType !== currentDeliveryType) {
+    await run(
+      client
+        .from("orders")
+        .update({ delivery_type: deliveryType })
+        .eq("id", order.id)
+        .eq("store_id", ctx.storeId),
+      "Failed to update delivery type",
+    );
+  }
+
+  const previousStatus = asText(order.status) || null;
+  let created: CreatedParcel;
+  try {
+    created = await adapter.createParcel(context, {
+      orderId: order.id,
+      orderNumber: order.number ?? null,
+      customerName: String(order.customer_name ?? ""),
+      phone: String(order.phone ?? ""),
+      wilaya: String(order.wilaya ?? ""),
+      commune: order.commune ?? null,
+      address: order.address ?? null,
+      deliveryType,
+      amount: Number(order.total ?? 0),
+      items,
+      cityTerritoryId: cityId,
+      districtTerritoryId: districtId,
+      hubId,
+    });
+  } catch (error) {
+    await writeCarrierLog(client, {
+      storeId: ctx.storeId,
+      carrier,
+      action: "send",
+      status: "error",
+      message: safeCarrierError(error),
+      orderId: order.id,
+    });
+    throw carrierFailure(error);
+  }
+
+  let labelUrl: string | null = null;
+  if (created.trackingNumber) {
+    try {
+      labelUrl = await adapter.generateLabel(context, created.trackingNumber);
+    } catch {
+      // A label failure does not undo a successfully created parcel.
+      await writeCarrierLog(client, {
+        storeId: ctx.storeId,
+        carrier,
+        action: "label",
+        status: "error",
+        message: CARRIER_MESSAGES.labelFailed,
+        orderId: order.id,
+      });
+    }
+  }
+
+  const shipmentRes = await run(
+    client
+      .from("shipments")
+      .insert({
+        store_id: ctx.storeId,
+        order_id: order.id,
+        carrier: carrierLabel,
+        carrier_key: carrier,
+        cod_amount: Number(order.total ?? 0),
+        collected: false,
+        status: "created",
+        provider_id: created.providerId,
+        tracking_number: created.trackingNumber,
+        provider_status: created.providerStatus,
+        label_url: labelUrl,
+      })
+      .select(SHIPMENT_COLUMNS)
+      .single(),
+    "Failed to save shipment",
+  );
+  await run(
+    client
+      .from("orders")
+      .update({
+        carrier: carrierLabel,
+        tracking_number: created.trackingNumber,
+        status: "shipped",
+      })
+      .eq("id", order.id)
+      .eq("store_id", ctx.storeId),
+    "Failed to update order after sending to carrier",
+  );
+  if (previousStatus !== "shipped") {
+    await run(
+      client.from("order_events").insert({
+        store_id: ctx.storeId,
+        order_id: order.id,
+        type: "status",
+        from_status: previousStatus,
+        to_status: "shipped",
+        note: carrierLabel,
+      }),
+      "Failed to record shipping event",
+    );
+  }
+  await writeCarrierLog(client, {
+    storeId: ctx.storeId,
+    carrier,
+    action: "send",
+    status: "ok",
+    orderId: order.id,
+  });
+
+  return {
+    already_sent: false,
+    order_id: order.id,
+    order_number: order.number ?? null,
+    carrier: carrierLabel,
+    carrier_key: carrier,
+    status: "shipped",
+    from_status: previousStatus,
+    delivery_type: deliveryType,
+    tracking_number: created.trackingNumber,
+    provider_status: created.providerStatus,
+    label_url: labelUrl,
+    shipment_id: shipmentRes.data?.id ?? null,
+    cod_amount: Number(order.total ?? 0),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Tool catalog
 // ---------------------------------------------------------------------------
 
@@ -1427,6 +1740,51 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       openWorldHint: false,
     },
   },
+  {
+    name: "send_order_to_carrier",
+    title: "Send order to carrier",
+    description:
+      "Create a real parcel with a connected delivery carrier (default zrexpress) and move the order to shipped with its tracking number and label. The carrier's city and commune territory are auto-resolved from the order's wilaya and commune; if they cannot be matched the error lists candidate ids to retry with city_territory_id and district_territory_id. Desk delivery needs hub_id (omit it to get the hub list). Idempotent: an existing shipment for this order and carrier is returned instead of creating a duplicate. This dispatches a real shipment to the courier; confirm with the merchant before calling.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        order: { type: "string", description: "Order UUID or order number like DZ-1042" },
+        carrier: {
+          type: "string",
+          enum: [...KNOWN_CARRIERS],
+          default: "zrexpress",
+          description: "Connected carrier key (default zrexpress)",
+        },
+        delivery_type: {
+          type: "string",
+          enum: ["home", "desk"],
+          description: "Override the order's delivery type before sending",
+        },
+        city_territory_id: {
+          type: "string",
+          description:
+            "Carrier territory id for the wilaya (only needed when auto-resolution fails)",
+        },
+        district_territory_id: {
+          type: "string",
+          description:
+            "Carrier territory id for the commune (only needed when auto-resolution fails)",
+        },
+        hub_id: {
+          type: "string",
+          description: "Carrier pickup hub id (required for desk delivery)",
+        },
+      },
+      required: ["order"],
+    },
+    annotations: {
+      title: "Send order to carrier",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
 ];
 
 const TOOL_NAMES = new Set(MCP_TOOLS.map((tool) => tool.name));
@@ -1482,6 +1840,9 @@ export async function executeMcpTool(
         break;
       case "add_expense":
         data = await addExpense(client, ctx, args);
+        break;
+      case "send_order_to_carrier":
+        data = await sendOrderToCarrier(client, ctx, args);
         break;
       default:
         throw new Error(`Unknown tool: ${name}`);

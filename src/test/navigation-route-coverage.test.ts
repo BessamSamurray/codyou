@@ -19,6 +19,8 @@ const EXCLUDED_ROUTES = new Set([
   "/__root",
   // Opened from the header bell, not the nav rail.
   "/notifications",
+  // OAuth consent page reached from the MCP edge function, not the nav rail.
+  "/oauth/authorize",
 ]);
 
 function routePathFromSource(source: string): string | null {

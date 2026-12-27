@@ -38,6 +38,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WilayaHeatmapRouteImport } from './routes/wilaya-heatmap'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as DevIllustrationsRouteImport } from './routes/dev.illustrations'
+import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -184,6 +185,11 @@ const DevIllustrationsRoute = DevIllustrationsRouteImport.update({
   path: '/dev/illustrations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
+  id: '/oauth/authorize',
+  path: '/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/wilaya-heatmap': typeof WilayaHeatmapRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/wilaya-heatmap': typeof WilayaHeatmapRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/wilaya-heatmap': typeof WilayaHeatmapRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
     | '/wilaya-heatmap'
     | '/auth/callback'
     | '/dev/illustrations'
+    | '/oauth/authorize'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/wilaya-heatmap'
     | '/auth/callback'
     | '/dev/illustrations'
+    | '/oauth/authorize'
   id:
     | '__root__'
     | '/'
@@ -373,6 +384,7 @@ export interface FileRouteTypes {
     | '/wilaya-heatmap'
     | '/auth/callback'
     | '/dev/illustrations'
+    | '/oauth/authorize'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -404,6 +416,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   WilayaHeatmapRoute: typeof WilayaHeatmapRoute
   DevIllustrationsRoute: typeof DevIllustrationsRoute
+  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -611,6 +624,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevIllustrationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/authorize': {
+      id: '/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof OauthAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -653,6 +673,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   WilayaHeatmapRoute: WilayaHeatmapRoute,
   DevIllustrationsRoute: DevIllustrationsRoute,
+  OauthAuthorizeRoute: OauthAuthorizeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

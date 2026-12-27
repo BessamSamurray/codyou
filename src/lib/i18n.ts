@@ -1635,6 +1635,31 @@ export interface TranslationBundle {
     termsTitle: string;
     draftNote: string;
   };
+  oauth: {
+    heading: string;
+    loading: string;
+    wantsAccess: string;
+    signedInAs: string;
+    signInDesc: string;
+    signInBtn: string;
+    appLabel: string;
+    storeLabel: string;
+    permissionsTitle: string;
+    permRead: string;
+    permWrite: string;
+    permShip: string;
+    disclaimer: string;
+    authorize: string;
+    cancel: string;
+    authorizing: string;
+    errorInvalidClient: string;
+    errorInvalidRedirect: string;
+    errorInvalidRequest: string;
+    noStores: string;
+    loadStoresFailed: string;
+    decisionFailed: string;
+    retry: string;
+  };
 }
 
 const loadedTranslations: Partial<Record<Lang, TranslationBundle>> = { ar: arBundle };

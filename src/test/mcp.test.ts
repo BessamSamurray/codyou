@@ -1,6 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CarrierHttpError } from "../../supabase/functions/_shared/carriers/http";
 import { sha256Hex } from "../../supabase/functions/_shared/helpers";
-import { authenticateApiKey, extractApiKey } from "../../supabase/functions/_shared/mcp/auth";
+import { authenticateMcpToken, extractApiKey } from "../../supabase/functions/_shared/mcp/auth";
+import { pkceS256 } from "../../supabase/functions/_shared/mcp/oauth";
+import {
+  extractOAuthSubPath,
+  handleOAuthRequest,
+  resourceMetadataUrl,
+} from "../../supabase/functions/_shared/mcp/oauth-server";
 import {
   handleMcpRequest,
   LATEST_PROTOCOL_VERSION,
@@ -10,6 +17,40 @@ import {
 } from "../../supabase/functions/_shared/mcp/protocol";
 import { createMcpHandler } from "../../supabase/functions/_shared/mcp/server";
 import { MCP_TOOLS } from "../../supabase/functions/_shared/mcp/tools";
+
+const carrierStub = vi.hoisted(() => {
+  const state: {
+    territories: any[];
+    hubs: any[];
+    created: any[];
+    failCreate: Error | null;
+    labelUrl: string | null;
+  } = { territories: [], hubs: [], created: [], failCreate: null, labelUrl: null };
+  const adapter = {
+    key: "zrexpress",
+    displayName: "ZR Express",
+    listTerritories: async () => state.territories,
+    listHubs: async () => state.hubs,
+    createParcel: async (_ctx: any, input: any) => {
+      if (state.failCreate) throw state.failCreate;
+      state.created.push(input);
+      return {
+        providerId: "parcel-1",
+        trackingNumber: "ZR-TRACK-1",
+        providerStatus: "created",
+        labelUrl: null,
+      };
+    },
+    generateLabel: async () => state.labelUrl,
+  };
+  return { state, adapter };
+});
+
+vi.mock("../../supabase/functions/_shared/carriers/registry", () => ({
+  KNOWN_CARRIERS: ["zrexpress"],
+  isKnownCarrier: (value: unknown) => value === "zrexpress",
+  getCarrier: (key: string) => (key === "zrexpress" ? carrierStub.adapter : null),
+}));
 
 // ---------------------------------------------------------------------------
 // In-memory Supabase fake
@@ -108,7 +149,10 @@ function fakeDashboardStats(tables: Record<string, Row[]>, params: Row): Record<
   };
 }
 
-function createFakeSupabase(seed: Record<string, Row[]> = {}) {
+function createFakeSupabase(
+  seed: Record<string, Row[]> = {},
+  authUsers: Record<string, { id: string; email?: string }> = {},
+) {
   const tables: Record<string, Row[]> = {};
   for (const [name, rows] of Object.entries(seed)) {
     tables[name] = rows.map((row) => ({ ...row }));
@@ -202,6 +246,10 @@ function createFakeSupabase(seed: Record<string, Row[]> = {}) {
     }
     lte(column: string, value: any) {
       this.state.filters.push({ kind: "lte", column, value });
+      return this;
+    }
+    is(column: string, value: any) {
+      this.state.filters.push({ kind: "eq", column, value });
       return this;
     }
     or(expr: string) {
@@ -318,6 +366,13 @@ function createFakeSupabase(seed: Record<string, Row[]> = {}) {
         return { data: [fakeDashboardStats(tables, params)], error: null };
       }
       return { data: null, error: { message: `Unknown RPC: ${fn}` } };
+    },
+    auth: {
+      async getUser(token: string) {
+        const user = authUsers[token];
+        if (!user) return { data: { user: null }, error: { message: "Invalid token" } };
+        return { data: { user }, error: null };
+      },
     },
   };
 
@@ -775,7 +830,7 @@ describe("MCP protocol", () => {
     const { handler } = setup();
     const res = await handleMcpRequest(handler, { jsonrpc: "2.0", id: 2, method: "tools/list" });
     const tools = (res.body as any).result.tools as any[];
-    expect(tools).toHaveLength(14);
+    expect(tools).toHaveLength(15);
     expect(tools.map((tool) => tool.name)).toEqual([
       "list_orders",
       "get_order",
@@ -791,6 +846,7 @@ describe("MCP protocol", () => {
       "update_order",
       "adjust_stock",
       "add_expense",
+      "send_order_to_carrier",
     ]);
     for (const tool of MCP_TOOLS) {
       expect(tool.inputSchema["type"]).toBe("object");
@@ -1506,6 +1562,274 @@ describe("MCP write tools", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Carrier dispatch
+// ---------------------------------------------------------------------------
+
+const CARRIER_CITY_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const CARRIER_DISTRICT_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const CARRIER_OTHER_COMMUNE_ID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const CARRIER_HUB_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+
+const DEFAULT_TERRITORIES = [
+  {
+    id: CARRIER_CITY_ID,
+    code: 16,
+    name: "Alger",
+    level: "wilaya",
+    parentId: null,
+    hasHomeDelivery: true,
+    hasPickupPoint: true,
+  },
+  {
+    id: CARRIER_DISTRICT_ID,
+    code: 1616,
+    name: "Bab Ezzouar",
+    level: "commune",
+    parentId: CARRIER_CITY_ID,
+    hasHomeDelivery: true,
+    hasPickupPoint: true,
+  },
+  {
+    id: CARRIER_OTHER_COMMUNE_ID,
+    code: 1601,
+    name: "Alger Centre",
+    level: "commune",
+    parentId: CARRIER_CITY_ID,
+    hasHomeDelivery: true,
+    hasPickupPoint: true,
+  },
+];
+
+const DEFAULT_HUBS = [
+  {
+    id: CARRIER_HUB_ID,
+    name: "Alger Centre Hub",
+    isPickupPoint: true,
+    address: "Rue Didouche",
+    cityTerritoryId: CARRIER_CITY_ID,
+  },
+];
+
+const ZR_CONNECTED = [
+  {
+    id: "cc-zr",
+    store_id: STORE_ID,
+    carrier: "zrexpress",
+    status: "active",
+    last_error: null,
+    last_checked_at: "2026-12-20T08:00:00.000Z",
+    settings: {},
+    created_at: "2026-12-01T08:00:00.000Z",
+    updated_at: "2026-12-20T08:00:00.000Z",
+  },
+];
+
+const ZR_CREDENTIALS = [
+  {
+    id: "cred-zr",
+    connection_id: "cc-zr",
+    credentials: { apiToken: "zr-secret", tenantId: "tenant-1" },
+  },
+];
+
+function setupWithZr(overrides: Record<string, Row[]> = {}) {
+  return setup({
+    carrier_connections: ZR_CONNECTED,
+    carrier_credentials: ZR_CREDENTIALS,
+    ...overrides,
+  });
+}
+
+describe("MCP carrier dispatch", () => {
+  beforeEach(() => {
+    carrierStub.state.territories = DEFAULT_TERRITORIES.map((t) => ({ ...t }));
+    carrierStub.state.hubs = DEFAULT_HUBS.map((h) => ({ ...h }));
+    carrierStub.state.created = [];
+    carrierStub.state.failCreate = null;
+    carrierStub.state.labelUrl = "https://labels.test/ZR-TRACK-1.pdf";
+  });
+
+  it("auto-resolves the territory, creates the parcel, updates the order and is idempotent", async () => {
+    const { handler, fake } = setupWithZr();
+    const res = await call(handler, "send_order_to_carrier", { order: "DZ-1042" });
+    expect(res).toMatchObject({
+      already_sent: false,
+      order_id: O1,
+      order_number: "DZ-1042",
+      carrier: "ZR Express",
+      carrier_key: "zrexpress",
+      status: "shipped",
+      from_status: "new",
+      delivery_type: "home",
+      tracking_number: "ZR-TRACK-1",
+      provider_status: "created",
+      label_url: "https://labels.test/ZR-TRACK-1.pdf",
+      cod_amount: 4500,
+    });
+    expect(typeof res.shipment_id).toBe("string");
+
+    expect(carrierStub.state.created).toHaveLength(1);
+    expect(carrierStub.state.created[0]).toMatchObject({
+      orderId: O1,
+      orderNumber: "DZ-1042",
+      customerName: "Ahmed Benali",
+      phone: "0551234567",
+      wilaya: "Alger",
+      commune: "Bab Ezzouar",
+      deliveryType: "home",
+      amount: 4500,
+      cityTerritoryId: CARRIER_CITY_ID,
+      districtTerritoryId: CARRIER_DISTRICT_ID,
+      hubId: null,
+    });
+    expect(carrierStub.state.created[0].items).toEqual([
+      { name: "Smart Watch Ultra", sku: null, quantity: 1, price: 4000 },
+    ]);
+
+    const order = fake.getRows("orders").find((row) => row["id"] === O1)!;
+    expect(order).toMatchObject({
+      status: "shipped",
+      carrier: "ZR Express",
+      tracking_number: "ZR-TRACK-1",
+    });
+    const shipment = fake
+      .getRows("shipments")
+      .find((row) => row["order_id"] === O1 && row["carrier_key"] === "zrexpress")!;
+    expect(shipment).toMatchObject({
+      store_id: STORE_ID,
+      carrier: "ZR Express",
+      carrier_key: "zrexpress",
+      status: "created",
+      provider_id: "parcel-1",
+      tracking_number: "ZR-TRACK-1",
+      provider_status: "created",
+      label_url: "https://labels.test/ZR-TRACK-1.pdf",
+      cod_amount: 4500,
+      collected: false,
+    });
+    const event = fake.getRows("order_events").find((row) => row["order_id"] === O1)!;
+    expect(event).toMatchObject({
+      type: "status",
+      from_status: "new",
+      to_status: "shipped",
+      note: "ZR Express",
+    });
+    const log = fake.getRows("carrier_logs").find((row) => row["order_id"] === O1)!;
+    expect(log).toMatchObject({
+      store_id: STORE_ID,
+      carrier: "zrexpress",
+      action: "send",
+      status: "ok",
+    });
+
+    const again = await call(handler, "send_order_to_carrier", { order: "DZ-1042" });
+    expect(again).toMatchObject({
+      already_sent: true,
+      tracking_number: "ZR-TRACK-1",
+      shipment_id: shipment["id"],
+      order_status: "shipped",
+    });
+    expect(carrierStub.state.created).toHaveLength(1);
+  });
+
+  it("lists candidate communes when unresolved and accepts explicit territory ids", async () => {
+    const { handler } = setupWithZr();
+    carrierStub.state.territories = DEFAULT_TERRITORIES.filter((t) => t.name !== "Bab Ezzouar");
+
+    const msg = await callError(handler, "send_order_to_carrier", { order: "DZ-1042" });
+    expect(msg).toContain('Could not match commune "Bab Ezzouar"');
+    expect(msg).toContain("Alger Centre");
+    expect(msg).toContain(CARRIER_OTHER_COMMUNE_ID);
+    expect(msg).toContain("district_territory_id");
+    expect(carrierStub.state.created).toHaveLength(0);
+
+    const res = await call(handler, "send_order_to_carrier", {
+      order: "DZ-1042",
+      district_territory_id: CARRIER_DISTRICT_ID,
+    });
+    expect(res).toMatchObject({ already_sent: false, tracking_number: "ZR-TRACK-1" });
+    expect(carrierStub.state.created[0]).toMatchObject({
+      cityTerritoryId: CARRIER_CITY_ID,
+      districtTerritoryId: CARRIER_DISTRICT_ID,
+    });
+  });
+
+  it("reports unknown wilayas and other stores' orders", async () => {
+    const { handler } = setupWithZr();
+    carrierStub.state.territories = [
+      {
+        id: CARRIER_CITY_ID,
+        code: 31,
+        name: "Oran",
+        level: "wilaya",
+        parentId: null,
+        hasHomeDelivery: true,
+        hasPickupPoint: true,
+      },
+    ];
+    const wilayaMsg = await callError(handler, "send_order_to_carrier", { order: "DZ-1042" });
+    expect(wilayaMsg).toContain('Could not match wilaya "Alger"');
+    expect(wilayaMsg).toContain("city_territory_id");
+    expect(await callError(handler, "send_order_to_carrier", { order: "DZ-2001" })).toContain(
+      "Order not found",
+    );
+  });
+
+  it("asks for a pickup hub for desk delivery and sends with hub_id", async () => {
+    const { handler, fake } = setupWithZr();
+    const msg = await callError(handler, "send_order_to_carrier", {
+      order: "DZ-1042",
+      delivery_type: "desk",
+    });
+    expect(msg).toContain("Desk delivery requires hub_id");
+    expect(msg).toContain("Alger Centre Hub");
+    expect(msg).toContain(CARRIER_HUB_ID);
+    expect(fake.getRows("orders").find((row) => row["id"] === O1)!["delivery_type"]).toBe("home");
+    expect(carrierStub.state.created).toHaveLength(0);
+
+    const res = await call(handler, "send_order_to_carrier", {
+      order: "DZ-1042",
+      delivery_type: "desk",
+      hub_id: CARRIER_HUB_ID,
+    });
+    expect(res.delivery_type).toBe("desk");
+    expect(carrierStub.state.created[0]).toMatchObject({
+      deliveryType: "desk",
+      hubId: CARRIER_HUB_ID,
+    });
+    expect(fake.getRows("orders").find((row) => row["id"] === O1)!["delivery_type"]).toBe("desk");
+  });
+
+  it("rejects invalid or unconnected carriers and leaves the order untouched when the carrier fails", async () => {
+    const { handler: unconnected } = setup();
+    expect(await callError(unconnected, "send_order_to_carrier", { order: "DZ-1042" })).toContain(
+      "not connected",
+    );
+
+    const { handler, fake } = setupWithZr();
+    expect(
+      await callError(handler, "send_order_to_carrier", { order: "DZ-1042", carrier: "dhl" }),
+    ).toContain("Invalid carrier");
+
+    carrierStub.state.failCreate = new CarrierHttpError(0, "authFailed");
+    const failMsg = await callError(handler, "send_order_to_carrier", { order: "DZ-1042" });
+    expect(failMsg).toContain("authFailed");
+    const order = fake.getRows("orders").find((row) => row["id"] === O1)!;
+    expect(order["status"]).toBe("new");
+    expect(order["carrier"]).toBe("Yalidine");
+    expect(
+      fake
+        .getRows("shipments")
+        .filter((row) => row["order_id"] === O1 && row["carrier_key"] === "zrexpress"),
+    ).toHaveLength(0);
+    const errLog = fake
+      .getRows("carrier_logs")
+      .find((row) => row["order_id"] === O1 && row["status"] === "error")!;
+    expect(errLog).toMatchObject({ action: "send", carrier: "zrexpress" });
+  });
+});
+
+// ---------------------------------------------------------------------------
 // API key auth (edge function)
 // ---------------------------------------------------------------------------
 
@@ -1547,20 +1871,535 @@ describe("MCP API key authentication", () => {
       ],
     });
 
-    const ok = await authenticateApiKey(fake.client, "cy_live_key");
+    const ok = await authenticateMcpToken(fake.client, "cy_live_key");
     expect(ok).toEqual({ ok: true, keyId: "key-1", storeId: STORE_ID, userId: USER_ID });
     expect(
       fake.getRows("api_keys").find((row) => row["id"] === "key-1")!["last_used_at"],
     ).toBeTruthy();
 
-    expect(await authenticateApiKey(fake.client, "cy_revoked_key")).toMatchObject({
+    expect(await authenticateMcpToken(fake.client, "cy_revoked_key")).toMatchObject({
       ok: false,
       status: 401,
     });
-    expect(await authenticateApiKey(fake.client, "cy_unknown")).toMatchObject({
+    expect(await authenticateMcpToken(fake.client, "cy_unknown")).toMatchObject({
       ok: false,
       status: 401,
     });
-    expect(await authenticateApiKey(fake.client, null)).toMatchObject({ ok: false, status: 401 });
+    expect(await authenticateMcpToken(fake.client, null)).toMatchObject({ ok: false, status: 401 });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// OAuth 2.1 authorization server (edge function)
+// ---------------------------------------------------------------------------
+
+const OAUTH_BASE = "https://demo.supabase.co/functions/v1/mcp";
+const OAUTH_REDIRECT = "https://chatgpt.com/connector_platform_oauth_redirect";
+const OAUTH_USER = "user-oauth-1";
+const OAUTH_TOKEN = "supabase-user-jwt";
+
+async function createOAuthHarness() {
+  // Start in the future so token expiry (handler clock) is always after real now.
+  let clock = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const fake = createFakeSupabase(
+    {
+      stores: [
+        { id: STORE_ID, owner_id: OAUTH_USER, name: "Store One" },
+        { id: OTHER_STORE, owner_id: "someone-else", name: "Other Store" },
+      ],
+      user_roles: [{ id: "role-1", store_id: STORE_ID, user_id: OAUTH_USER, role: "owner" }],
+    },
+    { [OAUTH_TOKEN]: { id: OAUTH_USER, email: "merchant@example.com" } },
+  );
+  const deps = {
+    admin: fake.client,
+    publicBaseUrl: OAUTH_BASE,
+    appUrl: "https://app.codyou.test",
+    now: () => clock,
+  };
+  const verifier = "v".repeat(20) + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0";
+  const challenge = await pkceS256(verifier);
+
+  const call = (pathWithQuery: string, init: RequestInit = {}) => {
+    const subPath = pathWithQuery.split("?")[0]!;
+    return handleOAuthRequest(new Request(`${OAUTH_BASE}${pathWithQuery}`, init), subPath, deps);
+  };
+  const register = async (overrides: Row = {}) => {
+    const res = await call("/oauth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_name: "ChatGPT",
+        redirect_uris: [OAUTH_REDIRECT],
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: "none",
+        ...overrides,
+      }),
+    });
+    return { res, body: (await res.json()) as any };
+  };
+  const authParams = (clientId: string, overrides: Record<string, string | null> = {}) => {
+    const params = new URLSearchParams({
+      response_type: "code",
+      client_id: clientId,
+      redirect_uri: OAUTH_REDIRECT,
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      state: "st-123",
+      scope: "mcp",
+      resource: OAUTH_BASE,
+    });
+    for (const [key, value] of Object.entries(overrides)) {
+      if (value === null) params.delete(key);
+      else params.set(key, value);
+    }
+    return params;
+  };
+  const decide = (params: URLSearchParams, body: Row = {}) =>
+    call("/oauth/authorize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${OAUTH_TOKEN}` },
+      body: JSON.stringify({
+        client_id: params.get("client_id"),
+        redirect_uri: params.get("redirect_uri"),
+        state: params.get("state"),
+        code_challenge: params.get("code_challenge"),
+        code_challenge_method: params.get("code_challenge_method"),
+        scope: params.get("scope"),
+        resource: params.get("resource"),
+        store_id: STORE_ID,
+        decision: "approve",
+        ...body,
+      }),
+    });
+  const tokenRequest = (fields: Record<string, string>) =>
+    call("/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(fields).toString(),
+    });
+  const authorizeCode = async () => {
+    const { body: client } = await register();
+    const params = authParams(client.client_id);
+    const decisionRes = await decide(params);
+    const decisionBody = (await decisionRes.json()) as any;
+    const code = new URL(String(decisionBody["redirect_url"])).searchParams.get("code")!;
+    return { client, params, code };
+  };
+  const exchange = async (clientId: string, code: string, extra: Record<string, string> = {}) => {
+    const res = await tokenRequest({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: OAUTH_REDIRECT,
+      client_id: clientId,
+      code_verifier: verifier,
+      resource: OAUTH_BASE,
+      ...extra,
+    });
+    return { res, body: (await res.json()) as any };
+  };
+
+  return {
+    fake,
+    deps,
+    verifier,
+    challenge,
+    call,
+    register,
+    authParams,
+    decide,
+    tokenRequest,
+    authorizeCode,
+    exchange,
+    advance: (ms: number) => {
+      clock = new Date(clock.getTime() + ms);
+    },
+  };
+}
+
+describe("MCP OAuth 2.1", () => {
+  it("extracts the OAuth sub-path from every gateway shape", () => {
+    expect(extractOAuthSubPath("/functions/v1/mcp")).toBeNull();
+    expect(extractOAuthSubPath("/functions/v1/mcp/")).toBeNull();
+    expect(extractOAuthSubPath("/functions/v1/mcp/oauth/token")).toBe("/oauth/token");
+    expect(extractOAuthSubPath("/functions/v1/mcp/.well-known/oauth-protected-resource")).toBe(
+      "/.well-known/oauth-protected-resource",
+    );
+    expect(extractOAuthSubPath("/mcp/oauth/register/")).toBe("/oauth/register");
+    expect(extractOAuthSubPath("/oauth/authorize")).toBe("/oauth/authorize");
+    expect(resourceMetadataUrl(OAUTH_BASE)).toBe(
+      `${OAUTH_BASE}/.well-known/oauth-protected-resource`,
+    );
+  });
+
+  it("serves protected resource and authorization server metadata", async () => {
+    const h = await createOAuthHarness();
+    const prmRes = await h.call("/.well-known/oauth-protected-resource");
+    expect(prmRes.status).toBe(200);
+    expect(await prmRes.json()).toMatchObject({
+      resource: OAUTH_BASE,
+      authorization_servers: [`${OAUTH_BASE}/oauth`],
+      bearer_methods_supported: ["header"],
+      scopes_supported: ["mcp"],
+    });
+
+    for (const path of [
+      "/.well-known/oauth-authorization-server",
+      "/.well-known/openid-configuration",
+      "/oauth/.well-known/oauth-authorization-server",
+      "/oauth/.well-known/openid-configuration",
+    ]) {
+      const res = await h.call(path);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({
+        issuer: `${OAUTH_BASE}/oauth`,
+        authorization_endpoint: `${OAUTH_BASE}/oauth/authorize`,
+        token_endpoint: `${OAUTH_BASE}/oauth/token`,
+        registration_endpoint: `${OAUTH_BASE}/oauth/register`,
+        revocation_endpoint: `${OAUTH_BASE}/oauth/revoke`,
+        response_types_supported: ["code"],
+        grant_types_supported: ["authorization_code", "refresh_token"],
+        token_endpoint_auth_methods_supported: ["none"],
+        code_challenge_methods_supported: ["S256"],
+      });
+    }
+    expect((await h.call("/oauth/token")).status).toBe(405);
+    expect((await h.call("/oauth/unknown")).status).toBe(404);
+  });
+
+  it("registers clients dynamically and validates redirect URIs", async () => {
+    const h = await createOAuthHarness();
+    const { res, body } = await h.register();
+    expect(res.status).toBe(201);
+    expect(String(body["client_id"])).toMatch(/^cody_client_[0-9a-f]{32}$/);
+    expect(body).toMatchObject({
+      client_name: "ChatGPT",
+      redirect_uris: [OAUTH_REDIRECT],
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+      scope: "mcp",
+    });
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(h.fake.getRows("mcp_oauth_clients")).toHaveLength(1);
+
+    for (const bad of [
+      { redirect_uris: [] },
+      { redirect_uris: ["http://chatgpt.com/callback"] },
+      { redirect_uris: ["https://chatgpt.com/cb#frag"] },
+      { redirect_uris: ["javascript:alert(1)"] },
+    ]) {
+      const badResult = await h.register(bad);
+      expect(badResult.res.status).toBe(400);
+      expect(badResult.body["error"]).toBe("invalid_redirect_uri");
+    }
+    const localhost = await h.register({ redirect_uris: ["http://localhost:8080/callback"] });
+    expect(localhost.res.status).toBe(201);
+    const badGrant = await h.register({ grant_types: ["client_credentials"] });
+    expect(badGrant.res.status).toBe(400);
+    expect(badGrant.body["error"]).toBe("invalid_client_metadata");
+    const badJson = await h.call("/oauth/register", { method: "POST", body: "not json" });
+    expect(badJson.status).toBe(400);
+  });
+
+  it("redirects authorize requests to the app consent page and validates parameters", async () => {
+    const h = await createOAuthHarness();
+    const { body: client } = await h.register();
+    const APP_PAGE = "https://app.codyou.test/oauth/authorize";
+
+    const res = await h.call(`/oauth/authorize?${h.authParams(client.client_id).toString()}`);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const appPage = new URL(res.headers.get("location")!);
+    expect(`${appPage.origin}${appPage.pathname}`).toBe(APP_PAGE);
+    expect(appPage.searchParams.get("client_id")).toBe(client.client_id);
+    expect(appPage.searchParams.get("redirect_uri")).toBe(OAUTH_REDIRECT);
+    expect(appPage.searchParams.get("state")).toBe("st-123");
+    expect(appPage.searchParams.get("code_challenge")).toBe(h.challenge);
+    expect(appPage.searchParams.get("code_challenge_method")).toBe("S256");
+    expect(appPage.searchParams.get("response_type")).toBe("code");
+    expect(appPage.searchParams.get("resource")).toBe(OAUTH_BASE);
+    expect(appPage.searchParams.get("oauth_error")).toBeNull();
+
+    // A single registered redirect_uri is filled in when the client omits it.
+    const noRedirect = h.authParams(client.client_id, { redirect_uri: null });
+    const filled = await h.call(`/oauth/authorize?${noRedirect.toString()}`);
+    expect(filled.status).toBe(302);
+    const filledUrl = new URL(filled.headers.get("location")!);
+    expect(`${filledUrl.origin}${filledUrl.pathname}`).toBe(APP_PAGE);
+    expect(filledUrl.searchParams.get("redirect_uri")).toBe(OAUTH_REDIRECT);
+
+    // Unknown clients and unregistered redirect URIs never redirect to the client.
+    const unknown = await h.call(
+      `/oauth/authorize?${h.authParams("cody_client_missing").toString()}`,
+    );
+    expect(unknown.status).toBe(302);
+    const unknownUrl = new URL(unknown.headers.get("location")!);
+    expect(`${unknownUrl.origin}${unknownUrl.pathname}`).toBe(APP_PAGE);
+    expect(unknownUrl.searchParams.get("oauth_error")).toBe("invalid_client");
+
+    const badRedirect = await h.call(
+      `/oauth/authorize?${h
+        .authParams(client.client_id, { redirect_uri: "https://evil.example/cb" })
+        .toString()}`,
+    );
+    expect(badRedirect.status).toBe(302);
+    const badLocation = badRedirect.headers.get("location")!;
+    expect(badLocation).not.toContain("evil.example");
+    const badUrl = new URL(badLocation);
+    expect(`${badUrl.origin}${badUrl.pathname}`).toBe(APP_PAGE);
+    expect(badUrl.searchParams.get("oauth_error")).toBe("invalid_redirect_uri");
+
+    // Parameter errors are reported back to the client's registered redirect URI.
+    const cases: Array<[Record<string, string | null>, string]> = [
+      [{ code_challenge: null }, "invalid_request"],
+      [{ code_challenge: "short" }, "invalid_request"],
+      [{ code_challenge_method: "plain" }, "invalid_request"],
+      [{ response_type: "token" }, "unsupported_response_type"],
+      [{ scope: "admin" }, "invalid_scope"],
+      [{ resource: "https://other.example/mcp" }, "invalid_target"],
+    ];
+    for (const [overrides, error] of cases) {
+      const res = await h.call(
+        `/oauth/authorize?${h.authParams(client.client_id, overrides).toString()}`,
+      );
+      expect(res.status).toBe(302);
+      const location = new URL(res.headers.get("location")!);
+      expect(`${location.origin}${location.pathname}`).toBe(OAUTH_REDIRECT);
+      expect(location.searchParams.get("error")).toBe(error);
+      expect(location.searchParams.get("state")).toBe("st-123");
+    }
+  });
+
+  it("requires a signed-in COD YOU user with store access before issuing a code", async () => {
+    const h = await createOAuthHarness();
+    const { body: client } = await h.register();
+    const params = h.authParams(client.client_id);
+
+    const info = await h.call(`/oauth/client-info?client_id=${client.client_id}`);
+    expect(await info.json()).toEqual({ client_id: client.client_id, client_name: "ChatGPT" });
+
+    expect((await h.call("/oauth/stores")).status).toBe(401);
+    const stores = await h.call("/oauth/stores", {
+      headers: { Authorization: `Bearer ${OAUTH_TOKEN}` },
+    });
+    expect(await stores.json()).toEqual({
+      stores: [{ id: STORE_ID, name: "Store One" }],
+      user: { email: "merchant@example.com" },
+    });
+
+    const anon = await h.call("/oauth/authorize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer nope" },
+      body: JSON.stringify({
+        client_id: client.client_id,
+        redirect_uri: OAUTH_REDIRECT,
+        decision: "approve",
+      }),
+    });
+    expect(anon.status).toBe(401);
+
+    const foreign = await h.decide(params, { store_id: OTHER_STORE });
+    expect(foreign.status).toBe(403);
+    expect(((await foreign.json()) as Row)["error"]).toBe("access_denied");
+
+    const denied = await h.decide(params, { decision: "deny" });
+    expect(denied.status).toBe(200);
+    const deniedUrl = new URL(String(((await denied.json()) as Row)["redirect_url"]));
+    expect(deniedUrl.searchParams.get("error")).toBe("access_denied");
+    expect(deniedUrl.searchParams.get("state")).toBe("st-123");
+    expect(h.fake.getRows("mcp_oauth_codes")).toHaveLength(0);
+
+    const approved = await h.decide(params);
+    expect(approved.status).toBe(200);
+    const redirectUrl = new URL(String(((await approved.json()) as Row)["redirect_url"]));
+    expect(`${redirectUrl.origin}${redirectUrl.pathname}`).toBe(OAUTH_REDIRECT);
+    expect(redirectUrl.searchParams.get("state")).toBe("st-123");
+    const code = redirectUrl.searchParams.get("code")!;
+    expect(code.startsWith("cody_oc_")).toBe(true);
+
+    const rows = h.fake.getRows("mcp_oauth_codes");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!["code_hash"]).toBe(await sha256Hex(code));
+    expect(rows[0]!["code_hash"]).not.toBe(code);
+    expect(rows[0]).toMatchObject({
+      store_id: STORE_ID,
+      user_id: OAUTH_USER,
+      client_id: client.client_id,
+      code_challenge: h.challenge,
+      code_challenge_method: "S256",
+      scope: "mcp",
+    });
+  });
+
+  it("exchanges codes with PKCE, rejects bad verifiers and burns replayed or expired codes", async () => {
+    const h = await createOAuthHarness();
+    const { client, code } = await h.authorizeCode();
+
+    const wrongVerifier = await h.exchange(client.client_id, code, {
+      code_verifier: "x".repeat(50),
+    });
+    expect(wrongVerifier.res.status).toBe(400);
+    expect(wrongVerifier.body["error"]).toBe("invalid_grant");
+
+    const other = await h.register();
+    const wrongClient = await h.exchange(String(other.body["client_id"]), code);
+    expect(wrongClient.res.status).toBe(400);
+    expect(wrongClient.body["error"]).toBe("invalid_grant");
+
+    const wrongRedirect = await h.exchange(client.client_id, code, {
+      redirect_uri: "https://chatgpt.com/other",
+    });
+    expect(wrongRedirect.res.status).toBe(400);
+
+    const failed = await h.tokenRequest({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: OAUTH_REDIRECT,
+    });
+    expect(failed.status).toBe(400);
+    expect(((await failed.json()) as Row)["error"]).toBe("invalid_request");
+
+    // The failed attempts do not consume the code.
+    const ok = await h.exchange(client.client_id, code);
+    expect(ok.res.status).toBe(200);
+    expect(ok.res.headers.get("cache-control")).toBe("no-store");
+    expect(String(ok.body["access_token"])).toMatch(/^cody_oa_/);
+    expect(String(ok.body["refresh_token"])).toMatch(/^cody_or_/);
+    expect(ok.body).toMatchObject({ token_type: "Bearer", expires_in: 3600, scope: "mcp" });
+
+    const rows = h.fake.getRows("mcp_oauth_tokens");
+    expect(rows).toHaveLength(2);
+    expect(rows.some((row) => row["token_hash"] === ok.body["access_token"])).toBe(false);
+    expect(rows.every((row) => String(row["family_id"]).length > 0)).toBe(true);
+
+    // Replaying the consumed code fails and revokes every token minted from it.
+    const replay = await h.exchange(client.client_id, code);
+    expect(replay.res.status).toBe(400);
+    expect(replay.body["error"]).toBe("invalid_grant");
+    expect(h.fake.getRows("mcp_oauth_tokens").every((row) => Boolean(row["revoked_at"]))).toBe(
+      true,
+    );
+    expect(
+      await authenticateMcpToken(h.fake.client, String(ok.body["access_token"])),
+    ).toMatchObject({ ok: false, status: 401 });
+
+    // Expired codes are rejected.
+    const second = await h.authorizeCode();
+    h.advance(11 * 60 * 1000);
+    const expired = await h.exchange(second.client.client_id, second.code);
+    expect(expired.res.status).toBe(400);
+    expect(expired.body["error"]).toBe("invalid_grant");
+  });
+
+  it("rotates refresh tokens and revokes the family when an old refresh token is replayed", async () => {
+    const h = await createOAuthHarness();
+    const { client, code } = await h.authorizeCode();
+    const first = await h.exchange(client.client_id, code);
+    expect(first.res.status).toBe(200);
+
+    const refreshed = await h.tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: String(first.body["refresh_token"]),
+      client_id: client.client_id,
+    });
+    expect(refreshed.status).toBe(200);
+    const second = (await refreshed.json()) as any;
+    expect(second["access_token"]).not.toBe(first.body["access_token"]);
+    expect(second["refresh_token"]).not.toBe(first.body["refresh_token"]);
+    expect((await authenticateMcpToken(h.fake.client, String(second["access_token"]))).ok).toBe(
+      true,
+    );
+    expect(
+      (await authenticateMcpToken(h.fake.client, String(first.body["refresh_token"]))).ok,
+    ).toBe(false);
+
+    const wrongClient = await h.tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: String(first.body["refresh_token"]),
+      client_id: String((await h.register()).body["client_id"]),
+    });
+    expect(wrongClient.status).toBe(400);
+
+    // Replaying the rotated refresh token revokes every token in the family.
+    const replay = await h.tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: String(first.body["refresh_token"]),
+      client_id: client.client_id,
+    });
+    expect(replay.status).toBe(400);
+    expect(((await replay.json()) as Row)["error"]).toBe("invalid_grant");
+    expect((await authenticateMcpToken(h.fake.client, String(second["access_token"]))).ok).toBe(
+      false,
+    );
+    const afterBurn = await h.tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: String(second["refresh_token"]),
+      client_id: client.client_id,
+    });
+    expect(afterBurn.status).toBe(400);
+  });
+
+  it("accepts OAuth access tokens for MCP requests and rejects expired or revoked ones", async () => {
+    const h = await createOAuthHarness();
+    const { client, code } = await h.authorizeCode();
+    const tokens = await h.exchange(client.client_id, code);
+    const accessToken = String(tokens.body["access_token"]);
+    const refreshToken = String(tokens.body["refresh_token"]);
+
+    const auth = await authenticateMcpToken(h.fake.client, accessToken);
+    expect(auth).toMatchObject({ ok: true, storeId: STORE_ID, userId: OAUTH_USER });
+    expect(auth.ok && auth.keyId.startsWith("oauth:")).toBe(true);
+
+    const handler = createMcpHandler({
+      client: h.fake.client,
+      ctx: { storeId: STORE_ID, userId: OAUTH_USER },
+    });
+    const list = await handleMcpRequest(handler, { jsonrpc: "2.0", id: 1, method: "tools/list" });
+    expect(list.status).toBe(200);
+    expect((list.body as Row)["result"]).toMatchObject({ tools: expect.any(Array) });
+
+    // Expire the access token: it is rejected, but the refresh token still rotates.
+    const accessRow = h.fake
+      .getRows("mcp_oauth_tokens")
+      .find((row) => row["token_type"] === "access")!;
+    accessRow["expires_at"] = new Date(Date.now() - 1000).toISOString();
+    expect(await authenticateMcpToken(h.fake.client, accessToken)).toMatchObject({
+      ok: false,
+      status: 401,
+    });
+
+    h.advance(2 * 60 * 60 * 1000);
+    const refreshed = await h.tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+      client_id: client.client_id,
+    });
+    expect(refreshed.status).toBe(200);
+    const fresh = (await refreshed.json()) as any;
+    expect((await authenticateMcpToken(h.fake.client, String(fresh["access_token"]))).ok).toBe(
+      true,
+    );
+
+    // Revoking the refresh token kills the family; unknown tokens still return 200.
+    const revoke = await h.call("/oauth/revoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        token: String(fresh["refresh_token"]),
+        client_id: client.client_id,
+      }).toString(),
+    });
+    expect(revoke.status).toBe(200);
+    expect((await authenticateMcpToken(h.fake.client, String(fresh["access_token"]))).ok).toBe(
+      false,
+    );
+    const unknownRevoke = await h.call("/oauth/revoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: "cody_or_unknown" }).toString(),
+    });
+    expect(unknownRevoke.status).toBe(200);
   });
 });

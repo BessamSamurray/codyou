@@ -4,6 +4,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { asActiveStore } from "@/lib/store-access";
 import { supabase } from "@/integrations/supabase/client";
+import { assignLocation } from "@/lib/browser-navigation";
 import { BRAND_NAME } from "@/lib/coddz";
 import {
   LOGIN_LOGO_DATA_URI,
@@ -57,6 +58,20 @@ function clearRememberedEmail() {
   }
 }
 
+/** Only same-origin paths back to the OAuth consent page are honoured after sign-in. */
+function readSafeAuthRedirect(): string | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("redirect");
+    if (!raw || !raw.startsWith("/oauth/authorize")) return null;
+    const resolved = new URL(raw, window.location.origin);
+    if (resolved.origin !== window.location.origin) return null;
+    if (resolved.pathname !== "/oauth/authorize") return null;
+    return `${resolved.pathname}${resolved.search}`;
+  } catch {
+    return null;
+  }
+}
+
 function AuthPage() {
   const { t } = useLanguage();
   const { user, onboardingCompleted, storeLoaded, refreshStore } = useAuth();
@@ -74,17 +89,23 @@ function AuthPage() {
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [slide, setSlide] = useState(0);
   const [autoplayPaused, setAutoplayPaused] = useState(false);
+  const [redirectTo, setRedirectTo] = useState<string | null>(null);
 
   useEffect(() => {
     setEmail(readRememberedEmail());
+    setRedirectTo(readSafeAuthRedirect());
   }, []);
 
   useEffect(() => {
     if (loading) return;
     if (user && storeLoaded) {
+      if (redirectTo) {
+        assignLocation(redirectTo);
+        return;
+      }
       navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
     }
-  }, [user, storeLoaded, onboardingCompleted, loading, navigate]);
+  }, [user, storeLoaded, onboardingCompleted, loading, navigate, redirectTo]);
 
   useEffect(() => {
     if (autoplayPaused) return;
@@ -203,6 +224,10 @@ function AuthPage() {
       const needsOnboarding = Boolean(
         resolved && resolved.isOwner && !resolved.onboardingCompleted,
       );
+      if (redirectTo) {
+        assignLocation(redirectTo);
+        return;
+      }
       navigate({ to: needsOnboarding ? "/onboarding" : "/dashboard", replace: true });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "";
