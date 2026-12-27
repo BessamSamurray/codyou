@@ -5,16 +5,16 @@ export function LandingWorkflow() {
   const { lang, dir } = useLanguage();
   const { t1, t2, t3, t4, t5, t6, t7, t8, t9 } = LANDING_COPY[lang].workflow;
   return (
-    <section id="workflow" className="bg-surface py-16 px-6">
+    <section id="workflow" className="bg-surface py-16 px-4 sm:px-6">
       <div className="max-w-[1024px] mx-auto flex flex-col gap-10">
         <div className="text-center flex flex-col items-center gap-2">
           <span className="text-[13px] font-semibold text-primary">{t1}</span>
-          <h2 className="font-display text-[36px] font-bold tracking-tight text-on-surface">
+          <h2 className="font-display text-[26px] sm:text-[36px] font-bold tracking-tight text-on-surface">
             {t2}
           </h2>
         </div>
-        <div className="grid grid-cols-3 gap-6">
-          <article className="rounded-3xl bg-surface-container-low p-6 flex flex-col gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article className="rounded-3xl bg-surface-container-low p-5 sm:p-6 flex flex-col gap-5">
             <div
               className="rounded-2xl overflow-hidden bg-linear-to-br from-[#ECFDF5] via-white to-[#F5F5F7] border border-outline-variant/50 h-44 relative flex items-center justify-center p-4"
               dir="ltr"
@@ -80,6 +80,10 @@ export function LandingWorkflow() {
                     <img
                       src="/images/landing/logo.svg"
                       alt="COD YOU"
+                      width={24}
+                      height={24}
+                      loading="lazy"
+                      decoding="async"
                       className="w-6 h-6 object-contain"
                     />
                   </div>
@@ -99,13 +103,15 @@ export function LandingWorkflow() {
               <p className="text-[14px] text-on-surface-variant leading-relaxed">{t5}</p>
             </div>
           </article>
-          <article className="rounded-3xl bg-surface-container-low p-6 flex flex-col gap-5">
+          <article className="rounded-3xl bg-surface-container-low p-5 sm:p-6 flex flex-col gap-5">
             <div className="rounded-2xl overflow-hidden bg-surface h-44">
               <img
                 src="/images/landing/workflow-step-2.webp"
+                alt={t6}
+                width={640}
+                height={478}
                 loading="lazy"
                 decoding="async"
-                alt={t6}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -115,13 +121,15 @@ export function LandingWorkflow() {
               <p className="text-[14px] text-on-surface-variant leading-relaxed">{t7}</p>
             </div>
           </article>
-          <article className="rounded-3xl bg-surface-container-low p-6 flex flex-col gap-5">
+          <article className="rounded-3xl bg-surface-container-low p-5 sm:p-6 flex flex-col gap-5">
             <div className="rounded-2xl overflow-hidden bg-surface h-44">
               <img
                 src="/images/landing/workflow-step-3.webp"
+                alt={t8}
+                width={640}
+                height={478}
                 loading="lazy"
                 decoding="async"
-                alt={t8}
                 className="w-full h-full object-cover"
               />
             </div>

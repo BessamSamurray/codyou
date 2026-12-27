@@ -1,5 +1,5 @@
 import { BRAND_NAME } from "@/lib/coddz";
-import { getStoredT } from "@/lib/i18n";
+import { getStoredLang, getStoredT } from "@/lib/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -114,11 +114,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Alexandria:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Red+Hat+Mono:wght@400;500;600&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Alexandria:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Red+Hat+Mono:wght@400;500;600&display=swap",
         },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=account_balance_wallet,add,add_box,add_circle,add_shopping_cart,arrow_back,arrow_downward,arrow_forward,arrow_outward,arrow_upward,assignment_return,auto_awesome,backpack,bar_chart,blender,bolt,bookmark_add,calculate,call,campaign,cancel,chair,chat,check,check_circle,checkroom,chevron_left,chevron_right,close,cloud_off,cloud_upload,content_copy,dashboard,delete,deployed_code,devices,done_all,download,edit,error,expand_less,expand_more,facebook,filter_alt_off,group,headphones,help,home,hub,image,inventory_2,language,leaderboard,lightbulb,local_shipping,location_on,lock,login,logout,mail,map,menu,music_note,notifications,open_in_new,package_2,pause,payments,people,person_add,phone_callback,phone_missed,play_arrow,print,receipt,receipt_long,receipts,refresh,rocket_launch,save,schedule,search,settings,shield,shopping_bag,shopping_cart_checkout,sms,spa,store,storefront,summarize,support_agent,swap_horiz,sync,task_alt,trending_up,unfold_more,upload,verified,verified_user,visibility,visibility_off,warning,watch,wb_sunny&display=swap",
         },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         { rel: "manifest", href: "/manifest.webmanifest" },
@@ -132,9 +132,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const lang = getStoredLang();
   const t = getStoredT();
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <head>
         <script
           dangerouslySetInnerHTML={{

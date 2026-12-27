@@ -46,33 +46,33 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="flex fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-4"
+      className="flex fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="integrationsModalTitle"
     >
       <div
         id="integrationsDialog"
-        className="w-full max-w-4xl rounded-3xl bg-[#F5F5F7] border border-white/60 shadow-2xl overflow-hidden flex flex-col max-h-[921px]"
+        className="w-full max-w-4xl rounded-2xl sm:rounded-3xl bg-[#F5F5F7] border border-white/60 shadow-2xl overflow-hidden flex flex-col min-h-0 max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]"
       >
-        <div className="px-7 py-5 border-b border-black/[0.07] flex items-center justify-between gap-4 bg-white/95 backdrop-blur-xl">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-[#064E3B] to-[#047857] text-[#6EE7B7] flex items-center justify-center shadow-sm shrink-0">
-              <span className="material-symbols-outlined text-[24px]">hub</span>
+        <div className="px-4 sm:px-7 py-3.5 sm:py-5 border-b border-black/[0.07] flex items-center justify-between gap-3 sm:gap-4 bg-white/95 backdrop-blur-xl shrink-0">
+          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-linear-to-br from-[#064E3B] to-[#047857] text-[#6EE7B7] flex items-center justify-center shadow-sm shrink-0">
+              <span className="material-symbols-outlined text-[22px] sm:text-[24px]">hub</span>
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h3
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <h2
                   id="integrationsModalTitle"
-                  className="font-display text-[21px] font-bold text-on-surface"
+                  className="font-display text-[18px] sm:text-[21px] font-bold text-on-surface"
                 >
                   {t1}
-                </h3>
-                <span className="rounded-full bg-[#ECFDF5] border border-[#10B981]/35 text-[#047857] px-3 py-0.5 text-[11px] font-bold">
+                </h2>
+                <span className="rounded-full bg-[#ECFDF5] border border-[#10B981]/35 text-[#047857] px-2.5 sm:px-3 py-0.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
                   {t2}
                 </span>
               </div>
-              <p className="text-[13px] text-on-surface-variant mt-0.5">{t3}</p>
+              <p className="text-[12px] sm:text-[13px] text-on-surface-variant mt-0.5">{t3}</p>
             </div>
           </div>
           <button
@@ -85,7 +85,7 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
-        <div className="p-6 overflow-y-auto grid grid-cols-3 gap-3.5">
+        <div className="p-3 sm:p-6 overflow-y-auto min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-max gap-3 sm:gap-3.5 content-start">
           <div className="rounded-2xl bg-white border border-black/[0.07] shadow-xs hover:shadow-md hover:-translate-y-0.5 overflow-hidden flex flex-col justify-between transition-all">
             <div className="h-1 w-full bg-[#95BF47]"></div>
             <div className="p-4 flex flex-col gap-3">
@@ -94,6 +94,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/shopify.svg"
                     alt="Shopify"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="w-6 h-6 object-contain"
                   />
                 </div>
@@ -120,6 +124,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/youcan.svg"
                     alt="YouCan"
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
                     className="w-11 h-11 object-cover"
                   />
                 </div>
@@ -146,6 +154,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/woocommerce.svg"
                     alt="WooCommerce"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-7 h-7 object-contain"
                   />
                 </div>
@@ -174,6 +186,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/google-sheets.svg"
                     alt="Google Sheets"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="w-6 h-6 object-contain"
                   />
                 </div>
@@ -202,6 +218,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/airtable.svg"
                     alt="Airtable"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="w-6 h-6 object-contain"
                   />
                 </div>
@@ -228,6 +248,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/meta.svg"
                     alt="Meta"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="w-6 h-6 object-contain"
                   />
                 </div>
@@ -256,6 +280,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/tiktok.svg"
                     alt="TikTok"
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
                     className="w-11 h-11 object-cover"
                   />
                 </div>
@@ -284,6 +312,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/snapchat.svg"
                     alt="Snapchat"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-7 h-7 object-contain"
                   />
                 </div>
@@ -312,6 +344,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/google-ads.svg"
                     alt="Google Ads"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="w-6 h-6 object-contain"
                   />
                 </div>
@@ -340,6 +376,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/whatsapp.svg"
                     alt="WhatsApp Business"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-7 h-7 object-contain"
                   />
                 </div>
@@ -368,6 +408,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/telegram.svg"
                     alt="Telegram"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-7 h-7 object-contain"
                   />
                 </div>
@@ -396,6 +440,10 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
                   <img
                     src="/images/landing/zapier.svg"
                     alt="Zapier"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="w-6 h-6 object-contain"
                   />
                 </div>
@@ -417,9 +465,9 @@ export function IntegrationsModal({ onClose }: IntegrationsModalProps) {
             </div>
           </div>
         </div>
-        <div className="px-7 py-4 bg-white/95 border-t border-black/[0.07] flex items-center justify-between gap-4">
-          <span className="text-[12px] text-on-surface-variant">{t29}</span>
-          <div className="flex items-center gap-2.5 shrink-0">
+        <div className="px-4 sm:px-7 py-3.5 sm:py-4 bg-white/95 border-t border-black/[0.07] flex flex-wrap items-center justify-between gap-3 sm:gap-4 shrink-0">
+          <span className="text-[11px] sm:text-[12px] text-on-surface-variant">{t29}</span>
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               id="closeIntegrationsModalFooter"
               type="button"

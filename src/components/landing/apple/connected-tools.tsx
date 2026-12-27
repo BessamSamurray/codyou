@@ -4,33 +4,46 @@ import { LANDING_COPY } from "./copy";
 export function LandingConnectedTools() {
   const { lang, dir } = useLanguage();
   const {
-    t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12,
-    t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24,
+    t1,
+    t2,
+    t3,
+    t4,
+    t5,
+    t6,
+    t7,
+    t8,
+    t9,
+    t10,
+    t11,
+    t12,
+    t13,
+    t14,
+    t15,
+    t16,
+    t17,
+    t18,
+    t19,
+    t20,
+    t21,
+    t22,
+    t23,
+    t24,
   } = LANDING_COPY[lang].connectedTools;
   return (
     <section
       id="connected-tools"
       dir={dir}
-      className="bg-[#fafcfa] text-[#191c19] py-20 px-6 border-t border-black/[0.04]"
-      style={
-        lang === "ar"
-          ? undefined
-          : { fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }
-      }
+      className="bg-[#fafcfa] text-[#191c19] py-14 sm:py-20 px-4 sm:px-6 border-t border-black/[0.04]"
     >
       <div className="w-full max-w-[1160px] mx-auto">
-        <div className="max-w-2xl mb-10">
-          <p className="text-[13px] font-bold tracking-wide text-[#2c6e49] mb-2.5">
-            {t1}
-          </p>
-          <h2 className="text-[34px] leading-[1.18] font-bold tracking-[-0.025em] text-[#191c19] mb-3">
+        <div className="max-w-2xl mb-8 sm:mb-10">
+          <p className="text-[13px] font-bold tracking-wide text-[#2c6e49] mb-2.5">{t1}</p>
+          <h2 className="font-display text-[26px] sm:text-[34px] leading-[1.18] font-bold tracking-[-0.02em] text-[#191c19] mb-3">
             {t2}
           </h2>
-          <p className="text-[16px] leading-[1.6] text-[#404942]">
-            {t3}
-          </p>
+          <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#404942]">{t3}</p>
         </div>
-        <div className="grid grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           <article className="bg-white rounded-[16px] border border-[#dbe5db] shadow-[0_8px_28px_-8px_rgba(25,28,25,0.06)] p-2 flex flex-col transition-transform duration-200 hover:-translate-y-1">
             <div className="preview-panel aspect-[4/3] rounded-[12px] border border-[#dbe5db]/60 p-4 flex flex-col justify-between relative overflow-hidden">
               <div className="flex items-start justify-between gap-2">
@@ -95,9 +108,7 @@ export function LandingConnectedTools() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[14px] font-bold text-[#191c19] leading-tight">
-                      {t7}
-                    </span>
+                    <span className="text-[14px] font-bold text-[#191c19] leading-tight">{t7}</span>
                     <span className="inline-flex items-center rounded-full bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 text-[11px] font-semibold">
                       {t8}
                     </span>
@@ -129,9 +140,7 @@ export function LandingConnectedTools() {
               <h3 className="text-[18px] leading-[1.32] font-bold text-[#191c19] tracking-[-0.015em] mb-2">
                 {t10}
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#404942]">
-                {t11}
-              </p>
+              <p className="text-[14px] leading-[1.6] text-[#404942]">{t11}</p>
             </div>
           </article>
           <article className="bg-white rounded-[16px] border border-[#dbe5db] shadow-[0_8px_28px_-8px_rgba(25,28,25,0.06)] p-2 flex flex-col transition-transform duration-200 hover:-translate-y-1">
@@ -271,21 +280,25 @@ export function LandingConnectedTools() {
               <h3 className="text-[18px] leading-[1.32] font-bold text-[#191c19] tracking-[-0.015em] mb-2">
                 {t16}
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#404942] mb-4">
-                {t17}
-              </p>
-              <div className="mt-auto flex items-center gap-5 text-[13px] font-semibold">
+              <p className="text-[14px] leading-[1.6] text-[#404942] mb-4">{t17}</p>
+              <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-semibold">
                 <a
                   href="#carriers"
-                  className="text-[#2c6e49] hover:text-[#191c19] transition-colors"
+                  className="inline-flex items-center gap-1 text-[#2c6e49] hover:text-[#191c19] transition-colors"
                 >
                   {t18}
+                  <span className="dir-flip inline-block" aria-hidden="true">
+                    ←
+                  </span>
                 </a>
                 <a
                   href="#workflow"
-                  className="text-[#2c6e49] hover:text-[#191c19] transition-colors"
+                  className="inline-flex items-center gap-1 text-[#2c6e49] hover:text-[#191c19] transition-colors"
                 >
                   {t19}
+                  <span className="dir-flip inline-block" aria-hidden="true">
+                    ←
+                  </span>
                 </a>
               </div>
             </div>
@@ -377,15 +390,16 @@ export function LandingConnectedTools() {
               <h3 className="text-[18px] leading-[1.32] font-bold text-[#191c19] tracking-[-0.015em] mb-2">
                 {t22}
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#404942] mb-4">
-                {t23}
-              </p>
+              <p className="text-[14px] leading-[1.6] text-[#404942] mb-4">{t23}</p>
               <div className="mt-auto text-[13px] font-semibold">
                 <a
                   href="#pricing"
-                  className="text-[#2c6e49] hover:text-[#191c19] transition-colors"
+                  className="inline-flex items-center gap-1 text-[#2c6e49] hover:text-[#191c19] transition-colors"
                 >
                   {t24}
+                  <span className="dir-flip inline-block" aria-hidden="true">
+                    ←
+                  </span>
                 </a>
               </div>
             </div>

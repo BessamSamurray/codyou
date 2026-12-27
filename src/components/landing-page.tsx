@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { CarriersModal } from "./landing/apple/carriers-modal";
 import { LandingCalculator } from "./landing/apple/calculator";
 import { LandingCarriers } from "./landing/apple/carriers";
@@ -16,16 +23,27 @@ import { LandingWilayaMap } from "./landing/apple/wilaya-map";
 import { LandingWorkflow } from "./landing/apple/workflow";
 
 const TRIGGER_SELECTOR = "[data-open-carriers],[data-open-integrations]";
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function triggerFrom(target: EventTarget | null): Element | null {
   if (!(target instanceof Element)) return null;
   return target.closest(TRIGGER_SELECTOR);
 }
 
+function focusableIn(container: Element): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true",
+  );
+}
+
 export function LandingPage() {
   const [carriersModal, setCarriersModal] = useState<{ focusCarrier: string } | null>(null);
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
   const anyOpen = carriersModal !== null || integrationsOpen;
+  const openDialogId =
+    carriersModal !== null ? "carriersModal" : integrationsOpen ? "integrationsModal" : null;
+  const triggerRef = useRef<Element | null>(null);
 
   const closeModals = useCallback(() => {
     setCarriersModal(null);
@@ -33,6 +51,7 @@ export function LandingPage() {
   }, []);
 
   const openFromTrigger = useCallback((trigger: Element) => {
+    triggerRef.current = trigger;
     if (trigger.hasAttribute("data-open-integrations")) {
       setIntegrationsOpen(true);
       return;
@@ -64,6 +83,7 @@ export function LandingPage() {
   );
 
   useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>(".landing-apple main section"),
     );
@@ -87,22 +107,57 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
-    if (!anyOpen) return;
+    if (!openDialogId) return;
+    const modal = document.getElementById(openDialogId);
+    if (!modal) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const initialFocusable = focusableIn(modal)[0];
+    initialFocusable?.focus({ preventScroll: true });
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") closeModals();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeModals();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = focusableIn(modal);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const current = document.activeElement;
+      if (event.shiftKey) {
+        if (current === first || !modal.contains(current)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (current === last || !modal.contains(current)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      const trigger = triggerRef.current;
+      triggerRef.current = null;
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
     };
-  }, [anyOpen, closeModals]);
+  }, [openDialogId, closeModals]);
 
   return (
     <div className="landing-apple" onClick={handleClick} onKeyDown={handleKeyDown}>
-      <div className="min-h-[1024px] flex flex-col bg-surface overflow-x-clip">
+      <div
+        className="min-h-[1024px] flex flex-col bg-surface overflow-x-clip"
+        inert={anyOpen}
+        aria-hidden={anyOpen || undefined}
+      >
         <LandingHeader />
         <main id="main-content" className="flex-1">
           <LandingRibbon />

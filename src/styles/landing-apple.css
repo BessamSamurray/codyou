@@ -115,7 +115,8 @@ html[dir="ltr"] .landing-apple .dir-flip {
   will-change: transform;
 }
 
-.carrier-marquee:hover .carrier-marquee-track {
+.carrier-marquee:hover .carrier-marquee-track,
+.carrier-marquee:focus-within .carrier-marquee-track {
   animation-play-state: paused;
 }
 
@@ -832,6 +833,7 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   fill: #ffffff;
 }
 
+
 html { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -847,4 +849,41 @@ html { scroll-behavior: smooth; }
 .landing-apple main section {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
+}
+
+@media (max-width: 1023px) {
+  .hero-viewport {
+    perspective: none;
+  }
+
+  .hero-viewport .hero-slide {
+    position: relative;
+    inset: auto;
+    display: none;
+    will-change: auto;
+  }
+
+  .hero-viewport .hero-slide.is-active {
+    display: grid;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-apple *,
+  .landing-apple *::before,
+  .landing-apple *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .landing-apple .carrier-marquee-track,
+  .landing-apple .hero-progress-fill {
+    animation: none !important;
+  }
 }

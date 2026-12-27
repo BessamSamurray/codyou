@@ -81,18 +81,20 @@ export function LandingWilayaMap() {
   const active = hubs.find((hub) => hub.id === activeHub) ?? hubs[0]!;
 
   return (
-    <section id="wilaya-map" className="bg-white py-20 px-6">
-      <div className="max-w-[1024px] mx-auto grid grid-cols-12 gap-8 items-center">
-        <div className="col-span-5 flex flex-col gap-5">
+    <section id="wilaya-map" className="bg-white py-12 sm:py-20 px-4 sm:px-6">
+      <div className="max-w-[1024px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="col-span-1 lg:col-span-5 flex flex-col gap-4 sm:gap-5 min-w-0">
           <div className="flex flex-col gap-2.5">
-            <span className="self-start inline-flex items-center gap-2 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 px-3.5 py-1 text-[12px] font-bold text-[#047857]">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-              {copy.t1}
+            <span className="self-start inline-flex items-center gap-2 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 px-3 sm:px-3.5 py-1 text-[11px] sm:text-[12px] font-bold text-[#047857] max-w-full text-start">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" />
+              <span>{copy.t1}</span>
             </span>
-            <h3 className="font-display text-[32px] leading-[1.2] font-bold tracking-tight text-on-surface">
+            <h2 className="font-display text-[24px] sm:text-[32px] leading-[1.2] font-bold tracking-tight text-on-surface">
               {copy.t2}
-            </h3>
-            <p className="text-[15px] text-on-surface-variant leading-relaxed">{copy.t3}</p>
+            </h2>
+            <p className="text-[14px] sm:text-[15px] text-on-surface-variant leading-relaxed">
+              {copy.t3}
+            </p>
           </div>
           <div className="flex flex-col gap-2" id="wilayaHubList">
             {hubs.map((hub) => {
@@ -104,23 +106,23 @@ export function LandingWilayaMap() {
                   data-hub={hub.id}
                   onClick={() => setActiveHub(hub.id)}
                   aria-pressed={isActive}
-                  className={`wilaya-hub-btn cursor-pointer w-full rounded-2xl px-4 py-3 flex items-center justify-between transition-all ${isActive ? "bg-[#ECFDF5] border border-[#10B981]/50 shadow-2xs" : "bg-[#F5F5F7] hover:bg-[#ECFDF5]/60 border border-black/[0.06]"}`}
+                  className={`wilaya-hub-btn cursor-pointer w-full rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 transition-all ${isActive ? "bg-[#ECFDF5] border border-[#10B981]/50 shadow-2xs" : "bg-[#F5F5F7] hover:bg-[#ECFDF5]/60 border border-black/[0.06]"}`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-xl font-mono text-[12px] font-bold flex items-center justify-center ${isActive ? "bg-[#047857] text-white" : "bg-white text-on-surface border border-black/10"}`}
+                      className={`w-8 h-8 rounded-xl font-mono text-[12px] font-bold flex items-center justify-center shrink-0 ${isActive ? "bg-[#047857] text-white" : "bg-white text-on-surface border border-black/10"}`}
                     >
                       {hub.code}
                     </span>
-                    <div className="text-end">
-                      <div className="font-headline text-[14px] font-bold text-on-surface">
+                    <div className="text-start min-w-0">
+                      <div className="font-headline text-[13px] sm:text-[14px] font-bold text-on-surface">
                         {hub.name}
                       </div>
                       <div className="text-[11px] text-on-surface-variant">{hub.sub}</div>
                     </div>
                   </div>
                   <span
-                    className={`font-mono text-[12px] font-bold bg-white rounded-full px-2.5 py-1 ${isActive ? "text-[#047857] border border-[#10B981]/25" : "text-on-surface border border-black/10"}`}
+                    className={`font-mono text-[11px] sm:text-[12px] font-bold bg-white rounded-full px-2.5 py-1 shrink-0 ${isActive ? "text-[#047857] border border-[#10B981]/25" : "text-on-surface border border-black/10"}`}
                   >
                     {hub.price}
                   </span>
@@ -129,9 +131,14 @@ export function LandingWilayaMap() {
             })}
           </div>
         </div>
-        <div className="col-span-7">
-          <div className="relative rounded-[28px] bg-linear-to-br from-[#F4FBF8] via-[#ECFDF5] to-[#D1FAE5]/65 border border-[#10B981]/25 shadow-lg overflow-hidden h-[470px]">
-            <svg viewBox="0 0 680 460" className="w-full h-full" role="img" aria-label={t18}>
+        <div className="col-span-1 lg:col-span-7 min-w-0">
+          <div className="relative rounded-[20px] sm:rounded-[28px] bg-linear-to-br from-[#F4FBF8] via-[#ECFDF5] to-[#D1FAE5]/65 border border-[#10B981]/25 shadow-lg overflow-hidden lg:h-[470px]">
+            <svg
+              viewBox="0 0 680 460"
+              className="block w-full h-auto lg:h-full"
+              role="img"
+              aria-label={t18}
+            >
               <defs>
                 <pattern id="appleMapDots" width="20" height="20" patternUnits="userSpaceOnUse">
                   <circle cx="2" cy="2" r="1" fill="#047857" opacity="0.14"></circle>
@@ -430,8 +437,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -473,8 +496,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -516,8 +555,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -559,8 +614,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -602,8 +673,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -659,8 +746,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6"
                   y="-6"
@@ -682,8 +785,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -711,8 +830,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -754,8 +889,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -811,8 +962,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -868,8 +1035,24 @@ export function LandingWilayaMap() {
                   } as CSSProperties
                 }
               >
-                <rect x="-11" y="-11" width="22" height="22" rx="7" fill="#059669" opacity="0.10"></rect>
-                <rect x="-9" y="-9" width="18" height="18" rx="5" fill="#059669" opacity="0.16"></rect>
+                <rect
+                  x="-11"
+                  y="-11"
+                  width="22"
+                  height="22"
+                  rx="7"
+                  fill="#059669"
+                  opacity="0.10"
+                ></rect>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="5"
+                  fill="#059669"
+                  opacity="0.16"
+                ></rect>
                 <rect
                   x="-6.5"
                   y="-6.5"
@@ -921,7 +1104,18 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("algiers")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "algiers" ? " is-active" : ""}`}
               >
-                <circle r="15" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.2s", "--pin-op-from": "0.35", "--pin-op-to": "0.05" } as CSSProperties}></circle>
+                <circle
+                  r="15"
+                  fill="#10B981"
+                  className="dz-pin-pulse"
+                  style={
+                    {
+                      "--pin-dur": "2.2s",
+                      "--pin-op-from": "0.35",
+                      "--pin-op-to": "0.05",
+                    } as CSSProperties
+                  }
+                ></circle>
                 <circle r="7.5" fill="#047857" stroke="#FFFFFF" strokeWidth="2.5"></circle>
                 <g transform="translate(0, -18)">
                   <rect x="-36" y="-12" width="72" height="20" rx="10" fill="#064E3B"></rect>
@@ -943,7 +1137,12 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("oran")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "oran" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.6s" } as CSSProperties}></circle>
+                <circle
+                  r="12"
+                  fill="#10B981"
+                  className="dz-pin-pulse"
+                  style={{ "--pin-dur": "2.6s" } as CSSProperties}
+                ></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(-44, -2)">
                   <rect
@@ -974,7 +1173,12 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("constantine")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "constantine" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.4s" } as CSSProperties}></circle>
+                <circle
+                  r="12"
+                  fill="#10B981"
+                  className="dz-pin-pulse"
+                  style={{ "--pin-dur": "2.4s" } as CSSProperties}
+                ></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(48, -2)">
                   <rect
@@ -1005,7 +1209,12 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("ouargla")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "ouargla" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "2.8s" } as CSSProperties}></circle>
+                <circle
+                  r="12"
+                  fill="#10B981"
+                  className="dz-pin-pulse"
+                  style={{ "--pin-dur": "2.8s" } as CSSProperties}
+                ></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(44, 0)">
                   <rect
@@ -1036,7 +1245,12 @@ export function LandingWilayaMap() {
                 onClick={() => setActiveHub("tamanrasset")}
                 className={`wilaya-map-pin cursor-pointer${activeHub === "tamanrasset" ? " is-active" : ""}`}
               >
-                <circle r="12" fill="#10B981" className="dz-pin-pulse" style={{ "--pin-dur": "3s" } as CSSProperties}></circle>
+                <circle
+                  r="12"
+                  fill="#10B981"
+                  className="dz-pin-pulse"
+                  style={{ "--pin-dur": "3s" } as CSSProperties}
+                ></circle>
                 <circle r="6" fill="#059669" stroke="#FFFFFF" strokeWidth="2"></circle>
                 <g transform="translate(48, 0)">
                   <rect
@@ -1062,36 +1276,46 @@ export function LandingWilayaMap() {
                 </g>
               </g>
             </svg>
-            <div className="absolute top-4 right-4 rounded-full bg-white/95 border border-[#10B981]/25 px-3.5 py-1.5 shadow-sm flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-              <span className="text-[12px] font-bold text-on-surface">{copy.t30}</span>
+            <div className="absolute top-3 inset-x-3 sm:inset-x-auto sm:top-4 sm:right-4 rounded-full bg-white/95 backdrop-blur-md border border-[#10B981]/25 px-3 sm:px-3.5 py-1.5 shadow-sm flex items-center justify-center sm:justify-start gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" />
+              <span className="text-[10px] sm:text-[12px] font-bold text-on-surface">
+                {copy.t30}
+              </span>
             </div>
-            <div className="absolute bottom-4 inset-x-4 rounded-2xl bg-white/95 backdrop-blur-xl border border-black/[0.06] p-4 shadow-lg flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0">
+            <div className="mx-3 mb-3 sm:mx-4 sm:mb-4 rounded-2xl bg-white/95 backdrop-blur-xl border border-black/[0.06] p-3 sm:p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 lg:absolute lg:bottom-4 lg:inset-x-4 lg:m-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-[20px]">local_shipping</span>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div
                     id="hubCardTitle"
-                    className="font-headline text-[14px] font-bold text-on-surface"
+                    className="font-headline text-[13px] sm:text-[14px] font-bold text-on-surface"
                   >
                     {active.title}
                   </div>
-                  <div id="hubCardMeta" className="text-[12px] text-on-surface-variant">
+                  <div
+                    id="hubCardMeta"
+                    className="text-[11px] sm:text-[12px] text-on-surface-variant"
+                  >
                     {active.meta}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0" dir="ltr">
-                <div className="rounded-xl bg-[#ECFDF5] border border-[#10B981]/30 px-3 py-1.5 text-center">
-                  <div className="text-[10px] font-semibold text-[#047857]">Home</div>
+              <div
+                className="flex items-center gap-2 shrink-0 w-full sm:w-auto"
+                dir={lang === "ar" ? "rtl" : "ltr"}
+              >
+                <div className="flex-1 sm:flex-none rounded-xl bg-[#ECFDF5] border border-[#10B981]/30 px-3 py-1.5 text-center">
+                  <div className="text-[10px] font-semibold text-[#047857]">{copy.homeLabel}</div>
                   <div id="hubCardHome" className="font-mono text-[13px] font-bold text-on-surface">
                     {active.home}
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F5F5F7] border border-black/[0.08] px-3 py-1.5 text-center">
-                  <div className="text-[10px] font-semibold text-on-surface-variant">Stop Desk</div>
+                <div className="flex-1 sm:flex-none rounded-xl bg-[#F5F5F7] border border-black/[0.08] px-3 py-1.5 text-center">
+                  <div className="text-[10px] font-semibold text-on-surface-variant">
+                    {copy.deskLabel}
+                  </div>
                   <div id="hubCardDesk" className="font-mono text-[13px] font-bold text-on-surface">
                     {active.desk}
                   </div>

@@ -49,21 +49,23 @@ export function LandingFeatures() {
     t43,
   } = LANDING_COPY[lang].features;
   return (
-    <section id="features" className="bg-surface-container-low py-20 px-6">
-      <div className="max-w-[1024px] mx-auto flex flex-col gap-12">
+    <section id="features" className="bg-surface-container-low py-16 sm:py-20 px-4 sm:px-6">
+      <div className="max-w-[1024px] mx-auto flex flex-col gap-10 sm:gap-12">
         <div className="text-center flex flex-col items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 px-3.5 py-1 text-[12px] font-semibold text-[#047857]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#047857]"></span>
             <span>{t1}</span>
           </span>
-          <h2 className="font-display text-[38px] font-bold tracking-tight text-on-surface">
+          <h2 className="font-display text-[26px] sm:text-[38px] font-bold tracking-tight text-on-surface">
             {t2}
           </h2>
-          <p className="text-[16px] text-on-surface-variant max-w-xl leading-relaxed">{t3}</p>
+          <p className="text-[15px] sm:text-[16px] text-on-surface-variant max-w-xl leading-relaxed">
+            {t3}
+          </p>
         </div>
-        <div className="grid grid-cols-3 gap-5">
-          <article className="bento-card col-span-2 rounded-3xl bg-linear-to-br from-white via-white to-[#ECFDF5]/80 border border-outline-variant/60 p-7 flex flex-col justify-between gap-6 shadow-xs relative overflow-hidden">
-            <div className="flex items-start justify-between gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <article className="bento-card md:col-span-2 rounded-3xl bg-linear-to-br from-white via-white to-[#ECFDF5]/80 border border-outline-variant/60 p-5 sm:p-7 flex flex-col justify-between gap-6 shadow-xs relative overflow-hidden">
+            <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
               <div className="flex flex-col gap-2.5 max-w-md">
                 <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
                   <span className="material-symbols-outlined text-[24px]">receipt_long</span>
@@ -76,26 +78,26 @@ export function LandingFeatures() {
                 <span>{t6}</span>
               </span>
             </div>
-            <div className="rounded-2xl bg-[#F5F5F7]/90 border border-outline-variant/50 p-3.5 flex items-center justify-between gap-2">
+            <div className="rounded-2xl bg-[#F5F5F7]/90 border border-outline-variant/50 p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-outline-variant/40 shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-[#10B981]"></span>
                 <span className="text-[11px] font-bold text-on-surface">{t7}</span>
               </div>
-              <div className="flex-1 h-1 rounded-full bg-[#D2D2D7]/70 relative overflow-hidden">
+              <div className="hidden sm:block flex-1 min-w-4 h-1 rounded-full bg-[#D2D2D7]/70 relative overflow-hidden">
                 <div className="anim-sweep absolute inset-y-0 w-1/2 rounded-full bg-[#047857]"></div>
               </div>
               <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-outline-variant/40 shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-[#047857]"></span>
                 <span className="text-[11px] font-bold text-on-surface">{t8}</span>
               </div>
-              <div className="flex-1 h-1 rounded-full bg-[#D2D2D7]/70 relative overflow-hidden">
+              <div className="hidden sm:block flex-1 min-w-4 h-1 rounded-full bg-[#D2D2D7]/70 relative overflow-hidden">
                 <div className="anim-sweep absolute inset-y-0 w-1/2 rounded-full bg-[#10B981]"></div>
               </div>
               <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-outline-variant/40 shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-[#065F46]"></span>
                 <span className="text-[11px] font-bold text-on-surface">{t9}</span>
               </div>
-              <div className="flex-1 h-1 rounded-full bg-[#D2D2D7]/70 relative overflow-hidden">
+              <div className="hidden sm:block flex-1 min-w-4 h-1 rounded-full bg-[#D2D2D7]/70 relative overflow-hidden">
                 <div className="anim-sweep absolute inset-y-0 w-1/2 rounded-full bg-[#047857]"></div>
               </div>
               <div className="flex items-center gap-1.5 bg-[#047857] text-white rounded-xl px-3 py-2 shadow-xs">
@@ -104,7 +106,7 @@ export function LandingFeatures() {
               </div>
             </div>
           </article>
-          <article className="bento-card col-span-1 rounded-3xl bg-[#064E3B] text-white p-7 flex flex-col justify-between gap-6 shadow-sm relative overflow-hidden">
+          <article className="bento-card md:col-span-1 rounded-3xl bg-[#064E3B] text-white p-5 sm:p-7 flex flex-col justify-between gap-6 shadow-sm relative overflow-hidden">
             <div
               className="pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-[#10B981]/25 blur-2xl"
               aria-hidden="true"
@@ -131,7 +133,7 @@ export function LandingFeatures() {
               </div>
             </div>
           </article>
-          <article className="bento-card rounded-3xl bg-surface border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bento-card rounded-3xl bg-surface border border-outline-variant/60 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-xs">
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
@@ -156,7 +158,7 @@ export function LandingFeatures() {
             role="button"
             tabIndex={0}
             data-open-carriers
-            className="bento-card cursor-pointer rounded-3xl bg-surface border border-outline-variant/60 hover:border-[#047857]/50 p-6 flex flex-col justify-between gap-5 shadow-xs group"
+            className="bento-card cursor-pointer rounded-3xl bg-surface border border-outline-variant/60 hover:border-[#047857]/50 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-xs group"
           >
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
@@ -170,13 +172,15 @@ export function LandingFeatures() {
               <h3 className="font-headline text-[18px] font-bold text-on-surface">{t20}</h3>
               <p className="text-[14px] text-on-surface-variant leading-relaxed">{t21}</p>
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-[#F5F5F7] group-hover:bg-[#ECFDF5] transition-colors px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F5F5F7] group-hover:bg-[#ECFDF5] transition-colors px-3 py-2">
               <div className="flex items-center -space-x-2 space-x-reverse">
                 <img
                   src="/images/landing/carrier-yalidine.webp"
                   loading="lazy"
                   decoding="async"
                   alt="Yalidine"
+                  width={24}
+                  height={24}
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
                 <img
@@ -184,6 +188,8 @@ export function LandingFeatures() {
                   loading="lazy"
                   decoding="async"
                   alt="ZR Express"
+                  width={24}
+                  height={24}
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
                 <img
@@ -191,6 +197,8 @@ export function LandingFeatures() {
                   loading="lazy"
                   decoding="async"
                   alt="Maystro"
+                  width={24}
+                  height={24}
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
                 <img
@@ -198,6 +206,8 @@ export function LandingFeatures() {
                   loading="lazy"
                   decoding="async"
                   alt="Noest"
+                  width={24}
+                  height={24}
                   className="w-6 h-6 rounded-full object-cover ring-2 ring-white"
                 />
               </div>
@@ -207,7 +217,7 @@ export function LandingFeatures() {
               </span>
             </div>
           </article>
-          <article className="bento-card rounded-3xl bg-surface border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bento-card rounded-3xl bg-surface border border-outline-variant/60 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-xs">
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
@@ -231,7 +241,7 @@ export function LandingFeatures() {
               </div>
             </div>
           </article>
-          <article className="bento-card col-span-1 rounded-3xl bg-surface border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bento-card md:col-span-1 rounded-3xl bg-surface border border-outline-variant/60 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-xs">
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
@@ -260,9 +270,9 @@ export function LandingFeatures() {
             role="button"
             tabIndex={0}
             data-open-integrations
-            className="bento-card cursor-pointer col-span-2 rounded-3xl bg-linear-to-br from-[#F0FDF4] via-white to-white border border-[#10B981]/25 hover:border-[#047857]/50 p-7 flex flex-col justify-between gap-6 shadow-xs group"
+            className="bento-card cursor-pointer md:col-span-2 rounded-3xl bg-linear-to-br from-[#F0FDF4] via-white to-white border border-[#10B981]/25 hover:border-[#047857]/50 p-5 sm:p-7 flex flex-col justify-between gap-6 shadow-xs group"
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
               <div className="flex flex-col gap-2.5 max-w-md">
                 <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
                   <span className="material-symbols-outlined text-[24px]">hub</span>
@@ -275,11 +285,15 @@ export function LandingFeatures() {
                 <span className="material-symbols-outlined text-[14px] dir-flip">chevron_left</span>
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2.5" dir="ltr">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5" dir="ltr">
               <div className="anim-store-float rounded-2xl bg-white border border-outline-variant/60 px-3 py-2.5 flex items-center justify-center gap-2 shadow-2xs">
                 <img
                   src="/images/landing/shopify.svg"
                   alt="Shopify"
+                  width={16}
+                  height={16}
+                  loading="lazy"
+                  decoding="async"
                   className="w-4 h-4 shrink-0 object-contain"
                 />
                 <span className="text-[12px] font-bold text-on-surface">Shopify</span>
@@ -288,6 +302,10 @@ export function LandingFeatures() {
                 <img
                   src="/images/landing/youcan.svg"
                   alt="YouCan"
+                  width={16}
+                  height={16}
+                  loading="lazy"
+                  decoding="async"
                   className="w-4 h-4 shrink-0 rounded-[4px] object-contain"
                 />
                 <span className="text-[12px] font-bold text-on-surface">YouCan</span>
@@ -296,6 +314,10 @@ export function LandingFeatures() {
                 <img
                   src="/images/landing/woocommerce.svg"
                   alt="WooCommerce"
+                  width={20}
+                  height={16}
+                  loading="lazy"
+                  decoding="async"
                   className="w-5 h-4 shrink-0 object-contain"
                 />
                 <span className="text-[12px] font-bold text-on-surface">WooCommerce</span>
@@ -304,13 +326,17 @@ export function LandingFeatures() {
                 <img
                   src="/images/landing/google-sheets.svg"
                   alt="Google Sheets"
+                  width={16}
+                  height={16}
+                  loading="lazy"
+                  decoding="async"
                   className="w-4 h-4 shrink-0 object-contain"
                 />
                 <span className="text-[12px] font-bold text-on-surface">Google Sheets</span>
               </div>
             </div>
           </article>
-          <article className="bento-card col-span-2 rounded-3xl bg-surface border border-outline-variant/60 p-7 flex items-center justify-between gap-6 shadow-xs">
+          <article className="bento-card md:col-span-2 rounded-3xl bg-surface border border-outline-variant/60 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 shadow-xs">
             <div className="flex flex-col gap-2.5 max-w-sm">
               <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
                 <span className="material-symbols-outlined text-[24px]">chat</span>
@@ -318,7 +344,7 @@ export function LandingFeatures() {
               <h3 className="font-headline text-[20px] font-bold text-on-surface">{t33}</h3>
               <p className="text-[14px] text-on-surface-variant leading-relaxed">{t34}</p>
             </div>
-            <div className="anim-store-float flex-1 max-w-[270px] rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 p-3.5 flex flex-col gap-2 shadow-xs">
+            <div className="anim-store-float w-full sm:flex-1 sm:max-w-[270px] rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 p-3.5 flex flex-col gap-2 shadow-xs">
               <div className="flex items-center justify-between text-[10px] font-bold text-[#047857]">
                 <span className="flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
@@ -333,7 +359,7 @@ export function LandingFeatures() {
               </div>
             </div>
           </article>
-          <article className="bento-card col-span-1 rounded-3xl bg-surface border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bento-card md:col-span-1 rounded-3xl bg-surface border border-outline-variant/60 p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-xs">
             <div className="flex flex-col gap-2.5">
               <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#10B981]/30 flex items-center justify-center text-[#047857]">
                 <span className="material-symbols-outlined text-[24px]">group</span>

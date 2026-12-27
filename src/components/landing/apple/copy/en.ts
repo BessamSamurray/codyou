@@ -13,7 +13,7 @@ export const en: LandingCopy = {
     t9: "Start free",
   },
   ribbon: {
-    t1: "New: direct connection with 8 Algerian delivery companies and coverage of 58 wilayas.",
+    t1: "New: direct connection with 12 Algerian delivery companies and coverage of 58 wilayas.",
     t2: "Discover now",
   },
   hero: {
@@ -81,7 +81,7 @@ export const en: LandingCopy = {
     t62: "Postpone",
     t63: "Batch dispatch to carriers",
     t64: "Generating 48 waybills in parallel",
-    t65: "8 carriers connected",
+    t65: "12 carriers connected",
     t66: "22 parcels · 94% delivered",
     t67: "14 parcels · 91% delivered",
     t68: "8 parcels · 89% delivered",
@@ -113,6 +113,8 @@ export const en: LandingCopy = {
     t94: "+385,400 DZD",
     t95: "ZR Express transfer",
     t96: "+257,400 DZD",
+    pauseSlides: "Pause slideshow autoplay",
+    playSlides: "Resume slideshow autoplay",
   },
   metrics: {
     t1: "Built for speed and precision in the Algerian market.",
@@ -146,6 +148,8 @@ export const en: LandingCopy = {
     t21: "Net profit after shipping and returns",
     t22: "284,600 DZD",
     t23: "Auto-reconciled with carriers",
+    t24: "1-Click",
+    t25: "LIVE",
   },
   features: {
     t1: "All-in-one e-commerce system",
@@ -253,6 +257,8 @@ export const en: LandingCopy = {
     hubMetaConstantine: "Delivery time: 24–48h • 72 municipalities covered",
     hubMetaOuargla: "Delivery time: 48–72h • 21 municipalities covered",
     hubMetaTamanrasset: "Delivery time: 72–96h • 10 municipalities covered",
+    homeLabel: "Home",
+    deskLabel: "Stop Desk",
   },
   calculator: {
     eyebrow: "Interactive profit calculator",
@@ -261,7 +267,7 @@ export const en: LandingCopy = {
     confirmLabel: "Team confirmation rate",
     deliverLabel: "Actual delivery rate",
     profitLabel: "Estimated monthly net profit",
-    profitBadge: "+18% with smart filtering",
+    profitBadge: "with smart filtering",
     currencyPerMonth: "DZD / month",
     deliveredLabel: "Orders delivered per month",
     savedLabel: "Return-reduction savings",
@@ -283,7 +289,7 @@ export const en: LandingCopy = {
     t11: "2,900 DZD",
     t12: "Up to 500 orders / month",
     t13: "Confirmation team and store integrations",
-    t14: "All carriers (8 companies)",
+    t14: "All carriers (12 companies)",
     t15: "Subscribe to Pro",
     t16: "For large stores",
     t17: "6,900 DZD",
@@ -295,6 +301,8 @@ export const en: LandingCopy = {
   footer: {
     t1: "Algiers — 58 wilayas",
     t2: "All rights reserved © 2026 COD YOU platform",
+    privacy: "Privacy Policy",
+    terms: "Terms & Conditions",
   },
   carriersModal: {
     t1: "Certified carriers",

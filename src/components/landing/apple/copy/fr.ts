@@ -13,7 +13,7 @@ export const fr: LandingCopy = {
     t9: "Commencer gratuitement",
   },
   ribbon: {
-    t1: "Nouveau : connexion directe avec 8 sociétés de livraison algériennes et couverture de 58 wilayas.",
+    t1: "Nouveau : connexion directe avec 12 sociétés de livraison algériennes et couverture de 58 wilayas.",
     t2: "Découvrir",
   },
   hero: {
@@ -81,7 +81,7 @@ export const fr: LandingCopy = {
     t62: "Reporter",
     t63: "Envoi groupé aux transporteurs",
     t64: "Génération de 48 bordereaux en parallèle",
-    t65: "8 transporteurs connectés",
+    t65: "12 transporteurs connectés",
     t66: "22 colis · 94 % livrés",
     t67: "14 colis · 91 % livrés",
     t68: "8 colis · 89 % livrés",
@@ -113,6 +113,8 @@ export const fr: LandingCopy = {
     t94: "+385 400 DA",
     t95: "Virement ZR Express",
     t96: "+257 400 DA",
+    pauseSlides: "Mettre le diaporama en pause",
+    playSlides: "Reprendre le diaporama",
   },
   metrics: {
     t1: "Conçu pour la vitesse et la précision sur le marché algérien.",
@@ -146,6 +148,8 @@ export const fr: LandingCopy = {
     t21: "Bénéfice net après livraison et retours",
     t22: "284 600 DA",
     t23: "Rapprochement automatique avec les transporteurs",
+    t24: "1 clic",
+    t25: "EN DIRECT",
   },
   features: {
     t1: "Un système e-commerce intégré",
@@ -253,6 +257,8 @@ export const fr: LandingCopy = {
     hubMetaConstantine: "Délai de livraison : 24–48 h • 72 communes couvertes",
     hubMetaOuargla: "Délai de livraison : 48–72 h • 21 communes couvertes",
     hubMetaTamanrasset: "Délai de livraison : 72–96 h • 10 communes couvertes",
+    homeLabel: "Domicile",
+    deskLabel: "Stop Desk",
   },
   calculator: {
     eyebrow: "Calculateur de bénéfices interactif",
@@ -261,7 +267,7 @@ export const fr: LandingCopy = {
     confirmLabel: "Taux de confirmation par l'équipe",
     deliverLabel: "Taux de réception réel",
     profitLabel: "Bénéfice net mensuel estimé",
-    profitBadge: "+18 % grâce au filtrage intelligent",
+    profitBadge: "grâce au filtrage intelligent",
     currencyPerMonth: "DA / mois",
     deliveredLabel: "Commandes livrées par mois",
     savedLabel: "Économies sur les retours",
@@ -283,7 +289,7 @@ export const fr: LandingCopy = {
     t11: "2 900 DA",
     t12: "Jusqu'à 500 commandes / mois",
     t13: "Équipe de confirmation et connexion des boutiques",
-    t14: "Tous les transporteurs (8 sociétés)",
+    t14: "Tous les transporteurs (12 sociétés)",
     t15: "S'abonner à Pro",
     t16: "Pour les grandes boutiques",
     t17: "6 900 DA",
@@ -295,6 +301,8 @@ export const fr: LandingCopy = {
   footer: {
     t1: "Alger — 58 wilayas",
     t2: "Tous droits réservés © 2026 plateforme COD YOU",
+    privacy: "Confidentialité",
+    terms: "Conditions générales",
   },
   carriersModal: {
     t1: "Transporteurs agréés",

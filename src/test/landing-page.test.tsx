@@ -73,14 +73,14 @@ describe("LandingPage Stitch design", () => {
     const metrics = byId("keynoteMetrics");
     expect(within(metrics).getByText("+1,850")).toBeInTheDocument();
     expect(within(metrics).getByText("92.4%")).toBeInTheDocument();
-    expect(within(metrics).getByText("8")).toBeInTheDocument();
+    expect(within(metrics).getByText("12")).toBeInTheDocument();
     expect(within(metrics).getByText("4.2x")).toBeInTheDocument();
     for (const label of [copy.metrics.t3, copy.metrics.t4, copy.metrics.t5, copy.metrics.t6]) {
       expect(within(metrics).getByText(label)).toBeInTheDocument();
     }
 
-    expect(screen.getByRole("heading", { level: 3, name: copy.promos.t2 })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: copy.promos.t13 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: copy.promos.t2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: copy.promos.t13 })).toBeInTheDocument();
     expect(document.querySelector('a[href="/confirmation"]')).not.toBeNull();
     expect(document.querySelector('a[href="/analytics"]')).not.toBeNull();
 
@@ -110,7 +110,9 @@ describe("LandingPage Stitch design", () => {
 
     const tools = byId("connected-tools");
     expect(tools).toHaveAttribute("dir", "rtl");
-    expect(within(tools).getByRole("heading", { level: 2, name: copy.connectedTools.t2 })).toBeInTheDocument();
+    expect(
+      within(tools).getByRole("heading", { level: 2, name: copy.connectedTools.t2 }),
+    ).toBeInTheDocument();
     expect(tools.querySelectorAll("article")).toHaveLength(3);
     expect(tools.querySelector('a[href="#carriers"]')).not.toBeNull();
     expect(tools.querySelector('a[href="#workflow"]')).not.toBeNull();
@@ -193,13 +195,13 @@ describe("LandingPage Stitch design", () => {
     expect(screen.getByText(`40 ${calc.orderSuffix}`)).toBeInTheDocument();
     expect(screen.getByText((796 * 1200).toLocaleString("en-US"))).toBeInTheDocument();
     expect(screen.getByText(`796 ${calc.parcelSuffix}`)).toBeInTheDocument();
-    expect(screen.getByText(`144,000 ${calc.currency}`)).toBeInTheDocument();
+    expect(screen.getByText(`172,800 ${calc.currency}`)).toBeInTheDocument();
 
     fireEvent.change(ordersInput, { target: { value: "100" } });
     expect(ordersInput.value).toBe("100");
     expect(screen.getByText((1989 * 1200).toLocaleString("en-US"))).toBeInTheDocument();
     expect(screen.getByText(`1,989 ${calc.parcelSuffix}`)).toBeInTheDocument();
-    expect(screen.getByText(`360,000 ${calc.currency}`)).toBeInTheDocument();
+    expect(screen.getByText(`432,000 ${calc.currency}`)).toBeInTheDocument();
 
     const pricing = byId("pricing");
     expect(pricing.querySelectorAll("article")).toHaveLength(3);
@@ -215,7 +217,7 @@ describe("LandingPage Stitch design", () => {
   it("switches hero slides from the tab buttons", () => {
     renderLanding();
     const hero = LANDING_COPY.ar.hero;
-    const tabs = within(screen.getByRole("tablist", { name: hero.t7 })).getAllByRole("button");
+    const tabs = within(screen.getByRole("tablist", { name: hero.t7 })).getAllByRole("tab");
 
     expect(tabs.map((tab) => tab.textContent)).toEqual([hero.t8, hero.t9, hero.t10, hero.t11]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
@@ -355,8 +357,12 @@ describe("LandingPage Stitch design", () => {
     expect(byId("hubCardTitle")).toHaveTextContent(copy.map.t31);
     const tools = byId("connected-tools");
     expect(tools).toHaveAttribute("dir", dir);
-    expect(within(tools).getByRole("heading", { level: 2, name: copy.connectedTools.t2 })).toBeInTheDocument();
-    expect(within(tools).getByRole("heading", { level: 3, name: copy.connectedTools.t10 })).toBeInTheDocument();
+    expect(
+      within(tools).getByRole("heading", { level: 2, name: copy.connectedTools.t2 }),
+    ).toBeInTheDocument();
+    expect(
+      within(tools).getByRole("heading", { level: 3, name: copy.connectedTools.t10 }),
+    ).toBeInTheDocument();
     expect(within(tools).getByText(copy.connectedTools.t9)).toBeInTheDocument();
     expect(within(tools).getByText(copy.connectedTools.t24)).toBeInTheDocument();
     expect(document.documentElement.dir).toBe(dir);
@@ -370,7 +376,9 @@ describe("LandingPage Stitch design", () => {
     expect(document.body.textContent ?? "").toMatch(ARABIC);
     const tools = byId("connected-tools");
     expect(tools).toHaveAttribute("dir", "rtl");
-    expect(within(tools).getByRole("heading", { level: 2, name: LANDING_COPY.ar.connectedTools.t2 })).toBeInTheDocument();
+    expect(
+      within(tools).getByRole("heading", { level: 2, name: LANDING_COPY.ar.connectedTools.t2 }),
+    ).toBeInTheDocument();
     expect(within(tools).getByText(LANDING_COPY.ar.connectedTools.t23)).toBeInTheDocument();
   });
 });

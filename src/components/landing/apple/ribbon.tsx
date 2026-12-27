@@ -9,7 +9,7 @@ export function LandingRibbon() {
       <span>{t1}</span>
       <a
         href="#carriers"
-        className="text-primary font-semibold hover:underline mr-1.5 inline-flex items-center gap-0.5"
+        className="text-primary font-semibold hover:underline ms-1.5 inline-flex items-center gap-0.5"
       >
         <span>{t2}</span>
         <span className="material-symbols-outlined text-[14px] dir-flip">chevron_left</span>

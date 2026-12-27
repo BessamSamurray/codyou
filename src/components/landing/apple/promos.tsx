@@ -28,16 +28,18 @@ export function LandingPromos() {
     t21,
     t22,
     t23,
+    t24,
+    t25,
   } = LANDING_COPY[lang].promos;
   return (
     <section className="bg-surface py-6 px-4">
-      <div className="max-w-[1240px] mx-auto grid grid-cols-2 gap-4">
-        <article className="rounded-3xl bg-surface-container-low pt-12 px-8 pb-8 flex flex-col items-center text-center justify-between gap-8 overflow-hidden">
+      <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article className="rounded-3xl bg-surface-container-low pt-8 px-5 pb-6 sm:pt-12 sm:px-8 sm:pb-8 flex flex-col items-center text-center justify-between gap-6 sm:gap-8 overflow-hidden">
           <div className="flex flex-col items-center gap-2 max-w-md">
             <span className="text-[12px] font-semibold text-primary">{t1}</span>
-            <h3 className="font-display text-[32px] font-bold tracking-tight text-on-surface leading-tight">
+            <h2 className="font-display text-[24px] sm:text-[32px] font-bold tracking-tight text-on-surface leading-tight">
               {t2}
-            </h3>
+            </h2>
             <p className="text-[15px] text-on-surface-variant leading-relaxed">{t3}</p>
             <Link
               to="/confirmation"
@@ -47,7 +49,7 @@ export function LandingPromos() {
               <span className="material-symbols-outlined text-[17px] dir-flip">chevron_left</span>
             </Link>
           </div>
-          <div className="w-full h-[260px] rounded-2xl overflow-hidden shadow-md bg-linear-to-br from-white via-[#ECFDF5]/60 to-white border border-outline-variant/60 p-4 flex flex-col justify-between text-end">
+          <div className="w-full min-h-[260px] rounded-2xl overflow-hidden shadow-md bg-linear-to-br from-white via-[#ECFDF5]/60 to-white border border-outline-variant/60 p-4 flex flex-col justify-between gap-2 text-end">
             <div className="flex items-center justify-between bg-white rounded-xl border border-outline-variant/50 px-3.5 py-2.5 shadow-xs">
               <div className="flex items-center gap-2.5">
                 <span className="relative flex h-2.5 w-2.5">
@@ -91,21 +93,21 @@ export function LandingPromos() {
                 </span>
               </div>
             </div>
-            <div className="anim-order-toast rounded-full bg-[#047857] text-white px-4 py-2 flex items-center justify-between text-[12px] font-bold">
+            <div className="anim-order-toast rounded-full bg-[#047857] text-white px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] font-bold">
               <span className="flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px]">check_circle</span>
                 <span>{t11}</span>
               </span>
-              <span className="font-mono text-[11px] text-[#D1FAE5]">1-Click</span>
+              <span className="font-mono text-[11px] text-[#D1FAE5]">{t24}</span>
             </div>
           </div>
         </article>
-        <article className="rounded-3xl bg-[#064E3B] text-white pt-12 px-8 pb-8 flex flex-col items-center text-center justify-between gap-8 overflow-hidden">
+        <article className="rounded-3xl bg-[#064E3B] text-white pt-8 px-5 pb-6 sm:pt-12 sm:px-8 sm:pb-8 flex flex-col items-center text-center justify-between gap-6 sm:gap-8 overflow-hidden">
           <div className="flex flex-col items-center gap-2 max-w-md">
             <span className="text-[12px] font-semibold text-[#6EE7B7]">{t12}</span>
-            <h3 className="font-display text-[32px] font-bold tracking-tight text-white leading-tight">
+            <h2 className="font-display text-[24px] sm:text-[32px] font-bold tracking-tight text-white leading-tight">
               {t13}
-            </h3>
+            </h2>
             <p className="text-[15px] text-[#D1FAE5] leading-relaxed">{t14}</p>
             <Link
               to="/analytics"
@@ -115,7 +117,7 @@ export function LandingPromos() {
               <span className="material-symbols-outlined text-[17px] dir-flip">chevron_left</span>
             </Link>
           </div>
-          <div className="w-full h-[260px] rounded-2xl overflow-hidden shadow-md bg-[#043927] border border-white/15 p-4 flex flex-col justify-between text-end">
+          <div className="w-full min-h-[260px] rounded-2xl overflow-hidden shadow-md bg-[#043927] border border-white/15 p-4 flex flex-col justify-between gap-2 text-end">
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
                 <span className="text-[11px] text-[#D1FAE5]">{t16}</span>
@@ -153,7 +155,7 @@ export function LandingPromos() {
                 </span>
                 <span>{t23}</span>
               </span>
-              <span className="font-mono font-bold text-[#6EE7B7]">LIVE</span>
+              <span className="font-mono font-bold text-[#6EE7B7]">{t25}</span>
             </div>
           </div>
         </article>

@@ -47,33 +47,35 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="flex fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-4"
+      className="flex fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-md p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="carriersModalTitle"
     >
       <div
         id="carriersDialog"
-        className="w-full max-w-4xl rounded-3xl bg-[#F5F5F7] border border-white/60 shadow-2xl overflow-hidden flex flex-col max-h-[921px]"
+        className="w-full max-w-4xl rounded-2xl sm:rounded-3xl bg-[#F5F5F7] border border-white/60 shadow-2xl overflow-hidden flex flex-col min-h-0 max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]"
       >
-        <div className="px-7 py-5 border-b border-black/[0.07] flex items-center justify-between gap-4 bg-white/95 backdrop-blur-xl">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-[#064E3B] to-[#047857] text-[#6EE7B7] flex items-center justify-center shadow-sm shrink-0">
-              <span className="material-symbols-outlined text-[24px]">local_shipping</span>
+        <div className="px-4 sm:px-7 py-3.5 sm:py-5 border-b border-black/[0.07] flex items-center justify-between gap-3 sm:gap-4 bg-white/95 backdrop-blur-xl shrink-0">
+          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-linear-to-br from-[#064E3B] to-[#047857] text-[#6EE7B7] flex items-center justify-center shadow-sm shrink-0">
+              <span className="material-symbols-outlined text-[22px] sm:text-[24px]">
+                local_shipping
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h3
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <h2
                   id="carriersModalTitle"
-                  className="font-display text-[21px] font-bold text-on-surface"
+                  className="font-display text-[18px] sm:text-[21px] font-bold text-on-surface"
                 >
                   {t1}
-                </h3>
-                <span className="rounded-full bg-[#ECFDF5] border border-[#10B981]/35 text-[#047857] px-3 py-0.5 text-[11px] font-bold">
+                </h2>
+                <span className="rounded-full bg-[#ECFDF5] border border-[#10B981]/35 text-[#047857] px-2.5 sm:px-3 py-0.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
                   {t2}
                 </span>
               </div>
-              <p className="text-[13px] text-on-surface-variant mt-0.5">{t3}</p>
+              <p className="text-[12px] sm:text-[13px] text-on-surface-variant mt-0.5">{t3}</p>
             </div>
           </div>
           <button
@@ -86,7 +88,7 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
-        <div className="p-6 overflow-y-auto grid grid-cols-3 gap-3.5">
+        <div className="p-3 sm:p-6 overflow-y-auto min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-max gap-3 sm:gap-3.5 content-start">
           <div
             data-carrier-card="yalidine"
             className={`rounded-2xl ${focusCarrier === "yalidine" ? "bg-[#ECFDF5] ring-2 ring-[#047857]" : "bg-white"} border border-black/[0.07] shadow-xs hover:shadow-md hover:-translate-y-0.5 overflow-hidden flex flex-col justify-between transition-all`}
@@ -97,6 +99,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-yalidine.webp"
                   alt="Yalidine"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -126,6 +132,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-zr-express.webp"
                   alt="ZR Express"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -155,6 +165,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-dhd.webp"
                   alt="DHD"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -184,6 +198,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-noest.webp"
                   alt="Noest"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -213,6 +231,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-maystro.webp"
                   alt="Maystro"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -242,6 +264,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-ecotrack.webp"
                   alt="Ecotrack"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -269,6 +295,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-guepex.webp"
                   alt="Guepex"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -296,6 +326,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-procolis.webp"
                   alt="Procolis"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -323,6 +357,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-zimou.webp"
                   alt="Zimou Express"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -353,6 +391,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                   <img
                     src="/images/landing/carrier-osen.webp"
                     alt="OSEN Logistic"
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -384,6 +426,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                   <img
                     src="/images/landing/carrier-ecom.webp"
                     alt="Ecom Delivery"
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -414,6 +460,10 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
                 <img
                   src="/images/landing/carrier-terminal-one.webp"
                   alt="Terminal One Delivery"
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover shadow-xs ring-1 ring-black/5 shrink-0"
                 />
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#047857] px-2.5 py-0.5 text-[10px] font-bold">
@@ -434,9 +484,9 @@ export function CarriersModal({ focusCarrier, onClose }: CarriersModalProps) {
             </div>
           </div>
         </div>
-        <div className="px-7 py-4 bg-white/95 border-t border-black/[0.07] flex items-center justify-between gap-4">
-          <span className="text-[12px] text-on-surface-variant">{t29}</span>
-          <div className="flex items-center gap-2.5 shrink-0">
+        <div className="px-4 sm:px-7 py-3.5 sm:py-4 bg-white/95 border-t border-black/[0.07] flex flex-wrap items-center justify-between gap-3 sm:gap-4 shrink-0">
+          <span className="text-[11px] sm:text-[12px] text-on-surface-variant">{t29}</span>
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               id="closeCarriersModalFooter"
               type="button"

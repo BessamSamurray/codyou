@@ -28,22 +28,22 @@ export function LandingPricing() {
     t21,
   } = LANDING_COPY[lang].pricing;
   return (
-    <section id="pricing" className="bg-surface py-16 px-6">
+    <section id="pricing" className="bg-surface py-16 px-4 sm:px-6">
       <div className="max-w-[1024px] mx-auto flex flex-col gap-10">
         <div className="text-center flex flex-col items-center gap-2">
           <span className="text-[13px] font-semibold text-primary">{t1}</span>
-          <h2 className="font-display text-[36px] font-bold tracking-tight text-on-surface">
+          <h2 className="font-display text-[26px] sm:text-[36px] font-bold tracking-tight text-on-surface">
             {t2}
           </h2>
         </div>
-        <div className="grid grid-cols-3 gap-5 items-stretch">
-          <article className="rounded-3xl bg-surface-container-low p-7 flex flex-col justify-between gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          <article className="rounded-3xl bg-surface-container-low p-5 sm:p-7 flex flex-col justify-between gap-6">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-[20px] font-bold text-on-surface">Starter</h3>
                 <span className="text-[12px] text-on-surface-variant font-medium">{t3}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-baseline gap-1.5">
                 <span className="font-display text-[32px] font-bold text-on-surface tabular-nums">
                   {t4}
                 </span>
@@ -77,7 +77,7 @@ export function LandingPricing() {
               {t9}
             </Link>
           </article>
-          <article className="rounded-3xl bg-[#064E3B] text-white p-7 flex flex-col justify-between gap-6 shadow-lg">
+          <article className="rounded-3xl bg-[#064E3B] text-white p-5 sm:p-7 flex flex-col justify-between gap-6 shadow-lg">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-[20px] font-bold text-white">Pro</h3>
@@ -85,7 +85,7 @@ export function LandingPricing() {
                   {t10}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-baseline gap-1.5">
                 <span className="font-display text-[32px] font-bold text-white tabular-nums">
                   {t11}
                 </span>
@@ -119,7 +119,7 @@ export function LandingPricing() {
               {t15}
             </Link>
           </article>
-          <article className="rounded-3xl bg-surface-container-low p-7 flex flex-col justify-between gap-6">
+          <article className="rounded-3xl bg-surface-container-low p-5 sm:p-7 flex flex-col justify-between gap-6">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-[20px] font-bold text-on-surface">Business</h3>
