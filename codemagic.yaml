@@ -1,0 +1,49 @@
+workflows:
+  ios-unsigned:
+    name: COD YOU iOS (unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    # The Flutter app lives in a subdirectory of this repo.
+    working_directory: codyou-flutter
+    environment:
+      flutter: 3.50.3
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    when:
+      changeset:
+        includes:
+          - codyou-flutter/**
+    scripts:
+      - name: Flutter version
+        script: flutter --version
+      - name: Install dependencies
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Test
+        script: flutter test
+      # --no-codesign archives the .app but skips exportArchive, so the IPA is
+      # packaged by hand from the xcarchive (Flutter skips IPA generation).
+      - name: Build unsigned archive
+        script: flutter build ipa --release --no-codesign
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Runner.app not found at $APP_PATH"
+            find build -name "*.app" -type d || true
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r CodYou-unsigned.ipa Payload
+          ls -lh CodYou-unsigned.ipa
+    # Artifact paths are relative to the clone root, not working_directory.
+    artifacts:
+      - codyou-flutter/CodYou-unsigned.ipa
