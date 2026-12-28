@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { SendOrderDialog } from "@/components/send-order-dialog";
+import { supabase } from "@/integrations/supabase/client";
 import { BulkActionsBar } from "@/components/orders/bulk-actions-bar";
 import { BulkWhatsAppDialog } from "@/components/orders/bulk-whatsapp-dialog";
 import { CreateOrderDialog } from "@/components/orders/create-order-dialog";
@@ -117,6 +118,8 @@ function OrdersPage() {
   const createDialogRef = useModalA11y<HTMLDivElement>(createOpen, () => setCreateOpen(false));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sendOrderId, setSendOrderId] = useState<string | null>(null);
+  const [callOrderId, setCallOrderId] = useState<string | null>(null);
+  const [callPending, setCallPending] = useState(false);
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkWhatsAppOpen, setBulkWhatsAppOpen] = useState(false);
@@ -162,6 +165,24 @@ function OrdersPage() {
   const sendOrder = orders.find((o) => o.id === sendOrderId) ?? null;
   const canSendToCarrier = (order: Order) =>
     (order.status === "new" || order.status === "confirmed") && !order.tracking_number;
+
+  const startConfirmationCall = async (order: Order) => {
+    setCallOrderId(order.id);
+    setCallPending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("twilio-call", {
+        body: { order_id: order.id },
+      });
+      if (error) throw new Error(error.message);
+      if (!data?.ok) throw new Error(data?.message ?? "Could not start the call");
+      toast.success(t.orders.callStarted);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setCallPending(false);
+      setCallOrderId(null);
+    }
+  };
 
   useEffect(() => {
     if (window.location.hash === "#new-order") setCreateOpen(true);
@@ -544,6 +565,9 @@ function OrdersPage() {
               canSendToCarrier={canSendToCarrier}
               whatsappMessage={whatsappMessage}
               onSendSms={onSendSms}
+              onCallConfirm={startConfirmationCall}
+              callPending={callPending}
+              callOrderId={callOrderId}
             />
             {hasNextPage && (
               <div className="flex justify-center">

@@ -24,6 +24,9 @@ verify_jwt = true
 [functions.carrier-cancel]
 verify_jwt = true
 
+[functions.carrier-label]
+verify_jwt = true
+
 # Public ZR Express webhook delivery is authenticated by the documented
 # Svix HMAC signature, timestamp tolerance and svix-id in carrier-webhook.
 [functions.carrier-webhook]
@@ -31,4 +34,14 @@ verify_jwt = false
 
 # MCP server is authenticated with COD YOU API keys (Bearer), not Supabase JWTs.
 [functions.mcp]
+verify_jwt = false
+
+# Twilio voice webhooks are authenticated by X-Twilio-Signature.
+[functions.twiml]
+verify_jwt = false
+
+[functions.twilio-gather]
+verify_jwt = false
+
+[functions.twilio-status]
 verify_jwt = false

@@ -454,6 +454,12 @@ export interface TranslationBundle {
     subtitle: string;
     newOrder: string;
     confirmAndSend: string;
+    callToConfirm: string;
+    callInProgress: string;
+    callStarted: string;
+    callFailed: string;
+    callLimitReached: string;
+    callTestOnly: string;
     searchPlaceholder: string;
     allStatuses: string;
     allWilayas: string;

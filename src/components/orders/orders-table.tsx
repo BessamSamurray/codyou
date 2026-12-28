@@ -17,6 +17,9 @@ export function OrdersTable({
   canSendToCarrier,
   whatsappMessage,
   onSendSms,
+  onCallConfirm,
+  callPending,
+  callOrderId,
 }: {
   orders: Order[];
   selectedIds: Set<string>;
@@ -30,6 +33,9 @@ export function OrdersTable({
   canSendToCarrier: (order: Order) => boolean;
   whatsappMessage: (order: Order) => string;
   onSendSms?: (order: Order) => void;
+  onCallConfirm: (order: Order) => void;
+  callPending: boolean;
+  callOrderId: string | null;
 }) {
   const { t, lang } = useLanguage();
   return (
@@ -176,6 +182,19 @@ export function OrdersTable({
                   )}
                   {order.phone && (
                     <>
+                      {(order.status === "new") && (
+                        <button
+                          type="button"
+                          onClick={() => onCallConfirm(order)}
+                          disabled={callPending && callOrderId === order.id}
+                          className="inline-flex items-center gap-1 rounded-md bg-primary-container px-2.5 py-1.5 font-headline text-label-sm text-on-primary-container transition-colors hover:bg-primary disabled:opacity-60"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">call</span>
+                          {callPending && callOrderId === order.id
+                            ? t.orders.callInProgress
+                            : t.orders.callToConfirm}
+                        </button>
+                      )}
                       <a
                         href={buildWhatsAppLink(order.phone, whatsappMessage(order))}
                         className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
