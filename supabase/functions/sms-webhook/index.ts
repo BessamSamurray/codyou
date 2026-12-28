@@ -51,7 +51,8 @@ Deno.serve(async (req) => {
     const mapped = mapTwilioStatus(status);
     const update: Record<string, unknown> = { status: mapped };
     if (mapped === "delivered") update.delivered_at = new Date().toISOString();
-    if (errorCode || errorMessage) update.error = [errorCode, errorMessage].filter(Boolean).join(": ") || null;
+    if (errorCode || errorMessage)
+      update.error = [errorCode, errorMessage].filter(Boolean).join(": ") || null;
 
     const { error } = await admin
       .from("sms_notifications")
@@ -69,7 +70,12 @@ Deno.serve(async (req) => {
     return respond(jsonError("Invalid JSON body", 400));
   }
   const input = (body ?? {}) as Record<string, unknown>;
-  const messageId = typeof input.message_id === "string" ? input.message_id : typeof input.id === "string" ? input.id : null;
+  const messageId =
+    typeof input.message_id === "string"
+      ? input.message_id
+      : typeof input.id === "string"
+        ? input.id
+        : null;
   const status = typeof input.status === "string" ? input.status : null;
   const error = typeof input.error === "string" ? input.error : null;
   if (!messageId) return respond(jsonError("Missing message_id", 400));

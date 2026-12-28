@@ -7,7 +7,8 @@ import { fetchSmsNotifications, type SmsNotification } from "@/lib/sms";
 const statusClass = (status: string) => {
   if (status === "delivered") return "bg-success-container text-on-success-container";
   if (status === "failed") return "bg-error-container text-on-error-container";
-  if (status === "queued" || status === "retrying") return "bg-warning-container text-on-warning-container";
+  if (status === "queued" || status === "retrying")
+    return "bg-warning-container text-on-warning-container";
   return "bg-surface-container-low text-on-surface-variant";
 };
 
@@ -63,15 +64,15 @@ export function SmsNotificationLog({ storeId }: { storeId: string | null }) {
               <div className="flex flex-col gap-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-mono-md text-on-surface">{row.phone}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-label-sm ${statusClass(row.status)}`}>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-label-sm ${statusClass(row.status)}`}
+                  >
                     {row.status}
                   </span>
                   <span className="text-label-sm text-on-surface-variant">{row.provider}</span>
                 </div>
                 <p className="truncate text-body-sm text-on-surface-variant">{row.message}</p>
-                {row.error ? (
-                  <p className="text-label-sm text-error">{row.error}</p>
-                ) : null}
+                {row.error ? <p className="text-label-sm text-error">{row.error}</p> : null}
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-label-sm text-on-surface-variant">

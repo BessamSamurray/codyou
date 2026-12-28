@@ -24,15 +24,15 @@ in `carrier_credentials` and are loaded via `loadCarrierContext`.
 
 ## Endpoints used
 
-| Endpoint                               | Used for                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Endpoint                               | Used for                                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `POST /v1/rates`                       | `testConnection` (validates credentials against the courier account) and order delivery pricing |
-| `GET /v1/wilayas` + `GET /v1/communes` | `listTerritories` (wilaya ids are codes `1`–`58`; commune ids are `<code>:<nameFr>`)       |
-| `POST /v1/desks`                       | `listHubs` (stop desks per wilaya; 422 → home delivery only)                               |
-| `POST /v1/orders`                      | `createParcel` (`reference` = our order number/idempotency handle)                         |
-| `POST /v1/track`                       | `getParcel` (status by our stored `provider_id`)                                           |
-| `POST /v1/label`                       | `generateLabel` (PDF base64 → data URL, or hosted URL). Terminal: send the `TD-` reference |
-| `POST /v1/cancel`                      | `cancelParcel` (proof-of-pre-collection only; 422/424 propagate as errors)                 |
+| `GET /v1/wilayas` + `GET /v1/communes` | `listTerritories` (wilaya ids are codes `1`–`58`; commune ids are `<code>:<nameFr>`)            |
+| `POST /v1/desks`                       | `listHubs` (stop desks per wilaya; 422 → home delivery only)                                    |
+| `POST /v1/orders`                      | `createParcel` (`reference` = our order number/idempotency handle)                              |
+| `POST /v1/track`                       | `getParcel` (status by our stored `provider_id`)                                                |
+| `POST /v1/label`                       | `generateLabel` (PDF base64 → data URL, or hosted URL). Terminal: send the `TD-` reference      |
+| `POST /v1/cancel`                      | `cancelParcel` (proof-of-pre-collection only; 422/424 propagate as errors)                      |
 
 Create body: `{ courier, credentials, order: { reference, recipient: { fullName, phone (05/06/07), wilayaCode, communeName (French spelling from /v1/communes), addressLine }, deliveryType: "home"|"stopdesk", stopDeskId?, productList, codAmount }`.
 

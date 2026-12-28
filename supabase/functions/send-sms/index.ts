@@ -39,7 +39,13 @@ async function sendSmsMessage(
   config: { provider: SmsProvider; from?: string; url?: string; key?: string },
   to: string,
   message: string,
-): Promise<{ ok: boolean; provider: string; error?: string; providerMessageId?: string; initialStatus?: string }> {
+): Promise<{
+  ok: boolean;
+  provider: string;
+  error?: string;
+  providerMessageId?: string;
+  initialStatus?: string;
+}> {
   if (config.provider === "test") {
     // Simulation mode: works without real credentials so the feature is
     // end-to-end testable in development. Flip SMS_PROVIDER to "twilio" or
@@ -75,18 +81,31 @@ async function sendSmsMessage(
       );
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
-        return { ok: true, provider: "twilio", providerMessageId: data?.sid, initialStatus: "queued" };
+        return {
+          ok: true,
+          provider: "twilio",
+          providerMessageId: data?.sid,
+          initialStatus: "queued",
+        };
       }
       const text = await resp.text();
       return { ok: false, provider: "twilio", error: `Twilio ${resp.status}: ${text}` };
     } catch (err) {
-      return { ok: false, provider: "twilio", error: err instanceof Error ? err.message : String(err) };
+      return {
+        ok: false,
+        provider: "twilio",
+        error: err instanceof Error ? err.message : String(err),
+      };
     }
   }
 
   if (config.provider === "generic") {
     if (!config.url || !config.key) {
-      return { ok: false, provider: "generic", error: "Generic SMS gateway is not fully configured" };
+      return {
+        ok: false,
+        provider: "generic",
+        error: "Generic SMS gateway is not fully configured",
+      };
     }
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/sms-webhook?provider=generic`;
     try {
@@ -115,7 +134,11 @@ async function sendSmsMessage(
       const text = await resp.text();
       return { ok: false, provider: "generic", error: `Gateway ${resp.status}: ${text}` };
     } catch (err) {
-      return { ok: false, provider: "generic", error: err instanceof Error ? err.message : String(err) };
+      return {
+        ok: false,
+        provider: "generic",
+        error: err instanceof Error ? err.message : String(err),
+      };
     }
   }
 
@@ -156,8 +179,7 @@ Deno.serve(async (req) => {
     typeof input.order_id === "string" && input.order_id.trim() ? input.order_id.trim() : null;
   const phone = typeof input.phone === "string" ? input.phone.trim() : "";
   const message = typeof input.message === "string" ? input.message.trim() : "";
-  const statusKind =
-    typeof input.status_kind === "string" ? input.status_kind : "manual";
+  const statusKind = typeof input.status_kind === "string" ? input.status_kind : "manual";
   if (!phone || !message) return respond(jsonError("phone and message are required", 400));
 
   const config = readSmsConfig();
@@ -180,5 +202,10 @@ Deno.serve(async (req) => {
     return respond(jsonError(result.error ?? "Failed to send SMS", 502));
   }
 
-  return respond(jsonOk({ success: true, provider: result.provider, providerMessageId: result.providerMessageId }, 200));
+  return respond(
+    jsonOk(
+      { success: true, provider: result.provider, providerMessageId: result.providerMessageId },
+      200,
+    ),
+  );
 });

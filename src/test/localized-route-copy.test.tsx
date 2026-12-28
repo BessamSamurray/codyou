@@ -81,11 +81,15 @@ vi.mock("@/integrations/supabase/client", () => {
       };
       return chain;
     },
-    rpc: () =>
-      Promise.resolve({
+    rpc: (fn: string) => {
+      // No invitations in these page tests; a stats-shaped row would render a
+      // PendingInvites card with no id and emit a React key warning.
+      if (fn === "my_pending_invites") return Promise.resolve({ data: [], error: null });
+      return Promise.resolve({
         data: [{ total_orders: 1, revenue: 12345, net_profit: 8000, orders_by_status: { new: 1 } }],
         error: null,
-      }),
+      });
+    },
     auth: { getUser: () => Promise.resolve({ data: { user: null } }) },
   };
   return { supabase };

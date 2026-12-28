@@ -1,10 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/coddz";
-import {
-  LANGUAGE_STORAGE_KEY,
-  getStoredLang,
-  type TranslationBundle,
-} from "@/lib/i18n";
+import { LANGUAGE_STORAGE_KEY, getStoredLang, type TranslationBundle } from "@/lib/i18n";
 
 export interface LanguageContextValue {
   lang: Lang;

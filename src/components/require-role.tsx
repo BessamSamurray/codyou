@@ -40,12 +40,6 @@ export function RequireRole({ children, role, roles, permission, permissions }: 
     setAuthorized(isAuthorized(userRole, role, roles, permission, permissions));
   }, [loading, storeLoaded, userRole, role, roles, permission, permissions]);
 
-  useEffect(() => {
-    if (authorized === false) {
-      navigate({ to: "/dashboard", replace: true });
-    }
-  }, [authorized, navigate]);
-
   if (loading || !storeLoaded || authorized === null) {
     return (
       <div className="min-h-screen bg-surface font-body text-on-surface" aria-busy="true">

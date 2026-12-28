@@ -833,7 +833,6 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   fill: #ffffff;
 }
 
-
 /* --- Connect AI LED-glow buttons, magnetic CTA and MCP onboarding motion --- */
 @keyframes ledSpin {
   from {
@@ -885,15 +884,7 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   left: 50%;
   width: 240%;
   aspect-ratio: 1;
-  background: conic-gradient(
-    from 0deg,
-    #10b981,
-    #06b6d4,
-    #3b82f6,
-    #8b5cf6,
-    #f59e0b,
-    #10b981
-  );
+  background: conic-gradient(from 0deg, #10b981, #06b6d4, #3b82f6, #8b5cf6, #f59e0b, #10b981);
   animation: ledSpin 3.6s linear infinite;
   z-index: -1;
 }
@@ -990,13 +981,19 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
   animation: mcpRipple 3s ease-out infinite;
 }
 
-html { scroll-behavior: smooth; }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+html {
+  scroll-behavior: smooth;
 }
 
-.landing-apple [id] { scroll-margin-top: 96px; }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.landing-apple [id] {
+  scroll-margin-top: 96px;
+}
 
 .landing-apple main section:not(.is-motion-visible) * {
   animation-play-state: paused !important;
