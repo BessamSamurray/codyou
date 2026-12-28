@@ -1,5 +1,7 @@
 name: Build Flutter iOS IPA (sideload)
 
+# Sole iOS build pipeline. The obsolete Capacitor ios-ipa.yml and the temporary
+# macos-smoke.yml were removed so each push requests only one macOS runner.
 on:
   workflow_dispatch:
   push:
