@@ -292,7 +292,7 @@ export async function checkRateLimit(
   admin: any,
   storeId: string,
   carrier: string,
-  action: "send" | "sync",
+  action: "send" | "sync" | "label",
 ): Promise<void> {
   const since = new Date(Date.now() - 60_000).toISOString();
   const { count, error } = await admin

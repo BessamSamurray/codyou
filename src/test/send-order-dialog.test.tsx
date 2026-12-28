@@ -241,4 +241,50 @@ describe("ZR Express send-order dialog", () => {
     await waitFor(() => expect(hubSelect).toHaveValue("hub-2"));
     await waitFor(() => expect(submitButton()).toBeEnabled());
   });
+
+  it("refreshes the carrier label through carrier-label and opens the fresh URL", async () => {
+    const popup = {
+      opener: "opener",
+      closed: false,
+      location: { replace: vi.fn() },
+      close: vi.fn(),
+    };
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
+    const freshUrl =
+      "https://files.zrexpress.app/pre-upload/t/bordereau_18-ZRE-123-ZR.html?se=2030-01-01T00%3A00%3A00Z&sig=x";
+    const expiredUrl =
+      "https://files.zrexpress.app/pre-upload/t/bordereau_18-ZRE-123-ZR.html?se=2020-01-01T00%3A00%3A00Z&sig=old";
+    invokeMock
+      .mockImplementationOnce(async () => locationResponse(RESOLVED))
+      .mockImplementationOnce(async () => ({
+        data: {
+          shipment: {
+            id: "ship-1",
+            tracking_number: "ZRE-123",
+            label_url: expiredUrl,
+            carrier_key: "zrexpress",
+          },
+          alreadySent: false,
+        },
+        error: null,
+      }))
+      .mockImplementationOnce(async () => ({
+        data: { label_url: freshUrl, refreshed: true },
+        error: null,
+      }));
+
+    renderDialog();
+
+    await waitFor(() => expect(submitButton()).toBeEnabled());
+    fireEvent.click(submitButton());
+
+    const labelButton = await screen.findByRole("button", { name: /البورديرو/ });
+    fireEvent.click(labelButton);
+
+    await waitFor(() => expect(popup.location.replace).toHaveBeenCalledWith(freshUrl));
+    expect(invokeMock).toHaveBeenNthCalledWith(3, "carrier-label", {
+      body: { store_id: "store-1", shipment_id: "ship-1" },
+    });
+    openSpy.mockRestore();
+  });
 });

@@ -17,6 +17,7 @@ import { Money } from "@/components/money";
 import { EmptyState } from "@/components/empty-state";
 import { LocalDate } from "@/components/local-date";
 import { CarrierTile } from "@/components/carrier-logo";
+import { canRefreshShipmentLabel, openShipmentLabel } from "@/lib/shipment-label";
 
 export const Route = createFileRoute("/shipments")({
   component: () => (
@@ -167,19 +168,8 @@ function ShipmentsPage() {
     downloadCsv("shipments.csv", rows);
   };
 
-  const openLabel = async (url: string) => {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("fetch failed");
-      const blob = await res.blob();
-      const pdfBlob =
-        blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" });
-      const objectUrl = URL.createObjectURL(pdfBlob);
-      window.open(objectUrl, "_blank", "noopener,noreferrer");
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-    } catch {
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
+  const openLabel = (shipment: Parameters<typeof openShipmentLabel>[0]) => {
+    void openShipmentLabel(shipment, storeId).catch(() => toast.error(t.shipments.labelFailed));
   };
   const shippableOrders = orders.filter((o) => o.status === "confirmed" || o.status === "new");
 
@@ -381,10 +371,10 @@ function ShipmentsPage() {
                     </div>
                   </dl>
                   <div className="mt-3 flex flex-wrap gap-gutter-xs">
-                    {s.label_url ? (
+                    {s.label_url || canRefreshShipmentLabel(s) ? (
                       <button
                         type="button"
-                        onClick={() => void openLabel(String(s.label_url))}
+                        onClick={() => openLabel(s)}
                         className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-headline text-label-sm text-on-surface border border-outline-variant"
                       >
                         <span className="material-symbols-outlined text-[14px]">print</span>
@@ -509,10 +499,10 @@ function ShipmentsPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap gap-gutter-xs">
-                          {s.label_url ? (
+                          {s.label_url || canRefreshShipmentLabel(s) ? (
                             <button
                               type="button"
-                              onClick={() => void openLabel(String(s.label_url))}
+                              onClick={() => openLabel(s)}
                               className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-headline text-label-sm text-on-surface border border-outline-variant"
                             >
                               <span className="material-symbols-outlined text-[14px]">print</span>
