@@ -7,13 +7,19 @@ import { dispatchOrderEvent } from "../app-integrations.ts";
 import { CarrierHttpError, safeCarrierError } from "../carriers/http.ts";
 import { CARRIER_MESSAGES } from "../carriers/messages.ts";
 import { getCarrier, isKnownCarrier, KNOWN_CARRIERS } from "../carriers/registry.ts";
-import { checkRateLimit, loadCarrierContext, writeCarrierLog } from "../carriers/server.ts";
+import {
+  applyStatusUpdate,
+  checkRateLimit,
+  loadCarrierContext,
+  writeCarrierLog,
+} from "../carriers/server.ts";
 import type {
   CarrierHub,
   CarrierKey,
   CarrierRequestContext,
   CarrierTerritory,
   CreatedParcel,
+  StatusMapping,
 } from "../carriers/types.ts";
 import { resolveTerritories } from "../carriers/zrexpress.ts";
 import {
@@ -1369,6 +1375,984 @@ async function sendOrderToCarrier(
 }
 
 // ---------------------------------------------------------------------------
+// Shipments: cancel / sync / bordereau
+// ---------------------------------------------------------------------------
+
+const SHIPMENT_ACTION_COLUMNS =
+  "id, order_id, carrier, carrier_key, status, provider_status, tracking_number, provider_id, cod_amount, collected, collected_at, label_url, last_error, last_synced_at, created_at, updated_at";
+
+const PAYOUT_SHIPMENT_COLUMNS =
+  "id, order_id, carrier, carrier_key, status, cod_amount, collected, payout_id, created_at, updated_at";
+
+function shipmentCarrierKey(row: any): CarrierKey {
+  const raw = row?.carrier_key;
+  return typeof raw === "string" && isKnownCarrier(raw) ? raw : "zrexpress";
+}
+
+async function latestShipmentForOrder(
+  client: any,
+  storeId: string,
+  orderId: string,
+): Promise<any | null> {
+  const res = await run(
+    client
+      .from("shipments")
+      .select(SHIPMENT_ACTION_COLUMNS)
+      .eq("store_id", storeId)
+      .eq("order_id", orderId)
+      .order("created_at", { ascending: false })
+      .limit(1),
+    "Failed to load shipments",
+  );
+  return firstRow(res.data);
+}
+
+async function findShipmentRow(
+  client: any,
+  storeId: string,
+  args: Record<string, unknown>,
+): Promise<any> {
+  const shipmentId = asText(args["shipment_id"]);
+  const tracking = asText(args["tracking_number"]);
+  const orderRef = asText(args["order"]);
+  if (!shipmentId && !tracking && !orderRef) {
+    throw new ToolError("Provide one of: shipment_id (UUID), tracking_number, or order");
+  }
+  if (shipmentId) {
+    if (!UUID_RE.test(shipmentId)) throw new ToolError(`shipment_id must be a UUID: ${shipmentId}`);
+    const res = await run(
+      client
+        .from("shipments")
+        .select(SHIPMENT_ACTION_COLUMNS)
+        .eq("store_id", storeId)
+        .eq("id", shipmentId)
+        .maybeSingle(),
+      "Failed to load shipment",
+    );
+    if (!res.data) throw new ToolError(`Shipment not found: ${shipmentId}`);
+    return res.data;
+  }
+  if (tracking) {
+    const res = await run(
+      client
+        .from("shipments")
+        .select(SHIPMENT_ACTION_COLUMNS)
+        .eq("store_id", storeId)
+        .eq("tracking_number", tracking)
+        .order("created_at", { ascending: false })
+        .limit(1),
+      "Failed to load shipment",
+    );
+    const row = firstRow(res.data);
+    if (!row) throw new ToolError(`Shipment not found for tracking number: ${tracking}`);
+    return row;
+  }
+  const order = await findOrderRow(client, storeId, orderRef);
+  const row = await latestShipmentForOrder(client, storeId, String(order.id));
+  if (!row) throw new ToolError(`No shipment found for order ${order.number ?? order.id}`);
+  return row;
+}
+
+function shipmentCarrier(row: any): { carrier: CarrierKey; adapter: any; label: string } {
+  const carrier = shipmentCarrierKey(row);
+  const adapter = getCarrier(carrier);
+  if (!adapter) throw new ToolError(`Carrier not supported: ${carrier}`);
+  return { carrier, adapter, label: adapter.displayName ?? carrier };
+}
+
+function requireProviderId(shipment: any): string {
+  const providerId = asText(shipment.provider_id);
+  if (!providerId) throw carrierFailure(new CarrierHttpError(0, "trackingMissing"));
+  return providerId;
+}
+
+async function cancelShipment(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const shipment = await findShipmentRow(client, ctx.storeId, args);
+  const { carrier, adapter, label } = shipmentCarrier(shipment);
+  const orderId = typeof shipment.order_id === "string" ? shipment.order_id : null;
+  const base = {
+    shipment_id: shipment.id,
+    order_id: orderId,
+    carrier: shipment.carrier ?? label,
+    carrier_key: carrier,
+    tracking_number: shipment.tracking_number ?? null,
+  };
+  if (asText(shipment.status) === "cancelled") {
+    return { ...base, already_cancelled: true, status: "cancelled" };
+  }
+  const providerId = requireProviderId(shipment);
+
+  try {
+    const loaded = await loadCarrierContext(client, ctx.storeId, carrier);
+    await adapter.cancelParcel(
+      { credentials: loaded.credentials, settings: loaded.settings },
+      providerId,
+    );
+  } catch (error) {
+    await writeCarrierLog(client, {
+      storeId: ctx.storeId,
+      carrier,
+      action: "cancel",
+      status: "error",
+      message: safeCarrierError(error),
+      orderId,
+    });
+    throw carrierFailure(error);
+  }
+
+  await run(
+    client
+      .from("shipments")
+      .update({
+        status: "cancelled",
+        provider_status: "cancelled",
+        last_synced_at: new Date().toISOString(),
+      })
+      .eq("id", shipment.id)
+      .eq("store_id", ctx.storeId),
+    "Failed to update shipment",
+  );
+  await writeCarrierLog(client, {
+    storeId: ctx.storeId,
+    carrier,
+    action: "cancel",
+    status: "ok",
+    orderId,
+  });
+  return {
+    ...base,
+    already_cancelled: false,
+    status: "cancelled",
+    provider_status: "cancelled",
+    message: CARRIER_MESSAGES.cancelSuccess,
+  };
+}
+
+async function getDeliveryRate(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const wilaya = asText(args["wilaya"]);
+  if (!wilaya) throw new ToolError("wilaya is required (name, code or DZ code)");
+  const commune = asText(args["commune"]) || null;
+  const deliveryType = argEnum(args, "delivery_type", DELIVERY_TYPES, false) ?? "home";
+  const carrierRaw = asText(args["carrier"]) || "zrexpress";
+  if (!isKnownCarrier(carrierRaw)) {
+    throw new ToolError(
+      `Invalid carrier: "${carrierRaw}". Allowed values: ${KNOWN_CARRIERS.join(", ")}`,
+    );
+  }
+  const carrier: CarrierKey = carrierRaw;
+  const adapter = getCarrier(carrier);
+  if (!adapter) throw new ToolError(`Carrier not supported: ${carrier}`);
+  const carrierLabel = adapter.displayName ?? carrier;
+
+  let context: CarrierRequestContext;
+  let territories: CarrierTerritory[];
+  try {
+    const loaded = await loadCarrierContext(client, ctx.storeId, carrier);
+    context = { credentials: loaded.credentials, settings: loaded.settings };
+    territories = await adapter.listTerritories(context);
+  } catch (error) {
+    throw carrierFailure(error);
+  }
+
+  const resolution = resolveTerritories(territories, wilaya, commune);
+
+  let fee: number | null = null;
+  let note: string | null = null;
+  if (adapter.quoteDelivery) {
+    try {
+      const quote = await adapter.quoteDelivery(context, { wilaya, commune, deliveryType });
+      fee = Number(quote.price ?? 0) || 0;
+    } catch (error) {
+      note = safeCarrierError(error);
+    }
+  } else {
+    note = `${carrierLabel} does not expose delivery pricing; enter the fee manually.`;
+  }
+
+  let hubs: CarrierHub[] = [];
+  try {
+    hubs = await adapter.listHubs(context, resolution.cityTerritoryId);
+  } catch {
+    // Hubs are optional; a resolution failure must not hide the fee.
+  }
+
+  return {
+    carrier: carrierLabel,
+    carrier_key: carrier,
+    wilaya,
+    commune,
+    delivery_type: deliveryType,
+    currency: "DZD",
+    delivery_fee: fee,
+    fee_available: fee !== null,
+    note,
+    territory: {
+      matched: resolution.resolved,
+      city_territory_id: resolution.cityTerritoryId ?? null,
+      district_territory_id: resolution.districtTerritoryId ?? null,
+      candidates: resolution.resolved
+        ? []
+        : resolution.choices.slice(0, 30).map((territory) => ({
+            id: territory.id,
+            name: territory.name,
+            level: territory.level,
+            code: territory.code,
+          })),
+    },
+    hub_count: hubs.length,
+    hubs: hubs.map((hub) => ({
+      id: hub.id,
+      name: hub.name,
+      is_pickup_point: hub.isPickupPoint,
+      address: hub.address ?? null,
+      city_territory_id: hub.cityTerritoryId ?? null,
+    })),
+  };
+}
+
+async function syncShipment(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const shipment = await findShipmentRow(client, ctx.storeId, args);
+  const { carrier, adapter } = shipmentCarrier(shipment);
+  const orderId = typeof shipment.order_id === "string" ? shipment.order_id : null;
+  const providerId = requireProviderId(shipment);
+
+  try {
+    await checkRateLimit(client, ctx.storeId, carrier, "sync");
+  } catch (error) {
+    throw carrierFailure(error);
+  }
+
+  let mapping: StatusMapping;
+  try {
+    const loaded = await loadCarrierContext(client, ctx.storeId, carrier);
+    const context: CarrierRequestContext = {
+      credentials: loaded.credentials,
+      settings: loaded.settings,
+    };
+    const parcel = await adapter.getParcel(context, providerId);
+    mapping = adapter.mapStatus({
+      stateRaw: parcel.stateRaw,
+      situationRaw: parcel.situationRaw,
+      isReturn: parcel.isReturn,
+    });
+    await applyStatusUpdate(client, { storeId: ctx.storeId, shipment, mapping });
+  } catch (error) {
+    await writeCarrierLog(client, {
+      storeId: ctx.storeId,
+      carrier,
+      action: "sync",
+      status: "error",
+      message: safeCarrierError(error),
+      orderId,
+    });
+    throw carrierFailure(error);
+  }
+
+  const updatedRes = await run(
+    client
+      .from("shipments")
+      .select(SHIPMENT_ACTION_COLUMNS)
+      .eq("store_id", ctx.storeId)
+      .eq("id", shipment.id)
+      .maybeSingle(),
+    "Failed to reload shipment",
+  );
+  await writeCarrierLog(client, {
+    storeId: ctx.storeId,
+    carrier,
+    action: "sync",
+    status: "ok",
+    message:
+      mapping.raw && mapping.providerStatus === "unknown"
+        ? `raw_state=${mapping.raw}`.slice(0, 500)
+        : null,
+    orderId,
+  });
+
+  return {
+    shipment: updatedRes.data ?? shipment,
+    shipment_id: shipment.id,
+    order_id: orderId,
+    carrier,
+    provider_status: mapping.providerStatus,
+    order_status: mapping.orderStatus,
+    return_pending: mapping.returnPending,
+    raw_status: mapping.raw,
+    status: mapping.providerStatus,
+    message: CARRIER_MESSAGES.syncSuccess,
+  };
+}
+
+function orderRefsFromArgs(args: Record<string, unknown>): string[] {
+  const refs: string[] = [];
+  const single = asText(args["order"]);
+  if (single) refs.push(single);
+  const many = args["orders"];
+  if (Array.isArray(many)) {
+    for (const entry of many) {
+      const ref = asText(entry);
+      if (ref) refs.push(ref);
+    }
+  }
+  return [...new Set(refs)];
+}
+
+async function getBordereau(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const refs = orderRefsFromArgs(args);
+  if (refs.length === 0) {
+    throw new ToolError("Provide order or orders (one or more order numbers or UUIDs)");
+  }
+  if (refs.length > 25) throw new ToolError("Too many orders (max 25 per call)");
+
+  const labels: Record<string, unknown>[] = [];
+  const failed: Record<string, unknown>[] = [];
+  const contexts = new Map<string, CarrierRequestContext>();
+
+  for (const ref of refs) {
+    let order: any;
+    try {
+      order = await findOrderRow(client, ctx.storeId, ref);
+    } catch (error) {
+      if (error instanceof ToolError) {
+        failed.push({ order: ref, error: error.message });
+        continue;
+      }
+      throw error;
+    }
+
+    const shipment = await latestShipmentForOrder(client, ctx.storeId, String(order.id));
+    if (!shipment) {
+      failed.push({
+        order: ref,
+        order_number: order.number ?? null,
+        error: "No shipment for this order",
+      });
+      continue;
+    }
+    const carrier = shipmentCarrierKey(shipment);
+    const adapter = getCarrier(carrier);
+    if (!adapter) {
+      failed.push({
+        order: ref,
+        order_number: order.number ?? null,
+        error: `Carrier not supported: ${carrier}`,
+      });
+      continue;
+    }
+    const tracking = asText(shipment.tracking_number);
+    if (!tracking) {
+      failed.push({
+        order: ref,
+        order_number: order.number ?? null,
+        carrier,
+        error: "Shipment has no tracking number yet",
+      });
+      continue;
+    }
+
+    try {
+      let context = contexts.get(carrier);
+      if (!context) {
+        const loaded = await loadCarrierContext(client, ctx.storeId, carrier);
+        context = { credentials: loaded.credentials, settings: loaded.settings };
+        contexts.set(carrier, context);
+      }
+      const labelUrl = await adapter.generateLabel(context, tracking);
+      if (!labelUrl) {
+        failed.push({
+          order: ref,
+          order_number: order.number ?? null,
+          carrier,
+          tracking_number: tracking,
+          error: CARRIER_MESSAGES.labelFailed,
+        });
+        continue;
+      }
+      await run(
+        client
+          .from("shipments")
+          .update({ label_url: labelUrl, last_synced_at: new Date().toISOString() })
+          .eq("id", shipment.id)
+          .eq("store_id", ctx.storeId),
+        "Failed to save label",
+      );
+      await writeCarrierLog(client, {
+        storeId: ctx.storeId,
+        carrier,
+        action: "label",
+        status: "ok",
+        orderId: String(order.id),
+      });
+      labels.push({
+        order_id: order.id,
+        order_number: order.number ?? null,
+        shipment_id: shipment.id,
+        carrier: shipment.carrier ?? adapter.displayName ?? carrier,
+        carrier_key: carrier,
+        tracking_number: tracking,
+        label_url: labelUrl,
+      });
+    } catch (error) {
+      await writeCarrierLog(client, {
+        storeId: ctx.storeId,
+        carrier,
+        action: "label",
+        status: "error",
+        message: safeCarrierError(error),
+        orderId: String(order.id),
+      });
+      failed.push({
+        order: ref,
+        order_number: order.number ?? null,
+        carrier,
+        tracking_number: tracking,
+        error: safeCarrierError(error),
+      });
+    }
+  }
+
+  return { count: labels.length, labels, failed_count: failed.length, failed };
+}
+
+// ---------------------------------------------------------------------------
+// Products
+// ---------------------------------------------------------------------------
+
+function productPayloadFrom(input: {
+  name?: unknown;
+  price?: unknown;
+  cost?: unknown;
+  stock?: unknown;
+  category?: unknown;
+  sku?: unknown;
+  image?: unknown;
+  variants?: unknown;
+  lowStockThreshold?: unknown;
+}): Record<string, unknown> {
+  return {
+    name: input.name,
+    price: input.price,
+    cost: input.cost,
+    stock: input.stock,
+    category: input.category,
+    sku: input.sku,
+    image: input.image,
+    variants: input.variants,
+    lowStockThreshold: input.lowStockThreshold,
+  };
+}
+
+async function createProductTool(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const name = asText(args["name"]);
+  if (!name) throw new ToolError("name is required");
+  const price = asNumber(args["price"]);
+  if (price === null || price < 0) {
+    throw new ToolError("price is required and must be a number >= 0");
+  }
+  const cost = asNumber(args["cost"]) ?? 0;
+  if (cost < 0) throw new ToolError("cost must be a number >= 0");
+  const stock = argInt(args, "stock", 0, 0, 1_000_000);
+  const threshold = argInt(args, "low_stock_threshold", 5, 0, 1_000_000);
+  const sku = asText(args["sku"]) || null;
+  const category = asText(args["category"]) || null;
+  const image = asText(args["image"]) || null;
+  const variants = asText(args["variants"]) || null;
+  const active = argBool(args, "active", true);
+  const payload = productPayloadFrom({
+    name,
+    price,
+    cost,
+    stock,
+    category,
+    sku,
+    image,
+    variants,
+    lowStockThreshold: threshold,
+  });
+
+  const res = await run(
+    client
+      .from("products")
+      .insert({
+        store_id: ctx.storeId,
+        name,
+        sku,
+        category,
+        price,
+        cost,
+        stock,
+        low_stock_threshold: threshold,
+        active,
+        payload,
+      })
+      .select(PRODUCT_LIST_COLUMNS)
+      .single(),
+    "Failed to create product",
+  );
+  return {
+    product_id: res.data?.id ?? null,
+    name,
+    sku,
+    category,
+    price,
+    cost,
+    stock,
+    low_stock_threshold: threshold,
+    active,
+    low_stock: stock <= threshold,
+  };
+}
+
+async function updateProductTool(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const product = await resolveProduct(client, ctx.storeId, args["product"]);
+  const patch: Record<string, unknown> = {};
+  const payloadPatch: Record<string, unknown> = {};
+  const updatedFields: string[] = [];
+
+  if ("name" in args && args["name"] !== undefined) {
+    const value = asText(args["name"]);
+    if (!value) throw new ToolError("name cannot be empty");
+    patch["name"] = value;
+    payloadPatch["name"] = value;
+    updatedFields.push("name");
+  }
+  if ("sku" in args && args["sku"] !== undefined) {
+    const value = asText(args["sku"]) || null;
+    patch["sku"] = value;
+    payloadPatch["sku"] = value;
+    updatedFields.push("sku");
+  }
+  if ("category" in args && args["category"] !== undefined) {
+    const value = asText(args["category"]) || null;
+    patch["category"] = value;
+    payloadPatch["category"] = value;
+    updatedFields.push("category");
+  }
+  if ("price" in args && args["price"] !== undefined) {
+    const value = asNumber(args["price"]);
+    if (value === null || value < 0) throw new ToolError("price must be a number >= 0");
+    patch["price"] = value;
+    payloadPatch["price"] = value;
+    updatedFields.push("price");
+  }
+  if ("cost" in args && args["cost"] !== undefined) {
+    const value = asNumber(args["cost"]);
+    if (value === null || value < 0) throw new ToolError("cost must be a number >= 0");
+    patch["cost"] = value;
+    payloadPatch["cost"] = value;
+    updatedFields.push("cost");
+  }
+  if ("low_stock_threshold" in args && args["low_stock_threshold"] !== undefined) {
+    const value = argInt(args, "low_stock_threshold", 0, 0, 1_000_000);
+    patch["low_stock_threshold"] = value;
+    payloadPatch["lowStockThreshold"] = value;
+    updatedFields.push("low_stock_threshold");
+  }
+  if ("image" in args && args["image"] !== undefined) {
+    const value = asText(args["image"]) || null;
+    payloadPatch["image"] = value;
+    updatedFields.push("image");
+  }
+  if ("variants" in args && args["variants"] !== undefined) {
+    const value = asText(args["variants"]) || null;
+    payloadPatch["variants"] = value;
+    updatedFields.push("variants");
+  }
+  if ("active" in args && args["active"] !== undefined) {
+    patch["active"] = argBool(args, "active", true);
+    updatedFields.push("active");
+  }
+  if (updatedFields.length === 0) {
+    throw new ToolError(
+      "No fields to update. Provide at least one of: name, sku, category, price, cost, low_stock_threshold, image, variants, active",
+    );
+  }
+  patch["payload"] = { ...asRecord(product.payload), ...payloadPatch };
+
+  await run(
+    client.from("products").update(patch).eq("id", product.id).eq("store_id", ctx.storeId),
+    "Failed to update product",
+  );
+  return { product_id: product.id, name: product.name ?? null, updated_fields: updatedFields };
+}
+
+// ---------------------------------------------------------------------------
+// Blacklist
+// ---------------------------------------------------------------------------
+
+async function addToBlacklist(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const rawPhone = asText(args["phone"]);
+  if (!rawPhone) throw new ToolError("phone is required");
+  const phone = normalizePhone(rawPhone);
+  if (!phone) throw new ToolError(`Invalid Algerian phone number: ${rawPhone}`);
+  const variants = phoneVariants(phone);
+  const reason = asText(args["reason"]) || null;
+
+  const existingRes = await run(
+    client
+      .from("blacklist")
+      .select("id, phone, reason, created_at")
+      .eq("store_id", ctx.storeId)
+      .in("phone", variants),
+    "Failed to check blacklist",
+  );
+  const existing: any[] = Array.isArray(existingRes.data) ? existingRes.data : [];
+  if (existing.length > 0) {
+    return {
+      already_blacklisted: true,
+      blacklisted: true,
+      phone,
+      entries: existing.map((entry) => ({
+        id: entry.id,
+        phone: entry.phone,
+        reason: entry.reason ?? null,
+      })),
+    };
+  }
+
+  const res = await run(
+    client
+      .from("blacklist")
+      .insert({ store_id: ctx.storeId, phone, reason })
+      .select("id, phone, reason, created_at")
+      .single(),
+    "Failed to add to blacklist",
+  );
+  return {
+    already_blacklisted: false,
+    blacklisted: true,
+    phone,
+    reason,
+    entry: res.data ?? null,
+  };
+}
+
+async function removeFromBlacklist(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const rawPhone = asText(args["phone"]);
+  if (!rawPhone) throw new ToolError("phone is required");
+  const phone = normalizePhone(rawPhone);
+  if (!phone) throw new ToolError(`Invalid Algerian phone number: ${rawPhone}`);
+  const variants = phoneVariants(phone);
+
+  const existingRes = await run(
+    client
+      .from("blacklist")
+      .select("id, phone, reason")
+      .eq("store_id", ctx.storeId)
+      .in("phone", variants),
+    "Failed to load blacklist",
+  );
+  const existing: any[] = Array.isArray(existingRes.data) ? existingRes.data : [];
+  if (existing.length === 0) return { removed: 0, phone, removed_entries: [] };
+
+  await run(
+    client.from("blacklist").delete().eq("store_id", ctx.storeId).in("phone", variants),
+    "Failed to remove from blacklist",
+  );
+  return {
+    removed: existing.length,
+    phone,
+    removed_entries: existing.map((entry) => ({
+      id: entry.id,
+      phone: entry.phone,
+      reason: entry.reason ?? null,
+    })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Payouts and ad spend
+// ---------------------------------------------------------------------------
+
+function carrierGroupKey(value: unknown): string {
+  return asText(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+async function listPayouts(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const from = argDate(args, "from");
+  const to = argDate(args, "to");
+  if (from && to && from > to) throw new ToolError("from must be before or equal to to");
+  const carrierFilter = asText(args["carrier"]);
+  const limit = argInt(args, "limit", 30, 1, 100);
+
+  let payoutQuery: any = client
+    .from("payouts")
+    .select("id, carrier, amount, note, paid_at, created_by, created_at")
+    .eq("store_id", ctx.storeId);
+  if (from) payoutQuery = payoutQuery.gte("paid_at", `${from}T00:00:00+01:00`);
+  if (to) payoutQuery = payoutQuery.lte("paid_at", `${to}T23:59:59.999999+01:00`);
+  if (carrierFilter) payoutQuery = payoutQuery.ilike("carrier", carrierFilter);
+  const payoutsRes = await run(
+    payoutQuery.order("paid_at", { ascending: false }).limit(5000),
+    "Failed to list payouts",
+  );
+  const payoutRows: any[] = Array.isArray(payoutsRes.data) ? payoutsRes.data : [];
+
+  const shipmentsRes = await run(
+    client
+      .from("shipments")
+      .select(PAYOUT_SHIPMENT_COLUMNS)
+      .eq("store_id", ctx.storeId)
+      .eq("status", "delivered"),
+    "Failed to load delivered shipments",
+  );
+  const shipmentRows: any[] = Array.isArray(shipmentsRes.data) ? shipmentsRes.data : [];
+
+  type Bucket = {
+    carrier: string;
+    paid: number;
+    payout_count: number;
+    last_paid_at: string | null;
+    delivered_cod: number;
+    delivered_count: number;
+    outstanding: number;
+  };
+  const buckets = new Map<string, Bucket>();
+  const ensure = (key: string, display: string): Bucket => {
+    const existing = buckets.get(key);
+    if (existing) return existing;
+    const created: Bucket = {
+      carrier: display,
+      paid: 0,
+      payout_count: 0,
+      last_paid_at: null,
+      delivered_cod: 0,
+      delivered_count: 0,
+      outstanding: 0,
+    };
+    buckets.set(key, created);
+    return created;
+  };
+
+  for (const payout of payoutRows) {
+    const key = carrierGroupKey(payout.carrier) || "unassigned";
+    const bucket = ensure(key, asText(payout.carrier) || "unassigned");
+    const amount = Number(payout.amount ?? 0) || 0;
+    bucket.paid += amount;
+    bucket.payout_count += 1;
+    const paidAt = asText(payout.paid_at) || asText(payout.created_at) || null;
+    if (paidAt && (!bucket.last_paid_at || paidAt > bucket.last_paid_at)) {
+      bucket.last_paid_at = paidAt;
+    }
+  }
+
+  for (const shipment of shipmentRows) {
+    const key = carrierGroupKey(shipment.carrier_key ?? shipment.carrier) || "unassigned";
+    const bucket = ensure(
+      key,
+      asText(shipment.carrier) || asText(shipment.carrier_key) || "unassigned",
+    );
+    const cod = Number(shipment.cod_amount ?? 0) || 0;
+    bucket.delivered_cod += cod;
+    bucket.delivered_count += 1;
+    if (shipment.payout_id == null) bucket.outstanding += cod;
+  }
+
+  const carriers = [...buckets.values()].sort(
+    (a, b) => b.outstanding - a.outstanding || b.paid - a.paid,
+  );
+  const totalPaid = carriers.reduce((sum, carrier) => sum + carrier.paid, 0);
+  const totalDeliveredCod = carriers.reduce((sum, carrier) => sum + carrier.delivered_cod, 0);
+  const totalOutstanding = carriers.reduce((sum, carrier) => sum + carrier.outstanding, 0);
+
+  return {
+    range: { from, to },
+    currency: "DZD",
+    totals: {
+      paid: totalPaid,
+      delivered_cod: totalDeliveredCod,
+      outstanding: totalOutstanding,
+    },
+    carriers,
+    payout_count: payoutRows.length,
+    payouts: payoutRows.slice(0, limit).map((payout) => ({
+      id: payout.id,
+      carrier: payout.carrier ?? null,
+      amount: Number(payout.amount ?? 0) || 0,
+      note: payout.note ?? null,
+      paid_at: payout.paid_at ?? null,
+    })),
+  };
+}
+
+async function addAdSpend(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const amount = asNumber(args["amount"]);
+  if (amount === null || amount <= 0) throw new ToolError("amount is required and must be > 0");
+  const platform = asText(args["platform"]);
+  if (!platform) {
+    throw new ToolError("platform is required (e.g. facebook, instagram, tiktok)");
+  }
+  const date = argDate(args, "date") ?? new Date().toISOString().slice(0, 10);
+  const note = asText(args["note"]) || null;
+
+  const res = await run(
+    client
+      .from("ad_spend")
+      .insert({ store_id: ctx.storeId, amount, platform, note, date })
+      .select("id, platform, amount, note, date, created_at")
+      .single(),
+    "Failed to add ad spend",
+  );
+  return { ad_spend: res.data ?? { amount, platform, note, date }, currency: "DZD" };
+}
+
+// ---------------------------------------------------------------------------
+// Order items
+// ---------------------------------------------------------------------------
+
+async function updateOrderItems(
+  client: any,
+  ctx: McpToolContext,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const order = await findOrderRow(client, ctx.storeId, args["order"]);
+  const rawItems = args["items"];
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    throw new ToolError("items is required and must be a non-empty array");
+  }
+  if (rawItems.length > 100) throw new ToolError("Too many items (max 100)");
+
+  const productsRes = await run(
+    client.from("products").select("id, name, sku, cost").eq("store_id", ctx.storeId),
+    "Failed to load products",
+  );
+  const productRows: any[] = Array.isArray(productsRes.data) ? productsRes.data : [];
+  const bySku = new Map<string, any>();
+  const byName = new Map<string, any>();
+  for (const product of productRows) {
+    const sku = asText(product.sku).toLowerCase();
+    if (sku) bySku.set(sku, product);
+    const name = asText(product.name).toLowerCase();
+    if (name) byName.set(name, product);
+  }
+
+  const items = rawItems.map((raw, index) => {
+    const item = asRecord(raw);
+    const name = asText(item["name"]);
+    if (!name) throw new ToolError(`items[${index}].name is required`);
+    const quantity = asNumber(item["quantity"]);
+    if (quantity === null || !Number.isInteger(quantity) || quantity < 1) {
+      throw new ToolError(`items[${index}].quantity must be a positive integer`);
+    }
+    const price = asNumber(item["price"]);
+    if (price === null || price < 0) {
+      throw new ToolError(`items[${index}].price must be a number >= 0`);
+    }
+    const sku = asText(item["sku"]);
+    let product = sku ? (bySku.get(sku.toLowerCase()) ?? null) : null;
+    if (!product) product = byName.get(name.toLowerCase()) ?? null;
+    const explicitProductId = asText(item["product_id"]);
+    const productId = explicitProductId || (product ? String(product.id) : null);
+    const costRaw = asNumber(item["cost"]);
+    const cost = costRaw !== null ? costRaw : product ? Number(product.cost ?? 0) || 0 : 0;
+    if (cost < 0) throw new ToolError(`items[${index}].cost must be a number >= 0`);
+    return { product_id: productId, name, quantity, price, cost };
+  });
+
+  const itemsTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const deliveryPrice = Number(order.delivery_price ?? 0) || 0;
+  const total = itemsTotal + deliveryPrice;
+
+  await run(
+    client.from("order_items").delete().eq("store_id", ctx.storeId).eq("order_id", order.id),
+    "Failed to clear order items",
+  );
+  await run(
+    client.from("order_items").insert(
+      items.map((item) => ({
+        store_id: ctx.storeId,
+        order_id: order.id,
+        product_id: item.product_id,
+        name: item.name,
+        quantity: item.quantity,
+        price: item.price,
+        cost: item.cost,
+      })),
+    ),
+    "Failed to save order items",
+  );
+  await run(
+    client
+      .from("orders")
+      .update({ total, payload: { ...asRecord(order.payload), total } })
+      .eq("id", order.id)
+      .eq("store_id", ctx.storeId),
+    "Failed to update order total",
+  );
+  await run(
+    client.from("order_events").insert({
+      order_id: order.id,
+      store_id: ctx.storeId,
+      type: "note",
+      note: `Items updated via MCP (${items.length} item(s))`,
+      to_status: order.status ?? null,
+      user_id: ctx.userId ?? null,
+    }),
+    "Failed to record items update",
+  );
+  try {
+    await dispatchOrderEvent(client, ctx.storeId, {
+      event: "order.updated",
+      orderId: order.id,
+      toStatus: String(order.status ?? "new"),
+    });
+  } catch {
+    // Notification failures must not fail the update.
+  }
+
+  return {
+    order_id: order.id,
+    order_number: order.number ?? null,
+    items,
+    items_total: itemsTotal,
+    delivery_price: deliveryPrice,
+    total,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Tool catalog
 // ---------------------------------------------------------------------------
 
@@ -1785,6 +2769,293 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       openWorldHint: true,
     },
   },
+  {
+    name: "cancel_shipment",
+    title: "Cancel shipment",
+    description:
+      "Cancel a parcel at the carrier (e.g. a duplicate). Identify the shipment by shipment_id (UUID), tracking_number, or order (order number/UUID). Calls the carrier cancel API and marks the shipment cancelled. Idempotent: an already cancelled shipment is returned unchanged.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        order: { type: "string", description: "Order UUID or order number like DZ-1042" },
+        shipment_id: { type: "string", description: "Shipment UUID" },
+        tracking_number: { type: "string", description: "Carrier tracking number" },
+      },
+    },
+    annotations: {
+      title: "Cancel shipment",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "get_delivery_rate",
+    title: "Get delivery rate and pickup hubs",
+    description:
+      "Before creating an order: return the carrier's delivery fee (DZD) for a wilaya/commune and the pickup hubs for desk delivery. Never fails on a missing price — delivery_fee is null and note explains why, while hubs and territory ids are still returned for use with send_order_to_carrier.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        wilaya: {
+          type: "string",
+          description: "Wilaya name, code or DZ code (e.g. Alger, 16, DZ-31)",
+        },
+        commune: { type: "string", description: "Commune/baladiya name" },
+        delivery_type: { type: "string", enum: ["home", "desk"], default: "home" },
+        carrier: {
+          type: "string",
+          enum: [...KNOWN_CARRIERS],
+          default: "zrexpress",
+          description: "Connected carrier key (default zrexpress)",
+        },
+      },
+      required: ["wilaya"],
+    },
+    annotations: {
+      title: "Get delivery rate and pickup hubs",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "sync_shipment",
+    title: "Sync shipment status",
+    description:
+      "Pull the latest status of a shipment from the carrier on demand and apply it locally (shipment status, and delivered/return flags on the order). Identify the shipment by shipment_id (UUID), tracking_number, or order. Use track_shipment to read stored status without calling the carrier.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        order: { type: "string", description: "Order UUID or order number like DZ-1042" },
+        shipment_id: { type: "string", description: "Shipment UUID" },
+        tracking_number: { type: "string", description: "Carrier tracking number" },
+      },
+    },
+    annotations: {
+      title: "Sync shipment status",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "get_bordereau",
+    title: "Get fresh label links",
+    description:
+      "Return a fresh carrier label (bordereau) link for one or several orders, since old links expire. Pass order (single) or orders (array, max 25). Each result is the newly generated link; per-order failures are reported in failed instead of failing the whole call.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        order: { type: "string", description: "Single order UUID or order number like DZ-1042" },
+        orders: {
+          type: "array",
+          maxItems: 25,
+          items: { type: "string" },
+          description: "Order UUIDs or order numbers",
+        },
+      },
+    },
+    annotations: {
+      title: "Get fresh label links",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "create_product",
+    title: "Create product",
+    description:
+      "Add a new product to the catalogue with name, price, cost, stock, SKU, category and low-stock threshold. Price and name are required. Initial stock is stored without a stock movement (use adjust_stock for later changes).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Product name" },
+        price: { type: "number", minimum: 0, description: "Selling price in DZD" },
+        cost: { type: "number", minimum: 0, default: 0, description: "Unit cost in DZD" },
+        stock: { type: "integer", minimum: 0, default: 0 },
+        sku: { type: "string" },
+        category: { type: "string" },
+        low_stock_threshold: { type: "integer", minimum: 0, default: 5 },
+        image: { type: "string" },
+        variants: { type: "string" },
+        active: { type: "boolean", default: true },
+      },
+      required: ["name", "price"],
+    },
+    annotations: {
+      title: "Create product",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "update_product",
+    title: "Update product",
+    description:
+      "Edit a product's name, SKU, category, price, cost, low-stock threshold, image, variants or active flag. Identify the product by UUID, SKU or exact name. To change stock use adjust_stock so a stock movement is logged.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        product: { type: "string", description: "Product UUID, SKU or exact name" },
+        name: { type: "string" },
+        sku: { type: "string" },
+        category: { type: "string" },
+        price: { type: "number", minimum: 0 },
+        cost: { type: "number", minimum: 0 },
+        low_stock_threshold: { type: "integer", minimum: 0 },
+        image: { type: "string" },
+        variants: { type: "string" },
+        active: { type: "boolean" },
+      },
+      required: ["product"],
+    },
+    annotations: {
+      title: "Update product",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "add_to_blacklist",
+    title: "Add customer to blacklist",
+    description:
+      "Blacklist an Algerian phone number (e.g. for repeated fake orders), with an optional reason. Phone is normalized; adding a number that is already blacklisted is a no-op that returns the existing entries.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        phone: {
+          type: "string",
+          description: "Algerian phone number, e.g. 0551234567 or +213551234567",
+        },
+        reason: { type: "string" },
+      },
+      required: ["phone"],
+    },
+    annotations: {
+      title: "Add customer to blacklist",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "remove_from_blacklist",
+    title: "Remove customer from blacklist",
+    description:
+      "Remove an Algerian phone number from the blacklist. Phone is normalized. Returns how many entries were removed (0 when the number was not blacklisted).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        phone: {
+          type: "string",
+          description: "Algerian phone number, e.g. 0551234567 or +213551234567",
+        },
+      },
+      required: ["phone"],
+    },
+    annotations: {
+      title: "Remove customer from blacklist",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "list_payouts",
+    title: "List carrier payouts",
+    description:
+      "Show what each carrier has paid the store and what is still owed. For each carrier: total paid, delivered COD, and outstanding COD (delivered shipments with no payout_id yet). Optional date range (on paid_at) and carrier filter. Amounts in DZD.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        from: { type: "string", description: "Paid on/after date (YYYY-MM-DD)" },
+        to: { type: "string", description: "Paid on/before date (YYYY-MM-DD)" },
+        carrier: { type: "string", description: "Carrier name filter (partial match)" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 30 },
+      },
+    },
+    annotations: {
+      title: "List carrier payouts",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "add_ad_spend",
+    title: "Add ad spend",
+    description:
+      "Record advertising spend (amount in DZD > 0, platform such as facebook, instagram, tiktok; optional note and date YYYY-MM-DD, default today) so profit_summary stays accurate.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        amount: { type: "number", exclusiveMinimum: 0, description: "Ad spend amount in DZD" },
+        platform: {
+          type: "string",
+          description: "Ad platform, e.g. facebook, instagram, tiktok",
+        },
+        note: { type: "string" },
+        date: { type: "string", description: "Spend date (YYYY-MM-DD), default today" },
+      },
+      required: ["amount", "platform"],
+    },
+    annotations: {
+      title: "Add ad spend",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "update_order_items",
+    title: "Update order items",
+    description:
+      "Replace the products, quantities and prices of an order. Pass the full new item list; each item needs name, quantity and price (sku/product_id/cost optional and matched to catalogue products by SKU then name). The order total is recomputed as sum(price * quantity) + delivery_price.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        order: { type: "string", description: "Order UUID or order number like DZ-1042" },
+        items: {
+          type: "array",
+          minItems: 1,
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              sku: { type: "string" },
+              product_id: { type: "string" },
+              quantity: { type: "integer", minimum: 1 },
+              price: { type: "number", minimum: 0, description: "Unit price in DZD" },
+              cost: { type: "number", minimum: 0, description: "Unit cost in DZD" },
+            },
+            required: ["name", "quantity", "price"],
+          },
+        },
+      },
+      required: ["order", "items"],
+    },
+    annotations: {
+      title: "Update order items",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 const TOOL_NAMES = new Set(MCP_TOOLS.map((tool) => tool.name));
@@ -1843,6 +3114,39 @@ export async function executeMcpTool(
         break;
       case "send_order_to_carrier":
         data = await sendOrderToCarrier(client, ctx, args);
+        break;
+      case "cancel_shipment":
+        data = await cancelShipment(client, ctx, args);
+        break;
+      case "get_delivery_rate":
+        data = await getDeliveryRate(client, ctx, args);
+        break;
+      case "sync_shipment":
+        data = await syncShipment(client, ctx, args);
+        break;
+      case "get_bordereau":
+        data = await getBordereau(client, ctx, args);
+        break;
+      case "create_product":
+        data = await createProductTool(client, ctx, args);
+        break;
+      case "update_product":
+        data = await updateProductTool(client, ctx, args);
+        break;
+      case "add_to_blacklist":
+        data = await addToBlacklist(client, ctx, args);
+        break;
+      case "remove_from_blacklist":
+        data = await removeFromBlacklist(client, ctx, args);
+        break;
+      case "list_payouts":
+        data = await listPayouts(client, ctx, args);
+        break;
+      case "add_ad_spend":
+        data = await addAdSpend(client, ctx, args);
+        break;
+      case "update_order_items":
+        data = await updateOrderItems(client, ctx, args);
         break;
       default:
         throw new Error(`Unknown tool: ${name}`);

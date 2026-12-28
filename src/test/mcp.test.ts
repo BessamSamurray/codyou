@@ -25,7 +25,27 @@ const carrierStub = vi.hoisted(() => {
     created: any[];
     failCreate: Error | null;
     labelUrl: string | null;
-  } = { territories: [], hubs: [], created: [], failCreate: null, labelUrl: null };
+    parcelState: { stateRaw: string | null; situationRaw: string | null; isReturn: boolean };
+    failSync: Error | null;
+    canceled: string[];
+    failCancel: Error | null;
+    quotePrice: number | null;
+    quoteDeliveryType: string;
+    failQuote: Error | null;
+  } = {
+    territories: [],
+    hubs: [],
+    created: [],
+    failCreate: null,
+    labelUrl: null,
+    parcelState: { stateRaw: null, situationRaw: null, isReturn: false },
+    failSync: null,
+    canceled: [],
+    failCancel: null,
+    quotePrice: 400,
+    quoteDeliveryType: "home",
+    failQuote: null,
+  };
   const adapter = {
     key: "zrexpress",
     displayName: "ZR Express",
@@ -39,6 +59,40 @@ const carrierStub = vi.hoisted(() => {
         trackingNumber: "ZR-TRACK-1",
         providerStatus: "created",
         labelUrl: null,
+      };
+    },
+    getParcel: async (_ctx: any, providerId: string) => {
+      if (state.failSync) throw state.failSync;
+      return {
+        id: providerId,
+        trackingNumber: "ZR-TRACK-1",
+        stateRaw: state.parcelState.stateRaw,
+        situationRaw: state.parcelState.situationRaw,
+        isReturn: state.parcelState.isReturn,
+        externalId: null,
+      };
+    },
+    mapStatus: ({ stateRaw }: { stateRaw: string | null }) => {
+      const known = stateRaw === "delivered" || stateRaw === "in_transit" ? stateRaw : "unknown";
+      return {
+        providerStatus: known,
+        orderStatus: known === "delivered" ? "delivered" : null,
+        returnPending: false,
+        raw: stateRaw ?? null,
+      };
+    },
+    cancelParcel: async (_ctx: any, providerId: string) => {
+      if (state.failCancel) throw state.failCancel;
+      state.canceled.push(providerId);
+    },
+    quoteDelivery: async (_ctx: any, input: any) => {
+      if (state.failQuote) throw state.failQuote;
+      state.quoteDeliveryType = input.deliveryType;
+      return {
+        price: state.quotePrice ?? 0,
+        deliveryType: input.deliveryType,
+        territoryName: "Alger",
+        territoryLevel: "wilaya",
       };
     },
     generateLabel: async () => state.labelUrl,
@@ -830,7 +884,7 @@ describe("MCP protocol", () => {
     const { handler } = setup();
     const res = await handleMcpRequest(handler, { jsonrpc: "2.0", id: 2, method: "tools/list" });
     const tools = (res.body as any).result.tools as any[];
-    expect(tools).toHaveLength(15);
+    expect(tools).toHaveLength(26);
     expect(tools.map((tool) => tool.name)).toEqual([
       "list_orders",
       "get_order",
@@ -847,6 +901,17 @@ describe("MCP protocol", () => {
       "adjust_stock",
       "add_expense",
       "send_order_to_carrier",
+      "cancel_shipment",
+      "get_delivery_rate",
+      "sync_shipment",
+      "get_bordereau",
+      "create_product",
+      "update_product",
+      "add_to_blacklist",
+      "remove_from_blacklist",
+      "list_payouts",
+      "add_ad_spend",
+      "update_order_items",
     ]);
     for (const tool of MCP_TOOLS) {
       expect(tool.inputSchema["type"]).toBe("object");
@@ -865,6 +930,8 @@ describe("MCP protocol", () => {
       "track_shipment",
       "list_expenses",
       "list_carriers",
+      "get_delivery_rate",
+      "list_payouts",
     ]);
   });
 
@@ -1559,6 +1626,289 @@ describe("MCP write tools", () => {
       await callError(handler, "add_expense", { amount: 100, category: "ads", date: "2026/12/22" }),
     ).toContain("YYYY-MM-DD");
   });
+
+  it("create_product adds a catalogue product and validates input", async () => {
+    const { handler, fake } = setup();
+    const res = await call(handler, "create_product", {
+      name: "Bluetooth Speaker",
+      price: 4200,
+      cost: 2100,
+      stock: 8,
+      category: "Audio",
+      sku: "SPK-1",
+      low_stock_threshold: 2,
+    });
+    expect(res).toMatchObject({
+      name: "Bluetooth Speaker",
+      sku: "SPK-1",
+      category: "Audio",
+      price: 4200,
+      cost: 2100,
+      stock: 8,
+      low_stock_threshold: 2,
+      active: true,
+      low_stock: false,
+    });
+    expect(typeof res.product_id).toBe("string");
+    const row = fake.getRows("products").find((product) => product["id"] === res.product_id)!;
+    expect(row).toMatchObject({
+      store_id: STORE_ID,
+      price: 4200,
+      cost: 2100,
+      stock: 8,
+    });
+    expect(row["payload"]).toMatchObject({
+      name: "Bluetooth Speaker",
+      price: 4200,
+      cost: 2100,
+      stock: 8,
+    });
+
+    const defaults = await call(handler, "create_product", { name: "Thing", price: 100, stock: 0 });
+    expect(defaults).toMatchObject({
+      cost: 0,
+      low_stock_threshold: 5,
+      active: true,
+      low_stock: true,
+    });
+
+    expect(await callError(handler, "create_product", { price: 100 })).toContain(
+      "name is required",
+    );
+    expect(await callError(handler, "create_product", { name: "X" })).toContain(
+      "price is required",
+    );
+    expect(await callError(handler, "create_product", { name: "X", price: -1 })).toContain(
+      "price is required",
+    );
+  });
+
+  it("update_product changes price, cost and threshold and rejects empty patches", async () => {
+    const { handler, fake } = setup();
+    const res = await call(handler, "update_product", {
+      product: "SW-ULTRA",
+      price: 4700,
+      cost: 2600,
+      low_stock_threshold: 4,
+    });
+    expect(res).toMatchObject({
+      product_id: "prod-1",
+      updated_fields: ["price", "cost", "low_stock_threshold"],
+    });
+    const row = fake.getRows("products").find((product) => product["id"] === "prod-1")!;
+    expect(row).toMatchObject({ price: 4700, cost: 2600, low_stock_threshold: 4 });
+    expect(row["payload"]).toMatchObject({
+      stock: 10,
+      price: 4700,
+      cost: 2600,
+      lowStockThreshold: 4,
+    });
+
+    expect(await callError(handler, "update_product", { product: "SW-ULTRA" })).toContain(
+      "No fields to update",
+    );
+    expect(
+      await callError(handler, "update_product", { product: "SW-ULTRA", price: -5 }),
+    ).toContain("price must be a number >= 0");
+  });
+
+  it("add_to_blacklist and remove_from_blacklist manage the store blacklist", async () => {
+    const { handler, fake } = setup();
+    const existing = await call(handler, "add_to_blacklist", { phone: "0551234567" });
+    expect(existing).toMatchObject({
+      already_blacklisted: true,
+      blacklisted: true,
+      phone: "0551234567",
+    });
+    expect(existing.entries[0]).toMatchObject({ id: "bl-1" });
+
+    const added = await call(handler, "add_to_blacklist", {
+      phone: "+213662345678",
+      reason: "Repeat returns",
+    });
+    expect(added).toMatchObject({
+      already_blacklisted: false,
+      blacklisted: true,
+      phone: "0662345678",
+      reason: "Repeat returns",
+    });
+    expect(fake.getRows("blacklist").find((row) => row["phone"] === "0662345678")).toMatchObject({
+      store_id: STORE_ID,
+      reason: "Repeat returns",
+    });
+
+    const removed = await call(handler, "remove_from_blacklist", { phone: "0551234567" });
+    expect(removed).toMatchObject({ removed: 1, phone: "0551234567" });
+    expect(removed.removed_entries[0]).toMatchObject({ id: "bl-1" });
+    expect(fake.getRows("blacklist").some((row) => row["phone"] === "0551234567")).toBe(false);
+
+    expect(await call(handler, "remove_from_blacklist", { phone: "0559999999" })).toMatchObject({
+      removed: 0,
+    });
+    expect(await callError(handler, "add_to_blacklist", {})).toContain("phone is required");
+    expect(await callError(handler, "add_to_blacklist", { phone: "123" })).toContain(
+      "Invalid Algerian phone",
+    );
+  });
+
+  it("list_payouts reconciles paid amounts with delivered COD still owed", async () => {
+    const payouts = [
+      {
+        id: "po-1",
+        store_id: STORE_ID,
+        carrier: "ZR Express",
+        amount: 3000,
+        note: "Week 51",
+        paid_at: "2026-12-20T10:00:00.000Z",
+        created_by: USER_ID,
+        created_at: "2026-12-20T10:00:00.000Z",
+      },
+      {
+        id: "po-other",
+        store_id: OTHER_STORE,
+        carrier: "ZR Express",
+        amount: 9999,
+        note: null,
+        paid_at: "2026-12-20T10:00:00.000Z",
+        created_by: "someone",
+        created_at: "2026-12-20T10:00:00.000Z",
+      },
+    ];
+    const { handler } = setup({ payouts });
+    const res = await call(handler, "list_payouts", {});
+    expect(res.currency).toBe("DZD");
+    expect(res.payout_count).toBe(1);
+    expect(res.totals).toMatchObject({ paid: 3000, delivered_cod: 6200, outstanding: 6200 });
+    expect(res.carriers[0]).toMatchObject({
+      carrier: "ZR Express",
+      paid: 3000,
+      payout_count: 1,
+      delivered_cod: 6200,
+      delivered_count: 1,
+      outstanding: 6200,
+      last_paid_at: "2026-12-20T10:00:00.000Z",
+    });
+
+    const filtered = await call(handler, "list_payouts", { carrier: "Yalidine" });
+    expect(filtered).toMatchObject({ payout_count: 0 });
+    expect(filtered.totals.paid).toBe(0);
+
+    const settled = setup({
+      payouts,
+      shipments: [
+        {
+          id: "ship-paid",
+          store_id: STORE_ID,
+          order_id: O2,
+          carrier: "ZR Express",
+          carrier_key: "zrexpress",
+          status: "delivered",
+          provider_status: "Livré",
+          tracking_number: "ZR-998877",
+          cod_amount: 6200,
+          collected: true,
+          collected_at: "2026-12-18T08:00:00.000Z",
+          label_url: null,
+          last_error: null,
+          last_synced_at: null,
+          payout_id: "po-1",
+          created_at: "2026-12-16T08:00:00.000Z",
+          updated_at: "2026-12-18T08:00:00.000Z",
+        },
+      ],
+    });
+    expect((await call(settled.handler, "list_payouts", {})).totals).toMatchObject({
+      paid: 3000,
+      delivered_cod: 6200,
+      outstanding: 0,
+    });
+
+    expect(
+      await callError(handler, "list_payouts", { from: "2026-12-25", to: "2026-12-01" }),
+    ).toContain("from must be before");
+  });
+
+  it("add_ad_spend records ad spend and validates input", async () => {
+    const { handler, fake } = setup();
+    const res = await call(handler, "add_ad_spend", {
+      amount: 1200,
+      platform: "facebook",
+      note: "Campaign",
+      date: "2026-12-22",
+    });
+    expect(res.currency).toBe("DZD");
+    expect(res.ad_spend).toMatchObject({
+      store_id: STORE_ID,
+      amount: 1200,
+      platform: "facebook",
+      note: "Campaign",
+      date: "2026-12-22",
+    });
+    expect(fake.getRows("ad_spend").find((row) => row["platform"] === "facebook")).toMatchObject({
+      amount: 1200,
+      date: "2026-12-22",
+    });
+
+    const today = await call(handler, "add_ad_spend", { amount: 500, platform: "tiktok" });
+    expect(today.ad_spend.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(today.ad_spend.note).toBeNull();
+
+    expect(await callError(handler, "add_ad_spend", { amount: 0, platform: "ads" })).toContain(
+      "must be > 0",
+    );
+    expect(await callError(handler, "add_ad_spend", { amount: 100 })).toContain(
+      "platform is required",
+    );
+  });
+
+  it("update_order_items replaces items and recomputes the order total", async () => {
+    const { handler, fake } = setup();
+    const res = await call(handler, "update_order_items", {
+      order: "DZ-1042",
+      items: [
+        { name: "Smart Watch Ultra", quantity: 2, price: 4000 },
+        { product_id: "prod-2", name: "Running Shoes Classic", quantity: 1, price: 6200 },
+      ],
+    });
+    expect(res).toMatchObject({
+      order_id: O1,
+      order_number: "DZ-1042",
+      items_total: 14200,
+      delivery_price: 500,
+      total: 14700,
+    });
+    expect(res.items[0]).toMatchObject({
+      product_id: "prod-1",
+      name: "Smart Watch Ultra",
+      quantity: 2,
+      price: 4000,
+      cost: 2500,
+    });
+    expect(res.items[1]).toMatchObject({
+      product_id: "prod-2",
+      quantity: 1,
+      price: 6200,
+      cost: 3000,
+    });
+
+    const items = fake.getRows("order_items").filter((row) => row["order_id"] === O1);
+    expect(items).toHaveLength(2);
+    expect(items.every((row) => row["store_id"] === STORE_ID)).toBe(true);
+    expect(fake.getRows("orders").find((row) => row["id"] === O1)!["total"]).toBe(14700);
+    expect(
+      fake.getRows("order_events").find((row) => row["order_id"] === O1 && row["type"] === "note"),
+    ).toMatchObject({ note: "Items updated via MCP (2 item(s))", user_id: USER_ID });
+
+    expect(
+      await callError(handler, "update_order_items", { order: "DZ-1042", items: [] }),
+    ).toContain("items is required");
+    expect(
+      await callError(handler, "update_order_items", {
+        order: "DZ-1042",
+        items: [{ name: "X", quantity: 0, price: 10 }],
+      }),
+    ).toContain("quantity must be a positive integer");
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -1640,6 +1990,28 @@ function setupWithZr(overrides: Record<string, Row[]> = {}) {
   });
 }
 
+const SHIP_ZR_ID = "55555555-5555-4555-8555-555555555555";
+
+const ZR_ORDER_SHIPMENT = {
+  id: SHIP_ZR_ID,
+  store_id: STORE_ID,
+  order_id: O1,
+  carrier: "ZR Express",
+  carrier_key: "zrexpress",
+  status: "in_transit",
+  provider_status: "En transit",
+  provider_id: "parcel-1",
+  tracking_number: "ZR-TRACK-1",
+  cod_amount: 4500,
+  collected: false,
+  collected_at: null,
+  label_url: null,
+  last_error: null,
+  last_synced_at: null,
+  created_at: "2026-12-21T08:00:00.000Z",
+  updated_at: "2026-12-22T08:00:00.000Z",
+};
+
 describe("MCP carrier dispatch", () => {
   beforeEach(() => {
     carrierStub.state.territories = DEFAULT_TERRITORIES.map((t) => ({ ...t }));
@@ -1647,6 +2019,13 @@ describe("MCP carrier dispatch", () => {
     carrierStub.state.created = [];
     carrierStub.state.failCreate = null;
     carrierStub.state.labelUrl = "https://labels.test/ZR-TRACK-1.pdf";
+    carrierStub.state.parcelState = { stateRaw: null, situationRaw: null, isReturn: false };
+    carrierStub.state.failSync = null;
+    carrierStub.state.canceled = [];
+    carrierStub.state.failCancel = null;
+    carrierStub.state.quotePrice = 400;
+    carrierStub.state.quoteDeliveryType = "home";
+    carrierStub.state.failQuote = null;
   });
 
   it("auto-resolves the territory, creates the parcel, updates the order and is idempotent", async () => {
@@ -1826,6 +2205,188 @@ describe("MCP carrier dispatch", () => {
       .getRows("carrier_logs")
       .find((row) => row["order_id"] === O1 && row["status"] === "error")!;
     expect(errLog).toMatchObject({ action: "send", carrier: "zrexpress" });
+  });
+
+  it("cancel_shipment cancels the carrier parcel and is idempotent", async () => {
+    const { handler, fake } = setupWithZr({ shipments: [{ ...ZR_ORDER_SHIPMENT }] });
+    const res = await call(handler, "cancel_shipment", { order: "DZ-1042" });
+    expect(res).toMatchObject({
+      order_id: O1,
+      carrier: "ZR Express",
+      carrier_key: "zrexpress",
+      tracking_number: "ZR-TRACK-1",
+      already_cancelled: false,
+      status: "cancelled",
+      provider_status: "cancelled",
+    });
+    expect(carrierStub.state.canceled).toEqual(["parcel-1"]);
+    expect(fake.getRows("shipments").find((row) => row["id"] === SHIP_ZR_ID)).toMatchObject({
+      status: "cancelled",
+      provider_status: "cancelled",
+    });
+    const log = fake
+      .getRows("carrier_logs")
+      .find((row) => row["action"] === "cancel" && row["status"] === "ok")!;
+    expect(log).toMatchObject({ carrier: "zrexpress", store_id: STORE_ID, order_id: O1 });
+
+    const again = await call(handler, "cancel_shipment", { shipment_id: SHIP_ZR_ID });
+    expect(again).toMatchObject({ already_cancelled: true, status: "cancelled" });
+    expect(carrierStub.state.canceled).toHaveLength(1);
+
+    carrierStub.state.failCancel = new CarrierHttpError(0, "cancelFailed");
+    const failing = setupWithZr({ shipments: [{ ...ZR_ORDER_SHIPMENT }] });
+    expect(await callError(failing.handler, "cancel_shipment", { order: "DZ-1042" })).toContain(
+      "cancelFailed",
+    );
+    expect(
+      failing.fake.getRows("shipments").find((row) => row["id"] === SHIP_ZR_ID)!["status"],
+    ).toBe("in_transit");
+    expect(
+      failing.fake
+        .getRows("carrier_logs")
+        .find((row) => row["action"] === "cancel" && row["status"] === "error"),
+    ).toBeTruthy();
+  });
+
+  it("sync_shipment pulls the latest status and marks the order delivered", async () => {
+    const { handler, fake } = setupWithZr({ shipments: [{ ...ZR_ORDER_SHIPMENT }] });
+    carrierStub.state.parcelState = { stateRaw: "delivered", situationRaw: null, isReturn: false };
+    const res = await call(handler, "sync_shipment", { order: "DZ-1042" });
+    expect(res).toMatchObject({
+      order_id: O1,
+      carrier: "zrexpress",
+      provider_status: "delivered",
+      order_status: "delivered",
+      return_pending: false,
+      raw_status: "delivered",
+      status: "delivered",
+    });
+    expect(res.shipment).toMatchObject({ status: "delivered", provider_status: "delivered" });
+    expect(fake.getRows("orders").find((row) => row["id"] === O1)!["status"]).toBe("delivered");
+    expect(
+      fake
+        .getRows("order_events")
+        .find((row) => row["order_id"] === O1 && row["to_status"] === "delivered"),
+    ).toBeTruthy();
+    expect(
+      fake
+        .getRows("carrier_logs")
+        .find((row) => row["action"] === "sync" && row["status"] === "ok"),
+    ).toMatchObject({ carrier: "zrexpress", order_id: O1 });
+
+    carrierStub.state.parcelState = { stateRaw: "weird", situationRaw: null, isReturn: false };
+    const unknown = setupWithZr({ shipments: [{ ...ZR_ORDER_SHIPMENT }] });
+    const res2 = await call(unknown.handler, "sync_shipment", { shipment_id: SHIP_ZR_ID });
+    expect(res2).toMatchObject({ provider_status: "unknown", raw_status: "weird" });
+    expect(
+      unknown.fake.getRows("shipments").find((row) => row["id"] === SHIP_ZR_ID)!["last_error"],
+    ).toBe("weird");
+
+    carrierStub.state.failSync = new CarrierHttpError(0, "notFound");
+    const failing = setupWithZr({ shipments: [{ ...ZR_ORDER_SHIPMENT }] });
+    expect(await callError(failing.handler, "sync_shipment", { order: "DZ-1042" })).toContain(
+      "notFound",
+    );
+    expect(
+      failing.fake
+        .getRows("carrier_logs")
+        .find((row) => row["action"] === "sync" && row["status"] === "error"),
+    ).toBeTruthy();
+  });
+
+  it("get_delivery_rate returns the fee, pickup hubs and territory before shipping", async () => {
+    const { handler } = setupWithZr();
+    const res = await call(handler, "get_delivery_rate", {
+      wilaya: "Alger",
+      commune: "Bab Ezzouar",
+    });
+    expect(res).toMatchObject({
+      carrier: "ZR Express",
+      carrier_key: "zrexpress",
+      wilaya: "Alger",
+      commune: "Bab Ezzouar",
+      delivery_type: "home",
+      currency: "DZD",
+      delivery_fee: 400,
+      fee_available: true,
+      hub_count: 1,
+    });
+    expect(res.territory).toMatchObject({
+      matched: true,
+      city_territory_id: CARRIER_CITY_ID,
+      district_territory_id: CARRIER_DISTRICT_ID,
+    });
+    expect(res.hubs[0]).toMatchObject({
+      id: CARRIER_HUB_ID,
+      name: "Alger Centre Hub",
+      is_pickup_point: true,
+    });
+    expect(carrierStub.state.quoteDeliveryType).toBe("home");
+
+    const desk = await call(handler, "get_delivery_rate", {
+      wilaya: "Alger",
+      delivery_type: "desk",
+    });
+    expect(desk.delivery_type).toBe("desk");
+    expect(carrierStub.state.quoteDeliveryType).toBe("desk");
+
+    carrierStub.state.failQuote = new CarrierHttpError(0, "rateNotFound");
+    const noFee = await call(handler, "get_delivery_rate", { wilaya: "Alger" });
+    expect(noFee).toMatchObject({ delivery_fee: null, fee_available: false });
+    expect(typeof noFee.note).toBe("string");
+    expect(noFee.note.length).toBeGreaterThan(0);
+
+    carrierStub.state.failQuote = null;
+    const unclear = await call(handler, "get_delivery_rate", {
+      wilaya: "Alger",
+      commune: "Nowhere",
+    });
+    expect(unclear.territory.matched).toBe(false);
+    expect(unclear.territory.candidates.length).toBeGreaterThan(0);
+
+    expect(await callError(handler, "get_delivery_rate", {})).toContain("wilaya is required");
+    expect(
+      await callError(handler, "get_delivery_rate", { wilaya: "Alger", carrier: "dhl" }),
+    ).toContain("Invalid carrier");
+  });
+
+  it("get_delivery_rate reports an unconnected carrier", async () => {
+    const { handler } = setup();
+    expect(await callError(handler, "get_delivery_rate", { wilaya: "Alger" })).toContain(
+      "not connected",
+    );
+  });
+
+  it("get_bordereau regenerates expired label links for one or more orders", async () => {
+    const { handler, fake } = setupWithZr();
+    const res = await call(handler, "get_bordereau", { orders: ["DZ-1043", "DZ-9999"] });
+    expect(res.count).toBe(1);
+    expect(res.failed_count).toBe(1);
+    expect(res.labels[0]).toMatchObject({
+      order_id: O2,
+      order_number: "DZ-1043",
+      carrier: "ZR Express",
+      carrier_key: "zrexpress",
+      tracking_number: "ZR-998877",
+      label_url: "https://labels.test/ZR-TRACK-1.pdf",
+    });
+    expect(fake.getRows("shipments").find((row) => row["id"] === "ship-2")!["label_url"]).toBe(
+      "https://labels.test/ZR-TRACK-1.pdf",
+    );
+    expect(res.failed[0]).toMatchObject({ order: "DZ-9999" });
+    expect(
+      fake
+        .getRows("carrier_logs")
+        .find((row) => row["action"] === "label" && row["status"] === "ok"),
+    ).toMatchObject({ carrier: "zrexpress", order_id: O2 });
+
+    const single = await call(handler, "get_bordereau", { order: "DZ-1043" });
+    expect(single.count).toBe(1);
+    expect(single.labels[0].tracking_number).toBe("ZR-998877");
+
+    const missing = await call(handler, "get_bordereau", { order: "DZ-9999" });
+    expect(missing).toMatchObject({ count: 0, failed_count: 1 });
+    expect(await callError(handler, "get_bordereau", {})).toContain("Provide order or orders");
   });
 });
 
