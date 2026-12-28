@@ -129,13 +129,9 @@ const PAGE_STYLES = `
     100% { transform: scale(1.75); opacity: 0; }
   }
   @keyframes collage-reveal {
-    0%, 58% { opacity: 0; transform: rotate(var(--collage-rot, -12deg)) scale(0.86) translateY(28px); }
-    88% { opacity: 1; transform: rotate(var(--collage-rot, -12deg)) scale(1.015) translateY(0px); }
-    100% { opacity: 1; transform: rotate(var(--collage-rot, -12deg)) scale(1) translateY(0px); }
-  }
-  @keyframes collage-pan {
-    0%, 10% { transform: translateY(0) rotate(var(--collage-rot, 0deg)); }
-    90%, 100% { transform: translateY(-68%) rotate(var(--collage-rot, 0deg)); }
+    0%, 58% { opacity: 0; transform: rotate(-12deg) scale(0.86) translateY(28px); }
+    88% { opacity: 1; transform: rotate(-12deg) scale(1.015) translateY(0px); }
+    100% { opacity: 1; transform: rotate(-12deg) scale(1) translateY(0px); }
   }
   @keyframes top-badge-reveal {
     0%, 68% { opacity: 0; transform: translateY(-8px); }
@@ -149,40 +145,6 @@ const PAGE_STYLES = `
   .animate-ring-2 { animation: logo-ring-pulse 1.5s ease-out 0.5s infinite; }
   .animate-collage-reveal { animation: collage-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   .animate-top-badge { animation: top-badge-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-  /* Mobile: keep every animated card inside the viewport, add a gentle
-     per-card tilt instead of cropping a 1460px diagonal grid, and pan slowly so
-     all 26 cards cycle through the showcase. Desktop/tablet keeps the original
-     4-column collage. */
-  @media (max-width: 767px) {
-    #collage-stage {
-      --collage-rot: 0deg;
-    }
-    #collage-stage > div > div {
-      padding: 12px;
-      border-radius: 18px;
-      box-shadow: 0 12px 26px -10px rgba(6, 78, 59, 0.32);
-      transform: rotate(1.2deg);
-    }
-    #collage-stage > div > div:nth-child(even) {
-      transform: rotate(-1.2deg);
-    }
-    #collage-stage .badge-bob {
-      width: 56px;
-      height: 56px;
-      padding: 10px;
-    }
-    .animate-collage-reveal {
-      animation: collage-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-                 collage-pan 30s ease-in-out 2.7s infinite alternate;
-    }
-  }
-  @media (min-width: 640px) and (max-width: 767px) {
-    #collage-stage > div > div {
-      padding: 16px;
-      border-radius: 22px;
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .drift-a,
