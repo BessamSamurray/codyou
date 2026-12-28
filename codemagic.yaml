@@ -44,6 +44,8 @@ workflows:
           cp -R "$APP_PATH" Payload/
           zip -r CodYou-unsigned.ipa Payload
           ls -lh CodYou-unsigned.ipa
-    # Artifact paths are relative to the clone root, not working_directory.
+    # Artifact paths resolve from the workflow's working_directory (codyou-flutter),
+    # so list both forms to guarantee the IPA is collected.
     artifacts:
+      - CodYou-unsigned.ipa
       - codyou-flutter/CodYou-unsigned.ipa
