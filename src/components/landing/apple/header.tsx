@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import type { Lang } from "@/lib/coddz";
+import { ConnectAiPill } from "./connect-ai-trigger";
 import { LANDING_COPY } from "./copy";
 
 export function LandingHeader() {
@@ -63,6 +64,9 @@ export function LandingHeader() {
             <option value="fr">FR</option>
             <option value="en">EN</option>
           </select>
+          <span className="hidden sm:inline-flex">
+            <ConnectAiPill />
+          </span>
           <Link
             to="/auth"
             className="hidden sm:inline text-[12px] font-medium text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap"
@@ -103,6 +107,9 @@ export function LandingHeader() {
             {label}
           </a>
         ))}
+        <div className="py-2.5 border-b border-black/[0.05]">
+          <ConnectAiPill />
+        </div>{" "}
         <Link
           to="/auth"
           onClick={() => setMenuOpen(false)}

@@ -834,6 +834,162 @@ html[dir="ltr"] .landing-apple .hero-progress-fill {
 }
 
 
+/* --- Connect AI LED-glow buttons, magnetic CTA and MCP onboarding motion --- */
+@keyframes ledSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.led-btn-glow {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  z-index: 1;
+}
+
+.led-btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.55),
+    rgba(59, 130, 246, 0.5),
+    rgba(139, 92, 246, 0.55),
+    rgba(245, 158, 11, 0.45)
+  );
+  filter: blur(8px);
+  opacity: 0.75;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.led-btn-shell {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  padding: 2px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.led-btn-shell::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    #10b981,
+    #06b6d4,
+    #3b82f6,
+    #8b5cf6,
+    #f59e0b,
+    #10b981
+  );
+  animation: ledSpin 3.6s linear infinite;
+  z-index: -1;
+}
+
+.magnetic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  border-radius: 9999px;
+  background: #047857;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition:
+    transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 200ms ease;
+  will-change: transform;
+}
+
+.magnetic-btn:hover {
+  background: #065f46;
+}
+
+.magnetic-btn:active {
+  transform: scale(0.94);
+  transition: transform 120ms ease-out;
+}
+
+@keyframes mcpCursorPlus {
+  0%,
+  15% {
+    transform: translate(-48px, 34px);
+    opacity: 0.9;
+  }
+  55%,
+  80% {
+    transform: translate(0px, 0px) scale(0.95);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes mcpCursorConnect {
+  0%,
+  15% {
+    transform: translate(-56px, -36px);
+    opacity: 0.9;
+  }
+  55%,
+  80% {
+    transform: translate(0px, 0px) scale(0.95);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes mcpRipple {
+  0%,
+  48% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  62% {
+    transform: scale(1.25);
+    opacity: 0.45;
+  }
+  85%,
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.mcp-cursor-plus {
+  animation: mcpCursorPlus 3s ease-in-out infinite;
+}
+
+.mcp-cursor-connect {
+  animation: mcpCursorConnect 3s ease-in-out infinite;
+}
+
+.mcp-ripple {
+  animation: mcpRipple 3s ease-out infinite;
+}
+
 html { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {

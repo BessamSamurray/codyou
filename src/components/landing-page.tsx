@@ -9,12 +9,14 @@ import {
 import { CarriersModal } from "./landing/apple/carriers-modal";
 import { LandingCalculator } from "./landing/apple/calculator";
 import { LandingCarriers } from "./landing/apple/carriers";
+import { ConnectAiModal } from "./landing/apple/connect-ai-modal";
 import { LandingConnectedTools } from "./landing/apple/connected-tools";
 import { LandingFeatures } from "./landing/apple/features";
 import { LandingFooter } from "./landing/apple/footer";
 import { LandingHeader } from "./landing/apple/header";
 import { LandingHero } from "./landing/apple/hero";
 import { IntegrationsModal } from "./landing/apple/integrations-modal";
+import { LandingMcpOnboarding } from "./landing/apple/mcp-onboarding";
 import { LandingMetrics } from "./landing/apple/metrics";
 import { LandingPricing } from "./landing/apple/pricing";
 import { LandingPromos } from "./landing/apple/promos";
@@ -22,7 +24,7 @@ import { LandingRibbon } from "./landing/apple/ribbon";
 import { LandingWilayaMap } from "./landing/apple/wilaya-map";
 import { LandingWorkflow } from "./landing/apple/workflow";
 
-const TRIGGER_SELECTOR = "[data-open-carriers],[data-open-integrations]";
+const TRIGGER_SELECTOR = "[data-open-carriers],[data-open-integrations],[data-open-connect-ai]";
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -40,20 +42,32 @@ function focusableIn(container: Element): HTMLElement[] {
 export function LandingPage() {
   const [carriersModal, setCarriersModal] = useState<{ focusCarrier: string } | null>(null);
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
-  const anyOpen = carriersModal !== null || integrationsOpen;
+  const [connectAiOpen, setConnectAiOpen] = useState(false);
+  const anyOpen = carriersModal !== null || integrationsOpen || connectAiOpen;
   const openDialogId =
-    carriersModal !== null ? "carriersModal" : integrationsOpen ? "integrationsModal" : null;
+    carriersModal !== null
+      ? "carriersModal"
+      : integrationsOpen
+        ? "integrationsModal"
+        : connectAiOpen
+          ? "connectAiModal"
+          : null;
   const triggerRef = useRef<Element | null>(null);
 
   const closeModals = useCallback(() => {
     setCarriersModal(null);
     setIntegrationsOpen(false);
+    setConnectAiOpen(false);
   }, []);
 
   const openFromTrigger = useCallback((trigger: Element) => {
     triggerRef.current = trigger;
     if (trigger.hasAttribute("data-open-integrations")) {
       setIntegrationsOpen(true);
+      return;
+    }
+    if (trigger.hasAttribute("data-open-connect-ai")) {
+      setConnectAiOpen(true);
       return;
     }
     setCarriersModal({ focusCarrier: trigger.getAttribute("data-carrier-id") ?? "" });
@@ -104,6 +118,10 @@ export function LandingPage() {
     }
 
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash === "#connect-ai") setConnectAiOpen(true);
   }, []);
 
   useEffect(() => {
@@ -165,6 +183,7 @@ export function LandingPage() {
           <LandingMetrics />
           <LandingPromos />
           <LandingFeatures />
+          <LandingMcpOnboarding />
           <LandingWorkflow />
           <LandingConnectedTools />
           <LandingCarriers />
@@ -178,6 +197,7 @@ export function LandingPage() {
         <CarriersModal focusCarrier={carriersModal.focusCarrier} onClose={closeModals} />
       )}
       {integrationsOpen && <IntegrationsModal onClose={closeModals} />}
+      {connectAiOpen && <ConnectAiModal onClose={closeModals} />}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { LanguageProvider } from "@/hooks/language-provider";
 import { LandingPage } from "@/components/landing-page";
 import { LANDING_COPY } from "@/components/landing/apple/copy";
+import { MCP_SERVER_URL } from "@/components/landing/apple/connect-ai-data";
 import { LANGUAGE_STORAGE_KEY } from "@/lib/i18n";
 
 type LinkProps = ComponentProps<"a"> & { to?: unknown; activeProps?: unknown };
@@ -51,7 +52,7 @@ beforeEach(() => {
 });
 
 describe("LandingPage Stitch design", () => {
-  it("keeps every designed section and item", () => {
+  it("keeps every designed section and item", async () => {
     renderLanding();
     const copy = LANDING_COPY.ar;
 
@@ -69,6 +70,13 @@ describe("LandingPage Stitch design", () => {
     expect(screen.getByRole("combobox")).toBeInTheDocument();
     expect(document.querySelector('header a[href="/auth"]')).not.toBeNull();
     expect(document.querySelector('header a[href="/signup"]')).not.toBeNull();
+    expect(document.querySelectorAll("[data-open-connect-ai]")).toHaveLength(3);
+    expect(document.querySelector("header [data-open-connect-ai]")).not.toBeNull();
+    expect(
+      document
+        .querySelector("#heroShowcase")!
+        .parentElement!.querySelector("[data-open-connect-ai]"),
+    ).not.toBeNull();
 
     const metrics = byId("keynoteMetrics");
     expect(within(metrics).getByText("+1,850")).toBeInTheDocument();
@@ -101,6 +109,54 @@ describe("LandingPage Stitch design", () => {
     }
     expect(features.querySelector('[role="button"][data-open-carriers]')).not.toBeNull();
     expect(features.querySelector('[role="button"][data-open-integrations]')).not.toBeNull();
+
+    const mcp = byId("mcp-onboarding");
+    expect(mcp).toHaveAttribute("dir", "ltr");
+    expect(
+      within(mcp).getByRole("heading", { level: 2, name: "Connect COD YOU in 3 clicks." }),
+    ).toBeInTheDocument();
+    expect(within(mcp).getByText("MCP Onboarding · Desktop & Mobile")).toBeInTheDocument();
+    const mcpTabs = within(mcp).getAllByRole("tab");
+    expect(mcpTabs.map((tab) => tab.textContent)).toEqual([
+      "1. Plugins & +",
+      "2. Add Server",
+      "3. Connected",
+    ]);
+    expect(mcpTabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(within(mcp).getByRole("button", { name: /replay/i })).toBeInTheDocument();
+    expect(within(mcp).getByText("Installed Plugins")).toBeInTheDocument();
+    expect(within(mcp).getAllByText("Storefront Sync")).toHaveLength(2);
+    expect(within(mcp).getByRole("button", { name: /Add Server/ })).toBeInTheDocument();
+    expect(within(mcp).getByLabelText("Add server on mobile")).toBeInTheDocument();
+    expect(within(mcp).getByText("ai-workspace.app / settings / plugins")).toBeInTheDocument();
+    expect(within(mcp).getByText("9:41")).toBeInTheDocument();
+    expect(within(mcp).getByText("Active Integrations")).toBeInTheDocument();
+    expect(within(mcp).getByText("+ Add Custom MCP")).toBeInTheDocument();
+
+    fireEvent.click(mcpTabs[1]!);
+    expect(mcpTabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(within(mcp).getByText("Add custom MCP server")).toBeInTheDocument();
+    expect(within(mcp).getByRole("button", { name: "Back to plugins" })).toBeInTheDocument();
+    expect(within(mcp).getAllByText(MCP_SERVER_URL)).toHaveLength(2);
+    expect(within(mcp).getAllByRole("button", { name: "Cancel" })).toHaveLength(2);
+
+    fireEvent.click(within(mcp).getByRole("button", { name: /replay/i }));
+    expect(within(mcp).getByText("Installed Plugins")).toBeInTheDocument();
+
+    fireEvent.click(mcpTabs[2]!);
+    expect(within(mcp).getByText("Connecting to COD YOU Store...")).toBeInTheDocument();
+    expect(within(mcp).getByText("Connecting...")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Unlocked COD YOU Tools", undefined, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(
+      within(mcp).getByText("OAuth 2.0 active · 4 MCP tools ready in your chat"),
+    ).toBeInTheDocument();
+    expect(within(mcp).getAllByText("orders.list")).toHaveLength(2);
+    expect(within(mcp).getAllByText("carriers.dispatch")).toHaveLength(2);
+    expect(within(mcp).getByText("Try asking:")).toBeInTheDocument();
+    expect(within(mcp).getByRole("button", { name: /Open Connect AI/ })).toBeInTheDocument();
+    expect(within(mcp).getByText("Ready Tools")).toBeInTheDocument();
 
     const workflow = byId("workflow");
     expect(workflow.querySelectorAll("article")).toHaveLength(3);
@@ -315,6 +371,54 @@ describe("LandingPage Stitch design", () => {
     expect(document.getElementById("integrationsModal")).toBeNull();
   });
 
+  it("opens the Connect AI modal from its triggers and filters the app list", () => {
+    renderLanding();
+    expect(document.getElementById("connectAiModal")).toBeNull();
+
+    fireEvent.click(document.querySelector("header [data-open-connect-ai]")!);
+    const modal = byId("connectAiModal");
+    expect(modal).toHaveAttribute("dir", "ltr");
+    expect(
+      within(modal).getByRole("heading", { level: 3, name: "Connect COD YOU to your AI tool" }),
+    ).toBeInTheDocument();
+    expect(within(modal).getByText("MCP Server Integration")).toBeInTheDocument();
+    expect(within(modal).getByRole("listbox", { name: "AI applications" })).toBeInTheDocument();
+    expect(modal.querySelectorAll('[role="option"]')).toHaveLength(10);
+    expect(within(modal).getByText("Select AI App (10)")).toBeInTheDocument();
+    expect(within(modal).getByText(MCP_SERVER_URL)).toBeInTheDocument();
+    expect(within(modal).getByText("Setup instructions")).toBeInTheDocument();
+    expect(
+      within(modal).getByText("ChatGPT and Claude use OAuth; some clients support API keys."),
+    ).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.click(within(modal).getByRole("option", { name: /Analyze delivery performance/ }));
+    expect(within(modal).getByRole("heading", { level: 4, name: "Claude" })).toBeInTheDocument();
+    expect(within(modal).getByText(/In Claude, open Settings/)).toBeInTheDocument();
+
+    fireEvent.change(within(modal).getByLabelText("Filter AI apps"), {
+      target: { value: "zzzz" },
+    });
+    expect(within(modal).getByText("No matching AI app found")).toBeInTheDocument();
+    expect(modal.querySelectorAll('[role="option"]')).toHaveLength(0);
+    fireEvent.click(within(modal).getByRole("button", { name: "Reset filter" }));
+    expect(modal.querySelectorAll('[role="option"]')).toHaveLength(10);
+
+    fireEvent.click(within(modal).getByRole("button", { name: "Error" }));
+    expect(within(modal).getByRole("alert")).toBeInTheDocument();
+    fireEvent.click(within(modal).getByRole("button", { name: "Retry" }));
+    expect(within(modal).getByText(/Opening setup for/)).toBeInTheDocument();
+
+    fireEvent.click(within(modal).getByRole("button", { name: "Close modal" }));
+    expect(document.getElementById("connectAiModal")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+
+    fireEvent.click(document.querySelector("[data-open-connect-ai]")!);
+    expect(byId("connectAiModal")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.getElementById("connectAiModal")).toBeNull();
+  });
+
   it("uses only design assets that exist in public", () => {
     renderLanding();
     const collect = () =>
@@ -323,7 +427,7 @@ describe("LandingPage Stitch design", () => {
         .filter((src): src is string => Boolean(src));
 
     const initial = [...new Set(collect())];
-    expect(initial).toHaveLength(19);
+    expect(initial).toHaveLength(22);
     expect(initial).toEqual(
       expect.arrayContaining([
         "/images/landing/logo.svg",
@@ -331,14 +435,35 @@ describe("LandingPage Stitch design", () => {
         "/images/landing/carrier-yalidine.webp",
         "/images/landing/workflow-step-2.webp",
         "/images/landing/workflow-step-3.webp",
+        "/images/landing/ai-avatar-1.png",
+        "/images/landing/ai-avatar-2.png",
+        "/images/landing/ai-avatar-3.png",
       ]),
     );
 
     fireEvent.click(document.querySelector('#features [role="button"][data-open-integrations]')!);
     const all = [...new Set(collect())];
-    expect(all).toHaveLength(27);
+    expect(all).toHaveLength(30);
     expect(all).toEqual(expect.arrayContaining(["/images/landing/zapier.svg"]));
-    for (const src of all) {
+
+    fireEvent.click(byId("closeIntegrationsModalFooter"));
+    fireEvent.click(document.querySelector("header [data-open-connect-ai]")!);
+    const withConnectAi = [...new Set(collect())];
+    expect(withConnectAi).toHaveLength(31);
+    expect(withConnectAi).toEqual(
+      expect.arrayContaining([
+        "/images/landing/ai/chatgpt.png",
+        "/images/landing/ai/claude.png",
+        "/images/landing/ai/gemini.png",
+        "/images/landing/ai/grok.png",
+        "/images/landing/ai/perplexity.png",
+        "/images/landing/ai/cursor.png",
+        "/images/landing/ai/vscode.png",
+        "/images/landing/ai/claude-code.png",
+        "/images/landing/ai/codex.png",
+      ]),
+    );
+    for (const src of withConnectAi) {
       expect(src.startsWith("/images/landing/")).toBe(true);
       expect(existsSync(resolve(process.cwd(), "public", src.replace(/^\//, "")))).toBe(true);
     }

@@ -1,6 +1,7 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
+import { ConnectAiPill } from "./connect-ai-trigger";
 import { LANDING_COPY } from "./copy";
 
 const SLIDE_COUNT = 4;
@@ -178,6 +179,27 @@ export function LandingHero() {
     return "is-waiting";
   }
 
+  // Magnetic hover effect from the design's .magnetic-btn script.
+  function handleMagneticMove(event: MouseEvent<HTMLAnchorElement>) {
+    const element = event.currentTarget;
+    const rect = element.getBoundingClientRect();
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const distance = Math.hypot(dx, dy);
+    const radius = 120;
+    const strength = 0.4;
+    if (distance < radius) {
+      const force = 1 - distance / radius;
+      element.style.transform = `translate(${dx * strength * force}px, ${dy * strength * force}px)`;
+    } else {
+      element.style.transform = "translate(0, 0)";
+    }
+  }
+
+  function handleMagneticLeave(event: MouseEvent<HTMLAnchorElement>) {
+    event.currentTarget.style.transform = "translate(0, 0)";
+  }
+
   return (
     <section className="bg-surface pt-10 sm:pt-14 pb-12 sm:pb-16 px-4 sm:px-6 text-center relative overflow-hidden">
       <div className="max-w-[980px] mx-auto flex flex-col items-center relative z-10">
@@ -194,10 +216,13 @@ export function LandingHero() {
         <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
           <Link
             to="/signup"
-            className="rounded-full bg-primary text-on-primary px-6 sm:px-7 py-3 text-[15px] font-semibold hover:bg-success transition-colors shadow-xs"
+            className="magnetic-btn"
+            onMouseMove={handleMagneticMove}
+            onMouseLeave={handleMagneticLeave}
           >
             {t5}
           </Link>
+          <ConnectAiPill variant="hero" />
           <a
             href="#workflow"
             className="inline-flex items-center gap-1 text-[15px] font-semibold text-primary hover:underline"
