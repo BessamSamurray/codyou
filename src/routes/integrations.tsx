@@ -144,6 +144,14 @@ function IntegrationsPage() {
       tab: "google_ads",
     },
     {
+      key: "google-analytics",
+      icon: "google-analytics",
+      name: t.integrations.appGoogleAnalytics,
+      desc: t.integrations.appGoogleAnalyticsDesc,
+      cta: t.integrations.designCtaGoogleAds,
+      tab: "google_analytics",
+    },
+    {
       key: "whatsapp",
       icon: "whatsapp",
       name: t.integrations.appWhatsapp,

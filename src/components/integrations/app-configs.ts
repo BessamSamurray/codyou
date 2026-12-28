@@ -8,6 +8,7 @@ export const APP_INTEGRATION_TYPES = [
   "tiktok",
   "snapchat",
   "google_ads",
+  "google_analytics",
   "whatsapp",
   "telegram",
   "zapier",
@@ -134,6 +135,21 @@ export const APP_CONFIGS: Record<AppIntegrationType, AppConfig> = {
       { key: "client_id", labelKey: "fieldOAuthClientId", secret: true, required: true },
       { key: "client_secret", labelKey: "fieldOAuthClientSecret", secret: true, required: true },
       { key: "refresh_token", labelKey: "fieldRefreshToken", secret: true, required: true },
+    ],
+  },
+  google_analytics: {
+    app: "google_analytics",
+    nameKey: "appGoogleAnalytics",
+    descKey: "appGoogleAnalyticsDesc",
+    helpKey: "appHelpGoogleAnalytics",
+    canSync: true,
+    fields: [
+      {
+        key: "measurement_id",
+        labelKey: "fieldMeasurementId",
+        placeholder: "G-XXXXXXXXXX",
+        required: true,
+      },
     ],
   },
   whatsapp: {

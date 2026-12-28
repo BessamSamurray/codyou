@@ -6,6 +6,7 @@ export type IntegrationsAppIconId =
   | "tiktok"
   | "snapchat"
   | "google-ads"
+  | "google-analytics"
   | "whatsapp"
   | "telegram"
   | "woocommerce"
@@ -134,6 +135,14 @@ export function IntegrationsAppIcon({ id }: { id: IntegrationsAppIconId }) {
             fill="#4285F4"
           />
           <circle cx="6.2" cy="20.4" r="3.4" fill="#34A853" />
+        </svg>
+      );
+    case "google-analytics":
+      return (
+        <svg viewBox="0 0 28 26" className="w-7 h-7" role="img" aria-label="Google Analytics 4">
+          <rect x="2" y="16" width="5" height="7" rx="1" fill="#F2B300" />
+          <rect x="10" y="10" width="5" height="13" rx="1" fill="#4285F4" />
+          <rect x="18" y="6" width="5" height="17" rx="1" fill="#34A853" />
         </svg>
       );
     case "whatsapp":

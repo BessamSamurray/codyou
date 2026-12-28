@@ -580,6 +580,7 @@ const arBase = {
     codCollected: "تم التحصيل",
     date: "التاريخ",
     collected: "تم التحصيل",
+    labelFailed: "تعذر تحميل الملصق. يرجى المحاولة مرة أخرى.",
   },
   payouts: {
     title: "التسويات",
@@ -1171,14 +1172,14 @@ const arExtras = {
     designHeroTitle: "اربط متجرك بكل أدواتك خلال دقائق",
     designHeroDesc:
       "استورد الطلبات من Airtable وShopify وWooCommerce، وزامن Google Sheets، وأرسل تحويلات Meta وTikTok وSnapchat وGoogle Ads عند التسليم، وأتمت WhatsApp وTelegram وZapier، واستقبل الدفع عبر Chargily.",
-    designStatApps: "12 تطبيقاً",
+    designStatApps: "13 تطبيقاً",
     designStatAppsDesc: "جاهزة للربط الآن",
     designStatSync: "مزامنة 24/7",
     designStatSyncDesc: "تحديث لحظي للطلبات",
     designStatNoCode: "بدون برمجة",
     designStatNoCodeDesc: "إعداد في 3 خطوات",
     designGridTitle: "التطبيقات والمنصات",
-    designGridCount: "12 تطبيقاً جاهزاً",
+    designGridCount: "13 تطبيقاً جاهزاً",
     designStep1Title: "1. اختر التطبيق",
     designStep1Desc: "اختر تطبيقاً من الشبكة وابدأ الربط",
     designStep2Title: "2. ألصق مفتاح الربط",
@@ -1240,6 +1241,8 @@ const arExtras = {
     appSnapchatDesc: "إرسال أحداث الشراء المؤكدة لسناب شات",
     appGoogleAds: "Google Ads",
     appGoogleAdsDesc: "التحويلات المحسّنة عند التسليم الفعلي",
+    appGoogleAnalytics: "Google Analytics 4",
+    appGoogleAnalyticsDesc: "إرسال أحداث الشراء إلى GA4 عند التسليم الفعلي",
     appWhatsapp: "WhatsApp Business",
     appWhatsappDesc: "تأكيد الطلبات تلقائياً وتنبيهات الشحن",
     appTelegram: "Telegram Bot",
@@ -1259,6 +1262,7 @@ const arExtras = {
     fieldPixelCode: "رمز البكسل (Pixel Code)",
     fieldCustomerId: "معرّف حساب Google Ads (Customer ID)",
     fieldConversionActionId: "معرّف إجراء التحويل",
+    fieldMeasurementId: "معرفة القياس",
     fieldLoginCustomerId: "معرّف الحساب المدير (اختياري)",
     fieldDeveloperToken: "رمز المطوّر (Developer Token)",
     fieldOAuthClientId: "معرّف عميل OAuth (Client ID)",
@@ -1285,6 +1289,8 @@ const arExtras = {
       "من Snapchat Ads Events Manager أحضر Pixel ID ورمز الوصول من Conversions API. يُرسل حدث PURCHASE عند التسليم.",
     appHelpGoogleAds:
       "أدخل معرّف الحساب ومعرّف إجراء التحويل وبيانات OAuth. يُرسل التحويل عند التسليم للطلبات التي تحتوي gclid في حمولتها.",
+    appHelpGoogleAnalytics:
+      "في GA4، أنشئ Data Stream وانسخ معرفة القياس (G-...)، ثم أنشئ API secret. أضف الرابط والسر هنا؛ يُرسل حدث الشراء عند التسليم الفعلي.",
     appHelpWhatsapp:
       "استخدم WhatsApp Cloud API: أضف Phone Number ID ورمز وصول دائم. عند اختيار قالب، تأكد من اعتماده بأربعة متغيرات (الاسم، رقم الطلب، المنتج، المبلغ).",
     appHelpTelegram:

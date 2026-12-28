@@ -690,6 +690,7 @@ export interface TranslationBundle {
     codCollected: string;
     date: string;
     collected: string;
+    labelFailed: string;
   };
   payouts: {
     title: string;
@@ -1262,6 +1263,8 @@ export interface TranslationBundle {
     appSnapchatDesc: string;
     appGoogleAds: string;
     appGoogleAdsDesc: string;
+    appGoogleAnalytics: string;
+    appGoogleAnalyticsDesc: string;
     appWhatsapp: string;
     appWhatsappDesc: string;
     appTelegram: string;
@@ -1293,6 +1296,7 @@ export interface TranslationBundle {
     fieldPixelCode: string;
     fieldCustomerId: string;
     fieldConversionActionId: string;
+    fieldMeasurementId: string;
     fieldLoginCustomerId: string;
     fieldDeveloperToken: string;
     fieldOAuthClientId: string;
@@ -1314,6 +1318,7 @@ export interface TranslationBundle {
     appHelpTiktok: string;
     appHelpSnapchat: string;
     appHelpGoogleAds: string;
+    appHelpGoogleAnalytics: string;
     appHelpWhatsapp: string;
     appHelpTelegram: string;
     appHelpZapier: string;

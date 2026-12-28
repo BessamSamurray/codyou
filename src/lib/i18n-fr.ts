@@ -589,6 +589,7 @@ const frBase = {
     codCollected: "COD encaissé",
     date: "Date",
     collected: "Encaissé",
+    labelFailed: "Impossible de charger le bordereau. Veuillez réessayer.",
   },
   payouts: {
     title: "Règlements",
@@ -1191,14 +1192,14 @@ const frExtras = {
     designHeroTitle: "Connectez votre boutique à tous vos outils en quelques minutes",
     designHeroDesc:
       "Importez les commandes depuis Airtable, Shopify et WooCommerce, synchronisez Google Sheets, envoyez les conversions Meta, TikTok, Snapchat et Google Ads à la livraison, automatisez WhatsApp, Telegram et Zapier, et encaissez avec Chargily.",
-    designStatApps: "12 applications",
+    designStatApps: "13 applications",
     designStatAppsDesc: "Prêtes à connecter",
     designStatSync: "Synchronisation 24/7",
     designStatSyncDesc: "Mise à jour instantanée des commandes",
     designStatNoCode: "Sans code",
     designStatNoCodeDesc: "Configuration en 3 étapes",
     designGridTitle: "Applications et plateformes",
-    designGridCount: "12 applications prêtes",
+    designGridCount: "13 applications prêtes",
     designStep1Title: "1. Choisir l’application",
     designStep1Desc: "Choisissez une application dans la grille et commencez la connexion",
     designStep2Title: "2. Coller la clé de liaison",
@@ -1262,6 +1263,8 @@ const frExtras = {
     appSnapchatDesc: "Envoyer les événements d’achat confirmés à Snapchat",
     appGoogleAds: "Google Ads",
     appGoogleAdsDesc: "Conversions optimisées lors de la livraison effective",
+    appGoogleAnalytics: "Google Analytics 4",
+    appGoogleAnalyticsDesc: "Envoyer les événements d’achat à GA4 à la livraison effective",
     appWhatsapp: "WhatsApp Business",
     appWhatsappDesc: "Confirmation automatique des commandes et alertes d’expédition",
     appTelegram: "Telegram Bot",
@@ -1281,6 +1284,7 @@ const frExtras = {
     fieldPixelCode: "Code du pixel",
     fieldCustomerId: "ID client Google Ads",
     fieldConversionActionId: "ID de l’action de conversion",
+    fieldMeasurementId: "ID de mesure",
     fieldLoginCustomerId: "ID du compte administrateur (optionnel)",
     fieldDeveloperToken: "Jeton développeur",
     fieldOAuthClientId: "ID client OAuth",
@@ -1307,6 +1311,8 @@ const frExtras = {
       "Dans Snapchat Ads Events Manager, récupérez l’ID du pixel et le jeton d’accès Conversions API. PURCHASE est envoyé à la livraison.",
     appHelpGoogleAds:
       "Saisissez l’ID client, l’ID de l’action de conversion et les identifiants OAuth. Les conversions sont envoyées à la livraison pour les commandes dont la charge utile contient un gclid.",
+    appHelpGoogleAnalytics:
+      "Dans GA4, créez un Data Stream, copiez l’ID de mesure (G-...), puis créez un secret d’API. Ajoutez l’URL et le secret ici ; les achats sont envoyés à la livraison effective.",
     appHelpWhatsapp:
       "Utilisez la WhatsApp Cloud API : ajoutez l’ID du numéro et un jeton d’accès permanent. Si vous définissez un modèle, faites-le approuver avec quatre variables (nom, numéro de commande, produit, montant).",
     appHelpTelegram:

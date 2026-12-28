@@ -8,6 +8,7 @@ export const APP_TYPES = [
   "tiktok",
   "snapchat",
   "google_ads",
+  "google_analytics",
   "whatsapp",
   "telegram",
   "zapier",
@@ -26,6 +27,7 @@ export const APP_SETTING_KEYS: Record<AppType, readonly string[]> = {
   tiktok: ["pixel_code", "test_event_code"],
   snapchat: ["pixel_id", "test_event_code"],
   google_ads: ["customer_id", "conversion_action_id", "login_customer_id"],
+  google_analytics: ["measurement_id"],
   whatsapp: ["phone_number_id", "template_name", "template_lang", "test_phone"],
   telegram: ["chat_id"],
   zapier: ["outbound_url"],
@@ -38,6 +40,7 @@ export const APP_SECRET_KEYS: Record<AppType, readonly string[]> = {
   tiktok: ["access_token"],
   snapchat: ["access_token"],
   google_ads: ["developer_token", "client_id", "client_secret", "refresh_token"],
+  google_analytics: ["api_secret"],
   whatsapp: ["access_token"],
   telegram: ["bot_token"],
   zapier: ["signing_secret"],
@@ -50,6 +53,7 @@ export const APP_PRIMARY_SECRET: Record<AppType, string> = {
   tiktok: "access_token",
   snapchat: "access_token",
   google_ads: "refresh_token",
+  google_analytics: "api_secret",
   whatsapp: "access_token",
   telegram: "bot_token",
   zapier: "signing_secret",
@@ -213,6 +217,13 @@ export function validateAppConfig(
       for (const key of APP_SECRET_KEYS.google_ads) {
         if (!hasSecret(key)) return `${key.replace(/_/g, " ")} is required`;
       }
+      return null;
+case "google_analytics":
+      if (!hasSetting("measurement_id")) return "Measurement ID is required";
+      if (!/^[G]-[A-Z0-9]{6,}$/i.test(settings["measurement_id"]!)) {
+        return "Measurement ID must look like G-XXXXXXXXXX";
+      }
+      if (!hasSecret("api_secret")) return "API secret is required";
       return null;
     case "whatsapp":
       if (!hasSetting("phone_number_id")) return "Phone number ID is required";
@@ -776,6 +787,64 @@ export async function sendGoogleAdsConversion(
   return { ok: false, message: apiErrorMessage(result, "Google Ads request failed") };
 }
 
+export async function sendGa4Purchase(
+  settings: Record<string, string>,
+  secrets: Record<string, string>,
+  summary: OrderSummary,
+  items: unknown[],
+  fetchImpl: FetchLike,
+  options: { test?: boolean } = {},
+): Promise<SendResult> {
+  const measurementId = text(settings["measurement_id"]);
+  const apiSecret = text(secrets["api_secret"]);
+  if (!measurementId || !apiSecret) {
+    return { ok: false, skipped: true, message: "Google Analytics 4 is not configured" };
+  }
+  const ga4Items = (Array.isArray(items) ? items : [])
+    .map((item) => {
+      const row = asRecord(item);
+      const name = text(row["name"]);
+      if (!name) return null;
+      return {
+        item_id: summary.id,
+        item_name: name,
+        quantity: Number(row["quantity"] ?? 1) || 0,
+        price: Number(row["price"] ?? 0) || 0,
+      };
+    })
+    .filter((item): item is {
+      item_id: string;
+      item_name: string;
+      quantity: number;
+      price: number;
+    } => item !== null)
+    .slice(0, 20);
+  const body = {
+    client_id: summary.id || summary.number,
+    timestamp_micros: Date.now() * 1000,
+    events: [
+      {
+        name: options.test ? "test_event" : "purchase",
+        params: {
+          transaction_id: summary.number || summary.id,
+          value: Number(summary.total) || 0,
+          currency: "DZD",
+          items: ga4Items,
+        },
+      },
+    ],
+  };
+  const url =
+    "https://www.google-analytics.com/mp/collect" +
+    `?measurement_id=${encodeURIComponent(measurementId)}` +
+    `&api_secret=${encodeURIComponent(apiSecret)}`;
+  const result = await postJson(fetchImpl, url, body);
+  if (result.ok) {
+    return { ok: true, message: options.test ? "GA4 test event sent" : "Purchase sent to GA4" };
+  }
+  return { ok: false, message: apiErrorMessage(result, "GA4 request failed") };
+}
+
 export interface SheetRow {
   order_number: string;
   customer_name: string;
@@ -1075,6 +1144,15 @@ export async function testAppConnection(
       return sendSnapchatPurchase(settings, secrets, testSummary(), fetchImpl, { test: true });
     case "google_ads":
       return sendGoogleAdsConversion(settings, secrets, testSummary(), fetchImpl, { test: true });
+    case "google_analytics":
+      return sendGa4Purchase(
+        settings,
+        secrets,
+        testSummary(),
+        [],
+        fetchImpl,
+        { test: true },
+      );
     case "google_sheets": {
       const result = await sendSheetsRows(
         settings,
@@ -1126,6 +1204,7 @@ export interface EventDispatchInput {
   effectiveStatus: string;
   fromStatus?: string;
   summary: OrderSummary;
+  items?: unknown[];
   storeId: string;
   storeName: string;
 }
@@ -1137,7 +1216,7 @@ export async function dispatchToApp(
   input: EventDispatchInput,
   fetchImpl: FetchLike,
 ): Promise<SendResult | null> {
-  const { event, effectiveStatus, summary } = input;
+  const { event, effectiveStatus, summary, items } = input;
   switch (app) {
     case "telegram":
       if (
@@ -1234,6 +1313,17 @@ export async function dispatchToApp(
         return sendGoogleAdsConversion(settings, secrets, summary, fetchImpl);
       }
       return null;
+    case "google_analytics":
+      if (event === "order.status_changed" && effectiveStatus === "delivered") {
+        return sendGa4Purchase(
+          settings,
+          secrets,
+          summary,
+          Array.isArray(items) ? items : [],
+          fetchImpl,
+        );
+      }
+      return null;
     case "chargily":
       return null;
   }
@@ -1300,6 +1390,7 @@ export async function dispatchOrderEvent(
           effectiveStatus,
           ...(params.fromStatus ? { fromStatus: params.fromStatus } : {}),
           summary,
+          items: Array.isArray(itemRows) ? itemRows : [],
           storeId,
           storeName,
         },
@@ -1391,7 +1482,13 @@ export async function syncApp(
     };
   }
 
-  const conversionApps: AppType[] = ["meta_pixel", "tiktok", "snapchat", "google_ads"];
+  const conversionApps: AppType[] = [
+    "meta_pixel",
+    "tiktok",
+    "snapchat",
+    "google_ads",
+    "google_analytics",
+  ];
   if (!conversionApps.includes(app)) {
     return { ok: false, message: "Sync is not supported for this app" };
   }
@@ -1423,6 +1520,14 @@ export async function syncApp(
       result = await sendTikTokPurchase(settings, secrets, summary, fetchImpl);
     else if (app === "snapchat")
       result = await sendSnapchatPurchase(settings, secrets, summary, fetchImpl);
+    else if (app === "google_analytics")
+      result = await sendGa4Purchase(
+        settings,
+        secrets,
+        summary,
+        Array.isArray(items) ? items : [],
+        fetchImpl,
+      );
     else result = await sendGoogleAdsConversion(settings, secrets, summary, fetchImpl);
     if (result.ok) {
       sent += 1;

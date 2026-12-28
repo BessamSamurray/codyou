@@ -584,6 +584,7 @@ const enBase = {
     codCollected: "COD collected",
     date: "Date",
     collected: "Collected",
+    labelFailed: "Could not load the label. Please try again.",
   },
   payouts: {
     title: "Payouts",
@@ -1176,14 +1177,14 @@ const enExtras = {
     designHeroTitle: "Connect your store to all your tools in minutes",
     designHeroDesc:
       "Import orders from Airtable, Shopify and WooCommerce, sync Google Sheets, send Meta, TikTok, Snapchat and Google Ads conversions on delivery, automate WhatsApp, Telegram and Zapier, and collect payments with Chargily.",
-    designStatApps: "12 apps",
+    designStatApps: "13 apps",
     designStatAppsDesc: "Ready to connect now",
     designStatSync: "24/7 sync",
     designStatSyncDesc: "Instant order updates",
     designStatNoCode: "No code",
     designStatNoCodeDesc: "Setup in 3 steps",
     designGridTitle: "Apps and platforms",
-    designGridCount: "12 apps ready",
+    designGridCount: "13 apps ready",
     designStep1Title: "1. Choose the app",
     designStep1Desc: "Pick an app from the grid and start connecting",
     designStep2Title: "2. Paste the connection key",
@@ -1246,6 +1247,8 @@ const enExtras = {
     appSnapchatDesc: "Send confirmed purchase events to Snapchat",
     appGoogleAds: "Google Ads",
     appGoogleAdsDesc: "Optimized conversions on effective delivery",
+    appGoogleAnalytics: "Google Analytics 4",
+    appGoogleAnalyticsDesc: "Send purchase events to GA4 on effective delivery",
     appWhatsapp: "WhatsApp Business",
     appWhatsappDesc: "Automatic order confirmation and shipment alerts",
     appTelegram: "Telegram Bot",
@@ -1265,6 +1268,7 @@ const enExtras = {
     fieldPixelCode: "Pixel code",
     fieldCustomerId: "Google Ads customer ID",
     fieldConversionActionId: "Conversion action ID",
+    fieldMeasurementId: "Measurement ID",
     fieldLoginCustomerId: "Manager account ID (optional)",
     fieldDeveloperToken: "Developer token",
     fieldOAuthClientId: "OAuth client ID",
@@ -1291,6 +1295,8 @@ const enExtras = {
       "In Snapchat Ads Events Manager, get the Pixel ID and Conversions API access token. PURCHASE fires on delivery.",
     appHelpGoogleAds:
       "Enter your customer ID, conversion action ID and OAuth credentials. Conversions are uploaded on delivery for orders whose payload contains a gclid.",
+    appHelpGoogleAnalytics:
+      "In GA4, create a Data Stream, copy the Measurement ID (G-...), then create an API secret. Add the URL and secret here; purchase events are sent when an order is marked delivered.",
     appHelpWhatsapp:
       "Use the WhatsApp Cloud API: add the Phone Number ID and a permanent access token. If you set a template, approve it with four body variables (name, order number, product, total).",
     appHelpTelegram:
