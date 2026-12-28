@@ -460,6 +460,11 @@ export interface TranslationBundle {
     callFailed: string;
     callLimitReached: string;
     callTestOnly: string;
+    aiConfirm: string;
+    aiConfirmInProgress: string;
+    aiConfirmSent: string;
+    aiConfirmNotSent: string;
+    aiConfirmFailed: string;
     searchPlaceholder: string;
     allStatuses: string;
     allWilayas: string;

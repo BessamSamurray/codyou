@@ -533,6 +533,8 @@ export async function sendWhatsAppMessage(
     kind: "confirmation" | "shipped" | "delivered";
     summary: OrderSummary;
     storeName: string;
+    /** Replaces the built-in text body when no template is configured. */
+    bodyOverride?: string;
   },
   fetchImpl: FetchLike,
 ): Promise<SendResult> {
@@ -571,7 +573,9 @@ export async function sendWhatsAppMessage(
         type: "text",
         text: {
           preview_url: false,
-          body: whatsAppTemplateBody(params.kind, params.summary, params.storeName),
+          body:
+            text(params.bodyOverride) ||
+            whatsAppTemplateBody(params.kind, params.summary, params.storeName),
         },
       };
   const result = await postJson(

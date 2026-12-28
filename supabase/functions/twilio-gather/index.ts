@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk, corsHeaders } from "../_shared/helpers.ts";
 import { verifyTwilioSignature, parseFormData } from "../_shared/twilio.ts";
 import { applyCallResult, logCallEvent, upsertCallRow } from "../_shared/twilio-order.ts";
+import { applyConfirmationIntent, classifyReply } from "../_shared/ai-confirmation.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -44,6 +45,7 @@ Deno.serve(async (req) => {
   if (!order) return respond(jsonOk({ ok: true, ignored: true }, 200));
 
   const choice = params["Digits"] ?? null;
+  const speech = (params["SpeechResult"] ?? "").trim();
   let result: "answered" | "refused" | "no_answer" | "failed" = "no_answer";
   if (choice === "1") result = "answered";
   else if (choice === "2") result = "refused";
@@ -54,10 +56,54 @@ Deno.serve(async (req) => {
     storeId: order.store_id,
     status: "in_progress",
     result: null,
-    choice,
+    choice: choice ?? (speech ? speech.slice(0, 200) : null),
     timestamp: new Date().toISOString(),
   });
   if (!call) return respond(jsonOk({ ok: false, message: "Could not record call" }, 500));
+
+  const hangup = () =>
+    new Response("<Response><Hangup /></Response>", {
+      headers: { "Content-Type": "text/xml; charset=utf-8" },
+    });
+
+  // A spoken reply (Gather input="dtmf speech") is classified by the AI
+  // confirmation agent so a spoken "cancel" or "call me later" updates the
+  // order the same way a WhatsApp reply would.
+  if (!choice && speech) {
+    const classification = await classifyReply(speech);
+    if (classification.intent === "confirm") result = "answered";
+    else if (classification.intent === "cancel") result = "refused";
+    else result = "no_answer";
+
+    await applyCallResult(admin, {
+      storeId: order.store_id,
+      orderId: order.id,
+      call,
+      result,
+      choice: speech.slice(0, 200),
+    });
+    await applyConfirmationIntent(admin, {
+      storeId: order.store_id,
+      orderId: order.id,
+      intent: classification.intent,
+      reply: speech,
+      source: classification.source,
+    });
+    await logCallEvent(admin, {
+      storeId: order.store_id,
+      orderId: order.id,
+      userId: null,
+      type:
+        result === "answered"
+          ? "call_answered"
+          : result === "refused"
+            ? "call_refused"
+            : "call_no_answer",
+      note: `Speech: ${speech.slice(0, 200)}`,
+      toStatus: result === "answered" ? "confirmed" : null,
+    });
+    return hangup();
+  }
 
   const applied = await applyCallResult(admin, {
     storeId: order.store_id,
@@ -66,12 +112,7 @@ Deno.serve(async (req) => {
     result,
     choice,
   });
-  if (!applied.changed)
-    return respond(
-      new Response("<Response><Hangup /></Response>", {
-        headers: { "Content-Type": "text/xml; charset=utf-8" },
-      }),
-    );
+  if (!applied.changed) return respond(hangup());
 
   const eventType =
     result === "answered"
@@ -88,7 +129,5 @@ Deno.serve(async (req) => {
     toStatus: result === "answered" ? "confirmed" : null,
   });
 
-  return new Response("<Response><Hangup /></Response>", {
-    headers: { "Content-Type": "text/xml; charset=utf-8" },
-  });
+  return hangup();
 });

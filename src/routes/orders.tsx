@@ -120,6 +120,8 @@ function OrdersPage() {
   const [sendOrderId, setSendOrderId] = useState<string | null>(null);
   const [callOrderId, setCallOrderId] = useState<string | null>(null);
   const [callPending, setCallPending] = useState(false);
+  const [aiOrderId, setAiOrderId] = useState<string | null>(null);
+  const [aiPending, setAiPending] = useState(false);
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkWhatsAppOpen, setBulkWhatsAppOpen] = useState(false);
@@ -181,6 +183,25 @@ function OrdersPage() {
     } finally {
       setCallPending(false);
       setCallOrderId(null);
+    }
+  };
+
+  const startAiConfirm = async (order: Order) => {
+    setAiOrderId(order.id);
+    setAiPending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-confirm", {
+        body: { order_id: order.id, action: "send" },
+      });
+      if (error) throw new Error(error.message);
+      if (!data?.ok) throw new Error(data?.message ?? t.orders.aiConfirmFailed);
+      if (data.sent) toast.success(t.orders.aiConfirmSent);
+      else toast.info(t.orders.aiConfirmNotSent);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.orders.aiConfirmFailed);
+    } finally {
+      setAiPending(false);
+      setAiOrderId(null);
     }
   };
 
@@ -568,6 +589,9 @@ function OrdersPage() {
               onCallConfirm={startConfirmationCall}
               callPending={callPending}
               callOrderId={callOrderId}
+              onAiConfirm={startAiConfirm}
+              aiPending={aiPending}
+              aiOrderId={aiOrderId}
             />
             {hasNextPage && (
               <div className="flex justify-center">

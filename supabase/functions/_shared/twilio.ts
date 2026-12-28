@@ -114,7 +114,7 @@ export function buildConfirmationTwiML({
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
   <Play>${audio}</Play>
-  <Gather numDigits="1" timeout="10" action="${action}" method="POST">
+  <Gather numDigits="1" input="dtmf speech" speechTimeout="auto" timeout="10" action="${action}" method="POST">
     <Say language="${escapeXml(language)}">${escapeXml(prompt)}</Say>
   </Gather>
   <Say language="${escapeXml(language)}">We did not receive your selection.</Say>

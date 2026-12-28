@@ -20,6 +20,9 @@ export function OrdersTable({
   onCallConfirm,
   callPending,
   callOrderId,
+  onAiConfirm,
+  aiPending,
+  aiOrderId,
 }: {
   orders: Order[];
   selectedIds: Set<string>;
@@ -36,6 +39,9 @@ export function OrdersTable({
   onCallConfirm: (order: Order) => void;
   callPending: boolean;
   callOrderId: string | null;
+  onAiConfirm: (order: Order) => void;
+  aiPending: boolean;
+  aiOrderId: string | null;
 }) {
   const { t, lang } = useLanguage();
   return (
@@ -193,6 +199,19 @@ export function OrdersTable({
                           {callPending && callOrderId === order.id
                             ? t.orders.callInProgress
                             : t.orders.callToConfirm}
+                        </button>
+                      )}
+                      {order.status === "new" && (
+                        <button
+                          type="button"
+                          onClick={() => onAiConfirm(order)}
+                          disabled={aiPending && aiOrderId === order.id}
+                          className="inline-flex items-center gap-1 rounded-md bg-secondary-container px-2.5 py-1.5 font-headline text-label-sm text-on-secondary-container transition-colors hover:bg-secondary disabled:opacity-60"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">smart_toy</span>
+                          {aiPending && aiOrderId === order.id
+                            ? t.orders.aiConfirmInProgress
+                            : t.orders.aiConfirm}
                         </button>
                       )}
                       <a

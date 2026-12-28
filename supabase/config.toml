@@ -45,3 +45,8 @@ verify_jwt = false
 
 [functions.twilio-status]
 verify_jwt = false
+
+# AI confirmation agent: dashboard draft/send uses a Bearer JWT, while the
+# inbound reply webhook is authenticated by the x-confirm-secret header.
+[functions.ai-confirm]
+verify_jwt = false
