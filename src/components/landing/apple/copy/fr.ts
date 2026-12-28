@@ -267,7 +267,7 @@ export const fr: LandingCopy = {
     confirmLabel: "Taux de confirmation par l'équipe",
     deliverLabel: "Taux de réception réel",
     profitLabel: "Bénéfice net mensuel estimé",
-    profitBadge: "grâce au filtrage intelligent",
+    profitBadge: "graçe au filtrage intelligent",
     currencyPerMonth: "DA / mois",
     deliveredLabel: "Commandes livrées par mois",
     savedLabel: "Économies sur les retours",

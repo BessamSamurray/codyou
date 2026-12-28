@@ -42,7 +42,7 @@ export function LandingHeader() {
             COD YOU
           </span>
         </Link>
-        <nav aria-label={t1} className="hidden md:flex items-center gap-7">
+        <nav aria-label={t1} className="hidden lg:flex items-center gap-7">
           {links.map(([href, label]) => (
             <a
               key={href}
@@ -85,7 +85,7 @@ export function LandingHeader() {
             aria-expanded={menuOpen}
             aria-controls="landingMobileNav"
             aria-label={t1}
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-on-surface cursor-pointer"
+            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-on-surface cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               {menuOpen ? "close" : "menu"}
@@ -95,7 +95,7 @@ export function LandingHeader() {
       </div>
       <div
         id="landingMobileNav"
-        className={`${menuOpen ? "flex" : "hidden"} md:hidden flex-col border-t border-black/[0.06] bg-white/95 backdrop-blur-xl px-4 py-2`}
+        className={`${menuOpen ? "flex" : "hidden"} lg:hidden flex-col border-t border-black/[0.06] bg-white/95 backdrop-blur-xl px-4 py-2`}
       >
         {links.map(([href, label]) => (
           <a
