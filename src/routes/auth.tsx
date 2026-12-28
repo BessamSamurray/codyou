@@ -150,10 +150,11 @@ const PAGE_STYLES = `
   .animate-collage-reveal { animation: collage-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   .animate-top-badge { animation: top-badge-reveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-  /* Mobile / tablet: keep every animated card inside the viewport, add a gentle
+  /* Mobile: keep every animated card inside the viewport, add a gentle
      per-card tilt instead of cropping a 1460px diagonal grid, and pan slowly so
-     all 26 cards cycle through the showcase. */
-  @media (max-width: 1023px) {
+     all 26 cards cycle through the showcase. Desktop/tablet keeps the original
+     4-column collage. */
+  @media (max-width: 767px) {
     #collage-stage {
       --collage-rot: 0deg;
     }
@@ -176,7 +177,7 @@ const PAGE_STYLES = `
                  collage-pan 30s ease-in-out 2.7s infinite alternate;
     }
   }
-  @media (min-width: 640px) and (max-width: 1023px) {
+  @media (min-width: 640px) and (max-width: 767px) {
     #collage-stage > div > div {
       padding: 16px;
       border-radius: 22px;

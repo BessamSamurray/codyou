@@ -27,7 +27,7 @@ export function LoginShowcase() {
   const [introKey, setIntroKey] = useState(0);
 
   return (
-    <aside className="relative flex min-h-[440px] max-h-[480px] items-center justify-center overflow-hidden bg-white px-6 sm:min-h-[500px] sm:max-h-[540px] sm:px-5 lg:col-span-6 lg:min-h-[560px] lg:max-h-none lg:p-8">
+    <aside className="relative flex min-h-[440px] max-h-[480px] items-center justify-center overflow-hidden bg-white px-6 sm:min-h-[500px] sm:max-h-[540px] sm:px-5 md:min-h-[560px] md:max-h-none md:p-8 lg:col-span-6">
       {/* Emerald backdrop (starts hidden/white, blooms out during logo intro) */}
       <div
         id="emerald-backdrop"
@@ -76,7 +76,7 @@ export function LoginShowcase() {
         dir="ltr"
         title="Replay logo intro"
         onClick={() => setIntroKey((k) => k + 1)}
-        className="font-en animate-top-badge group absolute top-4 left-4 z-20 flex cursor-pointer items-center gap-2.5 rounded-full border border-white/30 bg-[#064E3B]/80 px-4 py-2 text-white shadow-xl backdrop-blur-md transition-colors hover:bg-[#064E3B] lg:top-6 lg:left-6"
+        className="font-en animate-top-badge group absolute top-4 left-4 z-20 flex cursor-pointer items-center gap-2.5 rounded-full border border-white/30 bg-[#064E3B]/80 px-4 py-2 text-white shadow-xl backdrop-blur-md transition-colors hover:bg-[#064E3B] md:top-6 md:left-6"
       >
         <img src={CODYOU_LOGO} alt="COD YOU" className="h-6 w-6 object-contain" />
         <span className="text-[15px] font-bold tracking-tight">COD YOU</span>
@@ -91,16 +91,16 @@ export function LoginShowcase() {
       {/* Full-bleed tilted metric & kit cards collage (4 columns on desktop, 2 compact columns on mobile) */}
       <div
         id="collage-viewport"
-        className="absolute inset-x-6 top-0 flex items-start justify-center sm:inset-x-8 lg:relative lg:inset-auto lg:items-center"
+        className="absolute inset-x-6 top-0 flex items-start justify-center sm:inset-x-8 md:relative md:inset-auto md:items-center"
       >
         <div
           id="collage-stage"
           key={`collage-${introKey}`}
           dir="ltr"
-          className="font-en animate-collage-reveal relative z-10 grid w-full grid-cols-2 gap-2.5 select-none sm:gap-4 lg:-my-48 lg:w-[1460px] lg:-rotate-[12deg] lg:grid-cols-4 lg:gap-5"
+          className="font-en animate-collage-reveal relative z-10 grid w-full grid-cols-2 gap-2.5 select-none sm:gap-4 md:-my-48 md:w-[1460px] md:-rotate-[12deg] md:grid-cols-4 md:gap-5"
         >
           {/* Column 1 */}
-          <div className="space-y-2.5 drift-a sm:space-y-4 lg:-mt-6 lg:space-y-5">
+          <div className="space-y-2.5 drift-a sm:space-y-4 md:-mt-6 md:space-y-5">
             {/* Kit 1A: TikTok Events API */}
             <div
               className={`flex items-center gap-3.5 rounded-[26px] bg-white/95 p-5 ${CARD_SHADOW}`}
@@ -200,7 +200,7 @@ export function LoginShowcase() {
           </div>
 
           {/* Column 2 (center-left focal column) */}
-          <div className="space-y-2.5 drift-b sm:space-y-4 lg:-mt-16 lg:space-y-5">
+          <div className="space-y-2.5 drift-b sm:space-y-4 md:-mt-16 md:space-y-5">
             {/* Kit 2A: WooCommerce */}
             <div
               className={`flex items-center gap-3.5 rounded-[26px] bg-white/95 p-5 ${CARD_SHADOW}`}
@@ -294,7 +294,7 @@ export function LoginShowcase() {
           </div>
 
           {/* Column 3 (center-right column) */}
-          <div className="space-y-2.5 drift-a sm:space-y-4 lg:-mt-8 lg:space-y-5">
+          <div className="space-y-2.5 drift-a sm:space-y-4 md:-mt-8 md:space-y-5">
             {/* Kit 3A: Zapier Webhooks */}
             <div
               className={`flex items-center gap-3.5 rounded-[26px] bg-white/95 p-5 ${CARD_SHADOW}`}
@@ -366,7 +366,7 @@ export function LoginShowcase() {
           </div>
 
           {/* Column 4 (far right edge of emerald panel) */}
-          <div className="space-y-2.5 drift-b sm:space-y-4 lg:-mt-14 lg:space-y-5">
+          <div className="space-y-2.5 drift-b sm:space-y-4 md:-mt-14 md:space-y-5">
             {/* Kit 4A: Google Ads */}
             <div
               className={`flex items-center gap-3.5 rounded-[26px] bg-white/95 p-5 ${CARD_SHADOW}`}
