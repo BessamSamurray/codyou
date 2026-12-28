@@ -71,9 +71,7 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, SERVICE_ROLE);
-  const { data: userData, error: userError } = await admin.auth.getUser(
-    authHeader.slice(7),
-  );
+  const { data: userData, error: userError } = await admin.auth.getUser(authHeader.slice(7));
   if (userError || !userData.user) return respond(jsonError("Invalid token", 401));
 
   const storeId = await resolveStoreId(admin, userData.user.id);
@@ -135,8 +133,7 @@ Deno.serve(async (req) => {
   }
 
   const twimlUrl = `${SUPABASE_URL}/functions/v1/twiml?order_id=${encodeURIComponent(order.id)}`;
-  const statusCallback =
-    `${SUPABASE_URL}/functions/v1/twilio-status?order_id=${encodeURIComponent(order.id)}`;
+  const statusCallback = `${SUPABASE_URL}/functions/v1/twilio-status?order_id=${encodeURIComponent(order.id)}`;
 
   const call = await createTwilioCall(
     {

@@ -45,16 +45,11 @@ export function isTestNumber(phone: string, testNumbers: string[]): boolean {
   return testNumbers.some((number) => number === digits);
 }
 
-export function buildSignatureUrl(
-  rawUrl: string,
-  params: Record<string, string>,
-): string {
+export function buildSignatureUrl(rawUrl: string, params: Record<string, string>): string {
   const url = new URL(rawUrl);
   const search = new URLSearchParams(url.search);
   for (const [key, value] of Object.entries(params)) search.append(key, value);
-  const sorted = [...search.entries()].sort(([left], [right]) =>
-    left.localeCompare(right),
-  );
+  const sorted = [...search.entries()].sort(([left], [right]) => left.localeCompare(right));
   const query = sorted.map(([key, value]) => `${key}=${value}`).join("&");
   return `${url.origin}${url.pathname}${query ? `?${query}` : ""}`;
 }
@@ -159,9 +154,10 @@ export async function createTwilioCall(
       headers: request.headers,
       body: request.body,
     });
-    const data = (await response.json().catch(() => null)) as
-      | { sid?: string; status?: string }
-      | null;
+    const data = (await response.json().catch(() => null)) as {
+      sid?: string;
+      status?: string;
+    } | null;
     if (!response.ok) {
       return {
         ok: false,

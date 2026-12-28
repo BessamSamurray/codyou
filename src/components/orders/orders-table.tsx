@@ -182,7 +182,7 @@ export function OrdersTable({
                   )}
                   {order.phone && (
                     <>
-                      {(order.status === "new") && (
+                      {order.status === "new" && (
                         <button
                           type="button"
                           onClick={() => onCallConfirm(order)}

@@ -164,10 +164,13 @@ export async function applyCallResult(
     return { changed: false, reason: "update_failed" };
   }
 
-  await admin.from("order_calls").update({
-    result: input.result,
-    choice: input.choice ?? input.call.choice,
-  }).eq("id", input.call.id);
+  await admin
+    .from("order_calls")
+    .update({
+      result: input.result,
+      choice: input.choice ?? input.call.choice,
+    })
+    .eq("id", input.call.id);
 
   return { changed: true };
 }

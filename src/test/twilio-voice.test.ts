@@ -9,8 +9,7 @@ import {
 } from "../../supabase/functions/_shared/twilio.ts";
 
 const TOKEN = "test-auth-token";
-const GATHER_URL =
-  "https://project.supabase.co/functions/v1/twilio-gather?order_id=order-1";
+const GATHER_URL = "https://project.supabase.co/functions/v1/twilio-gather?order_id=order-1";
 
 describe("Twilio IVR helpers", () => {
   it("builds TwiML with the recorded audio and gather action", () => {
@@ -21,7 +20,9 @@ describe("Twilio IVR helpers", () => {
     });
     expect(xml).toContain("<Play>https://cdn.example.com/confirm.mp3</Play>");
     expect(xml).toContain("<Gather");
-    expect(xml).toContain('action="https://project.supabase.co/functions/v1/twilio-gather?order_id=order-1"');
+    expect(xml).toContain(
+      'action="https://project.supabase.co/functions/v1/twilio-gather?order_id=order-1"',
+    );
     expect(xml).toContain('language="ar"');
   });
 
@@ -42,9 +43,7 @@ describe("Twilio IVR helpers", () => {
       url: "https://example.com/twiml",
       statusCallback: "https://example.com/status",
     });
-    expect(request.url).toBe(
-      "https://api.twilio.com/2010-04-01/Accounts/AC123/Calls.json",
-    );
+    expect(request.url).toBe("https://api.twilio.com/2010-04-01/Accounts/AC123/Calls.json");
     expect(request.body).toContain("To=%2B213550000000");
     expect(request.body).toContain("From=%2B15550000001");
     expect(request.body).toContain("Url=https%3A%2F%2Fexample.com%2Ftwiml");
@@ -90,11 +89,7 @@ describe("Twilio IVR helpers", () => {
       false,
       ["sign"],
     );
-    const digest = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      new TextEncoder().encode(signedUrl),
-    );
+    const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signedUrl));
     const signature = btoa(String.fromCharCode(...new Uint8Array(digest)));
 
     expect(
@@ -115,9 +110,7 @@ function buildSignatureUrlForTest(rawUrl: string, params: Record<string, string>
   const url = new URL(rawUrl);
   const search = new URLSearchParams(url.search);
   for (const [key, value] of Object.entries(params)) search.append(key, value);
-  const sorted = [...search.entries()].sort(([left], [right]) =>
-    left.localeCompare(right),
-  );
+  const sorted = [...search.entries()].sort(([left], [right]) => left.localeCompare(right));
   const query = sorted.map(([key, value]) => `${key}=${value}`).join("&");
   return `${url.origin}${url.pathname}${query ? `?${query}` : ""}`;
 }

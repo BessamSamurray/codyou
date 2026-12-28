@@ -1,11 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk, corsHeaders } from "../_shared/helpers.ts";
 import { mapTwilioCallStatus, parseFormData, verifyTwilioSignature } from "../_shared/twilio.ts";
-import {
-  applyCallResult,
-  logCallEvent,
-  upsertCallRow,
-} from "../_shared/twilio-order.ts";
+import { applyCallResult, logCallEvent, upsertCallRow } from "../_shared/twilio-order.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -32,12 +28,7 @@ Deno.serve(async (req) => {
     return respond(jsonOk({ ok: false, message: "invalid_form_data" }, 400));
   }
   const params = parseFormData(formData);
-  const valid = await verifyTwilioSignature(
-    TWILIO_AUTH_TOKEN,
-    req.url,
-    params,
-    signature,
-  );
+  const valid = await verifyTwilioSignature(TWILIO_AUTH_TOKEN, req.url, params, signature);
   if (!valid) return respond(jsonOk({ ok: false, message: "invalid_signature" }, 401));
 
   const orderId = params["order_id"];

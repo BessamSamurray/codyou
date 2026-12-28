@@ -218,7 +218,7 @@ export function validateAppConfig(
         if (!hasSecret(key)) return `${key.replace(/_/g, " ")} is required`;
       }
       return null;
-case "google_analytics":
+    case "google_analytics":
       if (!hasSetting("measurement_id")) return "Measurement ID is required";
       if (!/^[G]-[A-Z0-9]{6,}$/i.test(settings["measurement_id"]!)) {
         return "Measurement ID must look like G-XXXXXXXXXX";
@@ -812,12 +812,16 @@ export async function sendGa4Purchase(
         price: Number(row["price"] ?? 0) || 0,
       };
     })
-    .filter((item): item is {
-      item_id: string;
-      item_name: string;
-      quantity: number;
-      price: number;
-    } => item !== null)
+    .filter(
+      (
+        item,
+      ): item is {
+        item_id: string;
+        item_name: string;
+        quantity: number;
+        price: number;
+      } => item !== null,
+    )
     .slice(0, 20);
   const body = {
     client_id: summary.id || summary.number,
@@ -1145,14 +1149,7 @@ export async function testAppConnection(
     case "google_ads":
       return sendGoogleAdsConversion(settings, secrets, testSummary(), fetchImpl, { test: true });
     case "google_analytics":
-      return sendGa4Purchase(
-        settings,
-        secrets,
-        testSummary(),
-        [],
-        fetchImpl,
-        { test: true },
-      );
+      return sendGa4Purchase(settings, secrets, testSummary(), [], fetchImpl, { test: true });
     case "google_sheets": {
       const result = await sendSheetsRows(
         settings,
