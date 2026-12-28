@@ -287,7 +287,7 @@ class _SlideView extends StatelessWidget {
                   width: 240,
                   height: 236,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ],
             ),
@@ -430,15 +430,15 @@ class _ConfirmCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Container(
+              Container(
                 width: 36,
                 height: 36,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: BrandColors.primaryContainer,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.check_circle,
                   size: 20,
                   color: BrandColors.primary,
@@ -632,7 +632,7 @@ class _Avatar extends StatelessWidget {
         child: Image.asset(
           asset,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
       ),
     );
