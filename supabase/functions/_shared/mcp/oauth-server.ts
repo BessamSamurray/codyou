@@ -290,7 +290,7 @@ async function revokeFamily(admin: any, familyId: string, now: Date): Promise<vo
 // Endpoint handlers
 // ---------------------------------------------------------------------------
 
-const DEFAULT_APP_URL = "https://codyou.lovable.app";
+const DEFAULT_APP_URL = "https://coddz-arabic-merchant-hub.lovable.app";
 
 function appConsentUrl(deps: OAuthDeps, query: string): string {
   const base = (deps.appUrl ?? DEFAULT_APP_URL).replace(/\/+$/, "");

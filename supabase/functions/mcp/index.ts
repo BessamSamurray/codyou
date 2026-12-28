@@ -28,7 +28,7 @@ import { createMcpHandler } from "../_shared/mcp/server.ts";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PUBLIC_BASE_URL = resolvePublicBaseUrl(SUPABASE_URL, Deno.env.get("MCP_PUBLIC_BASE_URL"));
-const APP_URL = (Deno.env.get("CODYOU_APP_URL") ?? "https://codyou.lovable.app").replace(
+const APP_URL = (Deno.env.get("CODYOU_APP_URL") ?? "https://coddz-arabic-merchant-hub.lovable.app").replace(
   /\/+$/,
   "",
 );
