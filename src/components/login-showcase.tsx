@@ -27,7 +27,7 @@ export function LoginShowcase() {
   const [introKey, setIntroKey] = useState(0);
 
   return (
-    <aside className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-white p-8 lg:col-span-6">
+    <aside className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-white p-8 lg:col-span-6 [transform:translateZ(0)]">
       {/* Emerald backdrop (starts hidden/white, blooms out during logo intro) */}
       <div
         id="emerald-backdrop"
@@ -93,7 +93,7 @@ export function LoginShowcase() {
         id="collage-stage"
         key={`collage-${introKey}`}
         dir="ltr"
-        className="font-en animate-collage-reveal relative z-10 -my-48 grid w-[1460px] -rotate-[12deg] grid-cols-4 gap-5 select-none"
+        className="font-en animate-collage-reveal relative z-10 -my-48 grid w-[1460px] -rotate-[12deg] grid-cols-4 gap-5 select-none [backface-visibility:hidden] [transform-style:preserve-3d] [image-rendering:auto] antialiased"
       >
         {/* Column 1 */}
         <div className="-mt-6 space-y-5 drift-a">
