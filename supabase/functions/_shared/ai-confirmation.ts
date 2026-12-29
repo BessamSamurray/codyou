@@ -1,5 +1,5 @@
-// AI confirmation agent: reads a customer's reply (WhatsApp text or an IVR
-// speech transcript), decides the intent and applies it to the order.
+// AI confirmation agent: reads a customer's reply (e.g. WhatsApp text),
+// decides the intent and applies it to the order.
 //
 // The classifier asks the Lovable AI gateway when a key is configured, and
 // always falls back to deterministic Arabic/Darija/French/English keyword rules

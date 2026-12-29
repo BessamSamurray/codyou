@@ -118,8 +118,6 @@ function OrdersPage() {
   const createDialogRef = useModalA11y<HTMLDivElement>(createOpen, () => setCreateOpen(false));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sendOrderId, setSendOrderId] = useState<string | null>(null);
-  const [callOrderId, setCallOrderId] = useState<string | null>(null);
-  const [callPending, setCallPending] = useState(false);
   const [aiOrderId, setAiOrderId] = useState<string | null>(null);
   const [aiPending, setAiPending] = useState(false);
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
@@ -167,24 +165,6 @@ function OrdersPage() {
   const sendOrder = orders.find((o) => o.id === sendOrderId) ?? null;
   const canSendToCarrier = (order: Order) =>
     (order.status === "new" || order.status === "confirmed") && !order.tracking_number;
-
-  const startConfirmationCall = async (order: Order) => {
-    setCallOrderId(order.id);
-    setCallPending(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("twilio-call", {
-        body: { order_id: order.id },
-      });
-      if (error) throw new Error(error.message);
-      if (!data?.ok) throw new Error(data?.message ?? "Could not start the call");
-      toast.success(t.orders.callStarted);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
-      setCallPending(false);
-      setCallOrderId(null);
-    }
-  };
 
   const startAiConfirm = async (order: Order) => {
     setAiOrderId(order.id);
@@ -586,9 +566,6 @@ function OrdersPage() {
               canSendToCarrier={canSendToCarrier}
               whatsappMessage={whatsappMessage}
               onSendSms={onSendSms}
-              onCallConfirm={startConfirmationCall}
-              callPending={callPending}
-              callOrderId={callOrderId}
               onAiConfirm={startAiConfirm}
               aiPending={aiPending}
               aiOrderId={aiOrderId}

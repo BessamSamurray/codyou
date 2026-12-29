@@ -2,7 +2,7 @@
 // - action=send|draft (Bearer JWT from the dashboard): draft the confirmation
 //   message for an order and, for send, deliver it over WhatsApp.
 // - action=reply (shared secret): classify an inbound customer reply (WhatsApp
-//   text or an IVR transcript) and apply the intent to the order.
+//   text) and apply the intent to the order.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, jsonError, jsonOk, normalizePhone } from "../_shared/helpers.ts";

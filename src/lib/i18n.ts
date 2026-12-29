@@ -454,12 +454,6 @@ export interface TranslationBundle {
     subtitle: string;
     newOrder: string;
     confirmAndSend: string;
-    callToConfirm: string;
-    callInProgress: string;
-    callStarted: string;
-    callFailed: string;
-    callLimitReached: string;
-    callTestOnly: string;
     aiConfirm: string;
     aiConfirmInProgress: string;
     aiConfirmSent: string;
