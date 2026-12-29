@@ -176,7 +176,7 @@ describe("Integrations page tabs", () => {
     expect(await screen.findByText("منظومة الربط الذكي للتجار")).toBeInTheDocument();
     expect(screen.getByText("اربط متجرك بكل أدواتك خلال دقائق")).toBeInTheDocument();
     expect(screen.getByText("التطبيقات والمنصات")).toBeInTheDocument();
-    expect(screen.getByText("12 تطبيقاً جاهزاً")).toBeInTheDocument();
+    expect(screen.getByText("13 تطبيقاً جاهزاً")).toBeInTheDocument();
     expect(screen.getByText("1. اختر التطبيق")).toBeInTheDocument();
     expect(screen.getByText("2. ألصق مفتاح الربط")).toBeInTheDocument();
     expect(screen.getByText("3. مزامنة تلقائية")).toBeInTheDocument();
@@ -187,7 +187,7 @@ describe("Integrations page tabs", () => {
     expect(screen.queryByRole("button", { name: "قريباً" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ربط واستيراد" })).toBeEnabled();
     const setupButtons = screen.getAllByRole("button", { name: "إعداد" });
-    expect(setupButtons).toHaveLength(11);
+    expect(setupButtons).toHaveLength(12);
     for (const button of setupButtons) expect(button).toBeEnabled();
   });
 

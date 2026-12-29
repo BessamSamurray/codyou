@@ -32,11 +32,7 @@ Deno.serve((req) =>
         const result = await runBulkSync(admin);
         return jsonOk({ all: true, ...result }, 200, cors);
       } catch (e) {
-        return jsonOk(
-          { all: true, error: safeCarrierError(e) },
-          500,
-          cors,
-        );
+        return jsonOk({ all: true, error: safeCarrierError(e) }, 500, cors);
       }
     }
 

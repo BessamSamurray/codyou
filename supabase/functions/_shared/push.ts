@@ -53,7 +53,10 @@ export async function sendStorePush(
 
   for (const sub of subs) {
     try {
-      const request = await buildPushRequest(pushPayload, sub, vapid, { ttl: 86400, topic: "codyou" });
+      const request = await buildPushRequest(pushPayload, sub, vapid, {
+        ttl: 86400,
+        topic: "codyou",
+      });
       const resp = await fetch(sub.endpoint, {
         method: "POST",
         body: request.body,

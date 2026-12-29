@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { runBulkSync, BULK_BATCH_SIZE, BULK_EXCLUDED_STATUSES, BULK_BATCH_DELAY_MS } from "../../supabase/functions/_shared/carriers/bulk-sync";
+import {
+  runBulkSync,
+  BULK_BATCH_SIZE,
+  BULK_EXCLUDED_STATUSES,
+  BULK_BATCH_DELAY_MS,
+} from "../../supabase/functions/_shared/carriers/bulk-sync";
 
 // Mock the carrier registry and server helpers
 vi.mock("../../supabase/functions/_shared/carriers/registry", () => ({
-  isKnownCarrier: (v: unknown) => typeof v === "string" && ["zrexpress", "ecomdelivery"].includes(v),
+  isKnownCarrier: (v: unknown) =>
+    typeof v === "string" && ["zrexpress", "ecomdelivery"].includes(v),
   getCarrier: (key: string) => {
     if (key === "zrexpress") {
       return {
@@ -45,7 +51,7 @@ function makeAdmin(shipments: Record<string, unknown>[]) {
     eq: () => queryChain,
   };
   // The final await resolves with the data
-  let resolveData: any = { data: shipments, error: null };
+  const resolveData: any = { data: shipments, error: null };
   queryChain.then = (resolve: any) => resolve(resolveData);
   // Make it awaitable
   Object.defineProperty(queryChain, "then", {
@@ -75,7 +81,14 @@ function makeAdmin(shipments: Record<string, unknown>[]) {
 describe("runBulkSync", () => {
   it("skips delivered/returned/canceled shipments by querying with NOT IN", async () => {
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -94,8 +107,22 @@ describe("runBulkSync", () => {
 
   it("processes shipments and counts synced correctly", async () => {
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
-      { id: "s2", store_id: "store1", carrier_key: "zrexpress", provider_id: "p2", status: "pending", order_id: "o2" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
+      {
+        id: "s2",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p2",
+        status: "pending",
+        order_id: "o2",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -109,8 +136,22 @@ describe("runBulkSync", () => {
     (applyStatusUpdate as any).mockRejectedValueOnce(new Error("boom"));
 
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
-      { id: "s2", store_id: "store1", carrier_key: "zrexpress", provider_id: "p2", status: "pending", order_id: "o2" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
+      {
+        id: "s2",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p2",
+        status: "pending",
+        order_id: "o2",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -122,8 +163,22 @@ describe("runBulkSync", () => {
 
   it("skips shipments without provider_id", async () => {
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: null, status: "in_transit", order_id: "o1" },
-      { id: "s2", store_id: "store1", carrier_key: "zrexpress", provider_id: "p2", status: "pending", order_id: "o2" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: null,
+        status: "in_transit",
+        order_id: "o1",
+      },
+      {
+        id: "s2",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p2",
+        status: "pending",
+        order_id: "o2",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -133,8 +188,22 @@ describe("runBulkSync", () => {
 
   it("groups by store and carrier", async () => {
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
-      { id: "s2", store_id: "store2", carrier_key: "zrexpress", provider_id: "p2", status: "pending", order_id: "o2" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
+      {
+        id: "s2",
+        store_id: "store2",
+        carrier_key: "zrexpress",
+        provider_id: "p2",
+        status: "pending",
+        order_id: "o2",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -145,7 +214,14 @@ describe("runBulkSync", () => {
   it("calls checkRateLimit per shipment", async () => {
     const { checkRateLimit } = await import("../../supabase/functions/_shared/carriers/server");
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
     ];
     const admin = makeAdmin(shipments);
     await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -157,7 +233,14 @@ describe("runBulkSync", () => {
     (checkRateLimit as any).mockRejectedValueOnce(new Error("rateLimit"));
 
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -170,7 +253,14 @@ describe("runBulkSync", () => {
     (loadCarrierContext as any).mockRejectedValueOnce(new Error("noCredentials"));
 
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
     ];
     const admin = makeAdmin(shipments);
     const result = await runBulkSync(admin, { sleep: () => Promise.resolve() });
@@ -181,7 +271,14 @@ describe("runBulkSync", () => {
   it("uses injected sleep for delays", async () => {
     const sleepFn = vi.fn().mockResolvedValue(undefined);
     const shipments = [
-      { id: "s1", store_id: "store1", carrier_key: "zrexpress", provider_id: "p1", status: "in_transit", order_id: "o1" },
+      {
+        id: "s1",
+        store_id: "store1",
+        carrier_key: "zrexpress",
+        provider_id: "p1",
+        status: "in_transit",
+        order_id: "o1",
+      },
     ];
     const admin = makeAdmin(shipments);
     await runBulkSync(admin, { sleep: sleepFn });

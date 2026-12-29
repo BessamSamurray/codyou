@@ -29,10 +29,7 @@ export interface BulkSyncDeps {
   now?: () => Date;
 }
 
-export async function runBulkSync(
-  admin: any,
-  deps: BulkSyncDeps = {},
-): Promise<BulkSyncResult> {
+export async function runBulkSync(admin: any, deps: BulkSyncDeps = {}): Promise<BulkSyncResult> {
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
   const { data: shipments, error: listError } = await admin
@@ -63,7 +60,10 @@ export async function runBulkSync(
     const [storeId, carrierKeyRaw] = groupKey.split("::");
     const carrierKey: CarrierKey = isKnownCarrier(carrierKeyRaw) ? carrierKeyRaw : "zrexpress";
 
-    let context: { credentials: Record<string, unknown>; settings: Record<string, unknown> } | null = null;
+    let context: {
+      credentials: Record<string, unknown>;
+      settings: Record<string, unknown>;
+    } | null = null;
     try {
       context = await loadCarrierContext(admin, storeId, carrierKey);
     } catch (e) {
