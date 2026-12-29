@@ -38,7 +38,26 @@ Remaining hosted check:
 
 Do not loosen RLS to let every authenticated user read all sync rows; the existing owner/manager select policy on `carrier_logs` stays the source of truth.
 
-## 3. Rotate the exposed service-role key
+## 5. Scheduled parcel status sync (implemented)
+
+The `carrier-sync` edge function now supports an internal bulk mode triggered by `{ all: true }` + service-role Bearer token. It queries shipments that are not `delivered`, `returned`, or `canceled` (and have a `provider_id`), groups them by store + carrier, and syncs each in small batches (10 at a time, 200ms delay) using `applyStatusUpdate`. Errors are logged per store and never stop the run.
+
+Required in the hosted project:
+1. Deploy the `carrier-sync` function (source updated 2026-12-29).
+2. Schedule a pg_cron job every 30 minutes:
+   ```sql
+   SELECT cron.schedule(
+     'carrier-status-sync',
+     '*/30 * * * *',
+     $$SELECT net.http_post(
+       url := 'https://lxfgczdincyjtmfpyecm.supabase.co/functions/v1/carrier-sync',
+       headers := jsonb_build_object('Authorization', 'Bearer ' || current_setting('app.settings.service_role_key')),
+       body := '{"all":true}'::jsonb
+     )$$
+   );
+   ```
+   Use `Africa/Algiers` timezone. The function accepts only the service-role key in bulk mode.
+3. Verify one run returns `{ all: true, stores, shipments, synced, failed, errors }` and check `carrier_logs` for per-store entries.
 
 A service-role key was previously exposed in conversation history. Rotating it still requires the Supabase dashboard; it cannot be done from this repository.
 

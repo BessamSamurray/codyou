@@ -15,6 +15,8 @@ import {
   writeCarrierLog,
 } from "../_shared/carriers/server.ts";
 import { CarrierHttpError } from "../_shared/carriers/http.ts";
+import { isAutosyncRequest } from "../_shared/airtable.ts";
+import { runBulkSync } from "../_shared/carriers/bulk-sync.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -23,7 +25,23 @@ Deno.serve((req) =>
   handleCarrierRequest(req, "POST", async (req, cors) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
     const body = await readJsonObject(req);
-    const auth = await authenticateStore(req, admin, body["store_id"]);
+
+    // ---- Scheduled (bulk) mode: pg_cron posts { all: true } with service role key.
+    if (isAutosyncRequest(req.headers.get("authorization"), SERVICE_ROLE, body)) {
+      try {
+        const result = await runBulkSync(admin);
+        return jsonOk({ all: true, ...result }, 200, cors);
+      } catch (e) {
+        return jsonOk(
+          { all: true, error: safeCarrierError(e) },
+          500,
+          cors,
+        );
+      }
+    }
+
+    // ---- Store mode: the merchant's JWT, single shipment.
+    const auth = await authenticateStore(req, admin, body["store_id"] ?? body["storeId"]);
     const shipmentId = requireUuid(body["shipment_id"] ?? body["shipmentId"]);
 
     const { data: shipment, error: shipmentError } = await admin
