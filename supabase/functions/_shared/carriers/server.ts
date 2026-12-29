@@ -2,6 +2,7 @@
 // Callers create the Supabase admin client and pass it in, so these helpers stay unit-testable.
 import { corsHeaders } from "../helpers.ts";
 import { dispatchOrderEvent } from "../app-integrations.ts";
+import { sendStorePush } from "../push.ts";
 import { CarrierHttpError } from "./http.ts";
 import { CARRIER_MESSAGES, type CarrierMessageKey } from "./messages.ts";
 import { getCarrier, isKnownCarrier } from "./registry.ts";
@@ -363,6 +364,12 @@ export async function applyStatusUpdate(
   }
   if (mapping.returnPending) {
     orderUpdate["flags"] = { ...asRecord(order?.["flags"]), return_pending: true };
+    // Merchant push alert: return requested
+    void sendStorePush(admin, storeId, {
+      title: "Return requested",
+      body: `Return pending for order ${orderId ?? shipmentId}`,
+      data: { shipmentId, orderId, type: "return" },
+    }).catch(() => undefined);
   }
   if (Object.keys(orderUpdate).length === 0) return;
 

@@ -1,17 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk, jsonError, corsHeaders } from "../_shared/helpers.ts";
-import { buildPushRequest, type VapidConfig } from "../_shared/webpush.ts";
-
-function readVapidConfig(): VapidConfig | null {
-  const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
-  const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
-  if (!privateKey || !publicKey) return null;
-  return {
-    privateKey,
-    publicKey,
-    subject: Deno.env.get("VAPID_SUBJECT") || "mailto:admin@codyou.app",
-  };
-}
+import { sendStorePush } from "../_shared/push.ts";
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? undefined;
@@ -22,9 +11,6 @@ Deno.serve(async (req) => {
   };
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return respond(jsonError("Method not allowed", 405));
-
-  const vapid = readVapidConfig();
-  if (!vapid) return respond(jsonError("Push is not configured", 500));
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -75,37 +61,11 @@ Deno.serve(async (req) => {
       ? (input.data as Record<string, unknown>)
       : {};
 
-  const { data: subs, error: subsError } = await admin
-    .from("push_subscriptions")
-    .select("endpoint, p256dh_key, auth_key, expiration_time")
-    .eq("store_id", storeId);
-  if (subsError) return respond(jsonError("Failed to load subscriptions", 500));
+  const result = await sendStorePush(admin, storeId, {
+    title,
+    body: bodyText,
+    data: pushData,
+  });
 
-  const payload = { title, body: bodyText, data: pushData };
-  let success = 0;
-  let failed = 0;
-
-  for (const sub of subs ?? []) {
-    try {
-      // Each push service origin needs its own VAPID audience, so build the request per endpoint.
-      const request = await buildPushRequest(payload, sub, vapid, { ttl: 86400, topic: "codyou" });
-      const resp = await fetch(sub.endpoint, {
-        method: "POST",
-        body: request.body,
-        headers: request.headers,
-      });
-      if (resp.status === 410 || resp.status === 404) {
-        await admin.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
-        failed++;
-      } else if (resp.ok) {
-        success++;
-      } else {
-        failed++;
-      }
-    } catch {
-      failed++;
-    }
-  }
-
-  return respond(jsonOk({ success, failed }, 200));
+  return respond(jsonOk({ success: result.success, failed: result.failed }, 200));
 });

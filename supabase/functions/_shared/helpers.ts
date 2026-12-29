@@ -2,6 +2,7 @@
 // No framework/Deno-specific code. Uses Web Crypto (available in Deno + Node 18+).
 
 import { dispatchOrderEvent } from "./app-integrations.ts";
+import { sendStorePush } from "./push.ts";
 
 export interface WilayaEntry {
   code: string;
@@ -607,6 +608,13 @@ export async function createOrder(
   } catch {
     // Notification failures must never fail order intake.
   }
+
+  // Merchant push alert: new order
+  void sendStorePush(client, storeId, {
+    title: "New order",
+    body: `Order #${orderNumber} from ${order.customer_name} — ${order.total} DZD`,
+    data: { orderId, orderNumber, type: "new_order" },
+  }).catch(() => undefined);
 
   return {
     order_id: orderId,

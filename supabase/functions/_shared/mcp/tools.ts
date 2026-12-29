@@ -3,7 +3,7 @@
 // + API key) and the local stdio runner (user session + RLS). Every query is
 // scoped to the authenticated store id.
 
-import { dispatchOrderEvent } from "../app-integrations.ts";
+import { sendStorePush } from "../push.ts";
 import { CarrierHttpError, safeCarrierError } from "../carriers/http.ts";
 import { CARRIER_MESSAGES } from "../carriers/messages.ts";
 import { getCarrier, isKnownCarrier, KNOWN_CARRIERS } from "../carriers/registry.ts";
@@ -1016,11 +1016,18 @@ async function adjustStockTool(
   if (newStock < 0) {
     throw new ToolError(`Stock cannot go negative (current ${previousStock}, change ${rawChange})`);
   }
-  const payload: Record<string, unknown> = { ...asRecord(product.payload), stock: newStock };
+  const threshold = Number(product.low_stock_threshold ?? 0) || 0;
+  if (threshold > 0 && newStock <= threshold) {
+    void sendStorePush(client, ctx.storeId, {
+      title: "Low stock",
+      body: `${product.name ?? "Product"} — ${newStock} left (threshold ${threshold})`,
+      data: { productId: product.id, newStock, threshold, type: "low_stock" },
+    }).catch(() => undefined);
+  }
   await run(
     client
       .from("products")
-      .update({ stock: newStock, payload })
+      .update({ stock: newStock, payload: { ...asRecord(product.payload), stock: newStock } })
       .eq("id", product.id)
       .eq("store_id", ctx.storeId),
     "Failed to update stock",
