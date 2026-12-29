@@ -182,19 +182,19 @@ export function OrdersTable({
                   )}
                   {order.phone && (
                     <>
-{order.status === "new" && (
-                    <button
-                      type="button"
-                      onClick={() => onAiConfirm(order)}
-                      disabled={aiPending && aiOrderId === order.id}
-                      className="inline-flex items-center gap-1 rounded-md bg-secondary-container px-2.5 py-1.5 font-headline text-label-sm text-on-secondary-container transition-colors hover:bg-secondary disabled:opacity-60"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">smart_toy</span>
-                      {aiPending && aiOrderId === order.id
-                        ? t.orders.aiConfirmInProgress
-                        : t.orders.aiConfirm}
-                    </button>
-                  )}
+                      {order.status === "new" && (
+                        <button
+                          type="button"
+                          onClick={() => onAiConfirm(order)}
+                          disabled={aiPending && aiOrderId === order.id}
+                          className="inline-flex items-center gap-1 rounded-md bg-secondary-container px-2.5 py-1.5 font-headline text-label-sm text-on-secondary-container transition-colors hover:bg-secondary disabled:opacity-60"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">smart_toy</span>
+                          {aiPending && aiOrderId === order.id
+                            ? t.orders.aiConfirmInProgress
+                            : t.orders.aiConfirm}
+                        </button>
+                      )}
                       <a
                         href={buildWhatsAppLink(order.phone, whatsappMessage(order))}
                         className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
