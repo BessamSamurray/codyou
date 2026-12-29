@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/formatters.dart';
@@ -6,8 +7,12 @@ import '../models/models.dart';
 import '../services/api.dart';
 import '../widgets/common.dart';
 import 'app_shell.dart';
+import 'order_details_screen.dart';
+import 'send_to_delivery_screen.dart';
 
-/// Shipments in transit + payouts (التحصيل) per the delivery design.
+/// "التتبع والشحنات" (RTL-7) — COD totals, status filter chips, shipment
+/// cards with bordereau + status update, stalled highlighting, and the
+/// recent payouts list.
 class DeliveryScreen extends StatefulWidget {
   final ShellController controller;
   const DeliveryScreen({super.key, required this.controller});
@@ -16,9 +21,31 @@ class DeliveryScreen extends StatefulWidget {
   State<DeliveryScreen> createState() => _DeliveryScreenState();
 }
 
+class _DeliveryData {
+  final List<Shipment> shipments;
+  final List<Payout> payouts;
+  final Map<String, Order> ordersById;
+  const _DeliveryData({
+    required this.shipments,
+    required this.payouts,
+    required this.ordersById,
+  });
+}
+
 class _DeliveryScreenState extends State<DeliveryScreen> {
-  String _filter = 'active';
+  String _filter = 'all';
   Future<_DeliveryData>? _future;
+
+  static const _filters = <(String, String)>[
+    ('الكل', 'all'),
+    ('معلق', 'pending'),
+    ('تم الشحن', 'shipped'),
+    ('قيد التوصيل', 'transit'),
+    ('تم التسليم', 'delivered'),
+    ('مرتجع', 'returned'),
+    ('ملغى', 'canceled'),
+    ('عالق', 'stalled'),
+  ];
 
   @override
   void initState() {
@@ -31,12 +58,13 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
     final results = await Future.wait([
       Api.fetchShipments(storeId),
       Api.fetchPayouts(storeId),
-      Api.uncollectedCod(storeId),
+      Api.fetchOrders(storeId, limit: 300),
     ]);
+    final orders = results[2] as List<Order>;
     return _DeliveryData(
       shipments: results[0] as List<Shipment>,
       payouts: results[1] as List<Payout>,
-      uncollected: results[2] as (double, int),
+      ordersById: {for (final o in orders) o.id: o},
     );
   }
 
@@ -45,18 +73,256 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
     widget.controller.refreshStats();
   }
 
-  Future<void> _markDelivered(Shipment s) async {
+  int _stalledDays(Shipment s) {
+    if (s.active != true && s.status != 'pending' && s.status != 'shipped') {
+      return 0;
+    }
+    final created = DateTime.tryParse(s.createdAt)?.toLocal();
+    if (created == null) return 0;
+    final days = DateTime.now().difference(created).inDays;
+    return days >= 3 ? days : 0;
+  }
+
+  bool _matches(Shipment s) {
+    return switch (_filter) {
+      'pending' => s.status == 'pending',
+      'shipped' => s.status == 'shipped',
+      'transit' =>
+        s.status == 'in_transit' ||
+            s.status == 'out_for_delivery' ||
+            s.status == 'transit',
+      'delivered' => s.status == 'delivered',
+      'returned' => s.status == 'returned',
+      'canceled' => s.status == 'canceled',
+      'stalled' => _stalledDays(s) > 0,
+      _ => true,
+    };
+  }
+
+  Future<void> _updateStatus(Shipment s) async {
+    final storeId = widget.controller.store!.id;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: BrandColors.surfaceLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+              child: Row(
+                children: [
+                  Text(
+                    'تحديث الحالة',
+                    style: alex(
+                      size: 16,
+                      weight: FontWeight.w700,
+                      color: BrandColors.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    s.trackingNumber ?? '',
+                    style: mono(
+                      size: 12,
+                      weight: FontWeight.w700,
+                      color: BrandColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final (label, value) in const [
+              ('قيد الشحن', 'shipped'),
+              ('قيد التوصيل', 'in_transit'),
+              ('تم التسليم', 'delivered'),
+              ('مرتجع', 'returned'),
+              ('ملغى', 'canceled'),
+            ])
+              ListTile(
+                title: Text(
+                  label,
+                  style: plex(size: 15, weight: FontWeight.w600),
+                ),
+                trailing: s.status == value
+                    ? const Icon(Icons.check_circle, color: BrandColors.primary)
+                    : null,
+                onTap: () => Navigator.of(ctx).pop(value),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
     try {
-      await Api.updateStatus(widget.controller.store!.id, s.orderId, 'shipped', 'delivered');
+      await Api.updateShipmentStatus(storeId, s.id, picked);
+      // Keep the linked order in sync for terminal states.
+      final orderStatus = switch (picked) {
+        'delivered' => 'delivered',
+        'returned' => 'returned',
+        'canceled' => 'canceled',
+        'shipped' || 'in_transit' => 'shipped',
+        _ => null,
+      };
+      if (orderStatus != null) {
+        await Api.updateStatus(storeId, s.orderId, 'shipped', orderStatus);
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تم تعليم الشحنة كمُسلَّمة')));
+          .showSnackBar(const SnackBar(content: Text('تم تحديث حالة الشحنة')));
       _reload();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('تعذر تحديث الشحنة')));
     }
+  }
+
+  Future<void> _deleteShipment(Shipment s) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: BrandColors.surfaceLowest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'حذف الشحنة',
+          style: alex(size: 17, weight: FontWeight.w700),
+        ),
+        content: Text(
+          'حذف الشحنة ${s.trackingNumber ?? ''} نهائياً؟',
+          style: plex(size: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(
+              'إلغاء',
+              style: plex(size: 14, color: BrandColors.onSurfaceVariant),
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: BrandColors.error),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await Api.deleteShipment(widget.controller.store!.id, s.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('تم حذف الشحنة')));
+      _reload();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('تعذر حذف الشحنة')));
+    }
+  }
+
+  Future<void> _newShipment(_DeliveryData data) async {
+    final confirmed = data.ordersById.values
+        .where((o) => o.status == 'confirmed')
+        .toList();
+    if (confirmed.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لا توجد طلبات مؤكدة جاهزة للشحن')),
+      );
+      return;
+    }
+    final picked = await showModalBottomSheet<Order>(
+      context: context,
+      backgroundColor: BrandColors.surfaceLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'اختر طلباً مؤكداً للإرسال',
+                  style: alex(
+                    size: 16,
+                    weight: FontWeight.w700,
+                    color: BrandColors.onSurface,
+                  ),
+                ),
+              ),
+            ),
+            for (final o in confirmed.take(20))
+              ListTile(
+                leading: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: BrandColors.primary,
+                ),
+                title: Text(
+                  '${orderNumber(o.number)} · ${o.customerName ?? ''}',
+                  style: plex(size: 14, weight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  formatDA(o.total),
+                  style: mono(size: 12, color: BrandColors.onSurfaceVariant),
+                ),
+                onTap: () => Navigator.of(ctx).pop(o),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final sent = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SendToDeliveryScreen(
+          order: picked,
+          storeId: widget.controller.store!.id,
+        ),
+      ),
+    );
+    if (sent == true) _reload();
+  }
+
+  Future<void> _exportCsv(_DeliveryData data) async {
+    if (data.shipments.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('لا شحنات للتصدير')));
+      return;
+    }
+    String clean(Object? v) => '${v ?? ''}'.replaceAll(',', ' ');
+    final buf = StringBuffer(
+      'رقم التتبع,العميل,شركة الشحن,الحالة,المبلغ COD,الطلب\n',
+    );
+    for (final s in data.shipments) {
+      final o = data.ordersById[s.orderId];
+      buf.writeln(
+        [
+          clean(s.trackingNumber),
+          clean(o?.customerName),
+          clean(s.carrier),
+          clean(_shipmentStatusLabel(s)),
+          clean(s.codAmount.toStringAsFixed(0)),
+          clean(orderNumber(o?.number)),
+        ].join(','),
+      );
+    }
+    await Clipboard.setData(ClipboardData(text: buf.toString()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('تم نسخ CSV (${data.shipments.length} شحنة) إلى الحافظة'),
+      ),
+    );
   }
 
   @override
@@ -70,23 +336,73 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
             color: BrandColors.surfaceLowest,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('التوصيل',
-                    style: alex(size: 24, weight: FontWeight.w700, color: BrandColors.onSurface)),
-                InkWell(
-                  onTap: _reload,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: BrandColors.surfaceLow,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.refresh, size: 18, color: BrandColors.onSurface),
+                Text(
+                  'التتبع والشحنات',
+                  style: alex(
+                    size: 22,
+                    weight: FontWeight.w700,
+                    color: BrandColors.onSurface,
                   ),
+                ),
+                const Spacer(),
+                FutureBuilder<_DeliveryData>(
+                  future: _future,
+                  builder: (context, snapshot) {
+                    final data = snapshot.data;
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: data == null
+                              ? null
+                              : () => _newShipment(data),
+                          icon: const Icon(Icons.add, size: 17),
+                          label: const Text('شحنة جديدة'),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            textStyle: alex(size: 13, weight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        InkWell(
+                          onTap: data == null ? null : () => _exportCsv(data),
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: BrandColors.surfaceLow,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.download, size: 16),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'CSV',
+                                  style: alex(
+                                    size: 12,
+                                    weight: FontWeight.w700,
+                                    color: BrandColors.onSurface,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -99,17 +415,22 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                   return const LoadingBlock();
                 }
                 if (snapshot.hasError) {
-                  return ErrorState(error: snapshot.error ?? '', onRetry: _reload);
+                  return ErrorState(
+                    error: snapshot.error ?? '',
+                    onRetry: _reload,
+                  );
                 }
                 final data = snapshot.data;
                 if (data == null) return const SizedBox.shrink();
 
-                final visible = data.shipments.where((s) {
-                  if (_filter == 'active') return s.active;
-                  if (_filter == 'delivered') return s.status == 'delivered';
-                  if (_filter == 'returned') return s.status == 'returned';
-                  return true;
-                }).toList();
+                final totalCod = data.shipments.fold<double>(
+                  0,
+                  (s, sh) => s + sh.codAmount,
+                );
+                final collected = data.shipments
+                    .where((s) => s.collected)
+                    .fold<double>(0, (s, sh) => s + sh.codAmount);
+                final visible = data.shipments.where(_matches).toList();
 
                 return RefreshIndicator(
                   color: BrandColors.primary,
@@ -118,78 +439,73 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                     children: [
-                      // Collection summary
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: BrandColors.primary,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _summaryCard(
+                              label: 'مبلغ COD الإجمالي',
+                              value: formatDA(totalCod),
+                              background: BrandColors.surfaceLowest,
+                              valueColor: BrandColors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _summaryCard(
+                              label: 'المبلغ المحصل',
+                              value: formatDA(collected),
+                              background: BrandColors.primaryContainer,
+                              valueColor: BrandColors.onPrimaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        height: 34,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('قيد التحصيل',
-                                      style: plex(size: 12, color: const Color(0xE6FFFFFF))),
-                                  const SizedBox(height: 4),
-                                  Text(formatDA(data.uncollected.$1),
-                                      style: mono(size: 20, weight: FontWeight.w700,
-                                          color: BrandColors.onPrimary)),
-                                ],
+                            for (final (label, key) in _filters) ...[
+                              _Pill(
+                                label: label,
+                                selected: _filter == key,
+                                onTap: () => setState(() => _filter = key),
                               ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: const Color(0x33FFFFFF),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text('${data.uncollected.$2} ناقلات',
-                                  style: plex(size: 12, weight: FontWeight.w700,
-                                      color: BrandColors.onPrimary)),
-                            ),
+                              const SizedBox(width: 8),
+                            ],
                           ],
                         ),
                       ),
                       const SizedBox(height: 14),
-
-                      // Filters
-                      Row(
-                        children: [
-                          _Pill(label: 'نشطة (${data.shipments.where((s) => s.active).length})',
-                              selected: _filter == 'active',
-                              onTap: () => _setFilter('active')),
-                          const SizedBox(width: 8),
-                          _Pill(label: 'مُسلَّمة (${data.shipments.where((s) => s.status == 'delivered').length})',
-                              selected: _filter == 'delivered',
-                              onTap: () => _setFilter('delivered')),
-                          const SizedBox(width: 8),
-                          _Pill(label: 'مرتجعة (${data.shipments.where((s) => s.status == 'returned').length})',
-                              selected: _filter == 'returned',
-                              onTap: () => _setFilter('returned')),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
                       if (visible.isEmpty)
-                        const EmptyState(
+                        EmptyState(
                           icon: Icons.local_shipping_outlined,
                           title: 'لا شحنات في هذه الحالة',
                           subtitle: 'ستظهر الشحنات هنا بعد إرسال الطلبات للشحن',
+                          actionLabel: 'شحنة جديدة',
+                          onAction: () => _newShipment(data),
                         )
                       else
-                        for (final s in visible) ...[
-                          _ShipmentCard(
-                            shipment: s,
-                            onDelivered: () => _markDelivered(s),
+                        for (var i = 0; i < visible.length; i++) ...[
+                          FadeSlideIn(
+                            index: i,
+                            child: _ShipmentCard(
+                              shipment: visible[i],
+                              order: data.ordersById[visible[i].orderId],
+                              stalledDays: _stalledDays(visible[i]),
+                              onBordereau: () => _bordereau(visible[i], data),
+                              onUpdateStatus: () => _updateStatus(visible[i]),
+                              onDelete: () => _deleteShipment(visible[i]),
+                              onOpenOrder: () => _openOrder(visible[i], data),
+                            ),
                           ),
                           const SizedBox(height: 10),
                         ],
-
                       const SizedBox(height: 10),
-                      SectionTitle(title: 'التحصيلات الأخيرة (${data.payouts.length})'),
+                      SectionTitle(
+                        title: 'التحصيلات الأخيرة (${data.payouts.length})',
+                      ),
                       const SizedBox(height: 8),
                       if (data.payouts.isEmpty)
                         const CardShell(
@@ -204,7 +520,9 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                           decoration: BoxDecoration(
                             color: BrandColors.surfaceLowest,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: BrandColors.outlineVariant),
+                            border: Border.all(
+                              color: BrandColors.outlineVariant,
+                            ),
                           ),
                           child: Column(
                             children: [
@@ -226,138 +544,321 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
     );
   }
 
-  void _setFilter(String f) {
-    if (_filter == f) return;
-    setState(() => _filter = f);
+  Future<void> _openOrder(Shipment s, _DeliveryData data) async {
+    final order = data.ordersById[s.orderId];
+    if (order == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => OrderDetailsScreen(
+          order: order,
+          storeId: widget.controller.store!.id,
+        ),
+      ),
+    );
+    _reload();
   }
-}
 
-class _DeliveryData {
-  final List<Shipment> shipments;
-  final List<Payout> payouts;
-  final (double, int) uncollected;
-  const _DeliveryData({
-    required this.shipments,
-    required this.payouts,
-    required this.uncollected,
-  });
+  void _bordereau(Shipment s, _DeliveryData data) {
+    final order = data.ordersById[s.orderId];
+    showBordereau(
+      context,
+      carrierName: s.carrier,
+      trackingNumber: s.trackingNumber ?? '—',
+      customerName: order?.customerName ?? '',
+      phone: order?.phone ?? '',
+      addressLine: order == null
+          ? ''
+          : [
+              wilayaLabel(order.wilaya),
+              order.commune ?? '',
+              order.address ?? '',
+            ].where((e) => e.trim().isNotEmpty).join(' · '),
+      codAmount: s.codAmount,
+      orderLabel: orderNumber(order?.number),
+    );
+  }
+
+  Widget _summaryCard({
+    required String label,
+    required String value,
+    required Color background,
+    required Color valueColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BrandColors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: plex(size: 12, color: BrandColors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: mono(size: 19, weight: FontWeight.w800, color: valueColor),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Pill extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _Pill({required this.label, required this.selected, required this.onTap});
+  const _Pill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
           color: selected ? BrandColors.primary : BrandColors.surfaceLow,
           borderRadius: BorderRadius.circular(999),
         ),
-        child: Text(label,
-            style: plex(size: 12, weight: FontWeight.w700,
-                color: selected ? BrandColors.onPrimary : BrandColors.onSurfaceVariant)),
+        child: Text(
+          label,
+          style: plex(
+            size: 12,
+            weight: FontWeight.w700,
+            color: selected
+                ? BrandColors.onPrimary
+                : BrandColors.onSurfaceVariant,
+          ),
+        ),
       ),
     );
   }
 }
 
-String _shipmentStatusLabel(String status) {
-  switch (status) {
-    case 'delivered':
-      return 'مُسلَّمة';
-    case 'returned':
-      return 'مرتجعة';
-    case 'shipped':
-      return 'في الطريق';
-    default:
-      return 'جاهزة للشحن';
+(String, Color, Color) _shipmentPill(Shipment s, int stalledDays) {
+  if (stalledDays > 0) {
+    return (
+      'عالق ($stalledDays أيام)',
+      BrandColors.errorContainer,
+      BrandColors.onErrorContainer,
+    );
   }
+  return switch (s.status) {
+    'delivered' => (
+      'تم التسليم',
+      BrandColors.primaryContainer,
+      BrandColors.onPrimaryContainer,
+    ),
+    'returned' => (
+      'مرتجع',
+      BrandColors.errorContainer,
+      BrandColors.onErrorContainer,
+    ),
+    'canceled' => (
+      'ملغى',
+      BrandColors.surfaceContainer,
+      BrandColors.onSurfaceVariant,
+    ),
+    'shipped' => (
+      'قيد الشحن',
+      BrandColors.accentContainer,
+      BrandColors.onAccentContainer,
+    ),
+    'in_transit' || 'out_for_delivery' || 'transit' => (
+      'قيد التوصيل',
+      BrandColors.primaryContainer,
+      BrandColors.onPrimaryContainer,
+    ),
+    _ => ('معلق', BrandColors.warningContainer, BrandColors.onWarningContainer),
+  };
 }
+
+String _shipmentStatusLabel(Shipment s) => _shipmentPill(s, 0).$1;
 
 class _ShipmentCard extends StatelessWidget {
   final Shipment shipment;
-  final VoidCallback onDelivered;
-  const _ShipmentCard({required this.shipment, required this.onDelivered});
+  final Order? order;
+  final int stalledDays;
+  final VoidCallback onBordereau;
+  final VoidCallback onUpdateStatus;
+  final VoidCallback onDelete;
+  final VoidCallback onOpenOrder;
+
+  const _ShipmentCard({
+    required this.shipment,
+    required this.order,
+    required this.stalledDays,
+    required this.onBordereau,
+    required this.onUpdateStatus,
+    required this.onDelete,
+    required this.onOpenOrder,
+  });
 
   @override
   Widget build(BuildContext context) {
     final s = shipment;
+    final stalled = stalledDays > 0;
+    final (pillText, pillBg, pillFg) = _shipmentPill(s, stalledDays);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: BrandColors.surfaceLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: BrandColors.outlineVariant),
+        border: Border.all(
+          color: stalled ? const Color(0xFFF5C6C6) : BrandColors.outlineVariant,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: BrandColors.surfaceLow,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: BrandColors.outlineVariant),
+              CarrierLogo(carrierName: s.carrier, size: 42),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.trackingNumber ?? 'بدون رقم تتبع',
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.start,
+                      style: mono(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: BrandColors.onSurface,
+                      ),
+                    ),
+                    Text(
+                      [
+                        order?.customerName ?? '',
+                        wilayaLabel(order?.wilaya),
+                      ].where((e) => e.trim().isNotEmpty).join(' · '),
+                      style: plex(
+                        size: 12,
+                        color: BrandColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(s.carrier,
-                    style: alex(size: 12, weight: FontWeight.w700, color: BrandColors.onSurface)),
               ),
-              const SizedBox(width: 8),
-              StatusBadge(status: s.status == 'shipped' ? 'shipped' : s.status),
-              const Spacer(),
-              Text(_shipmentStatusLabel(s.status),
-                  style: plex(size: 12, color: BrandColors.onSurfaceVariant)),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  pillText,
+                  style: plex(size: 11, weight: FontWeight.w700, color: pillFg),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: BrandColors.surfaceLow,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  'مبلغ COD: ${formatDA(s.codAmount)}',
+                  style: mono(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: BrandColors.onSurface,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'الطلب ${orderNumber(order?.number)}',
+                  style: mono(size: 12, color: BrandColors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('المبلغ COD',
-                      style: plex(size: 11, color: BrandColors.onSurfaceVariant)),
-                  const SizedBox(height: 2),
-                  Text(formatDA(s.codAmount),
-                      style: mono(size: 15, weight: FontWeight.w700, color: BrandColors.primary)),
-                ],
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onBordereau,
+                  icon: const Icon(Icons.print_outlined, size: 16),
+                  label: const Text('بوليصة الشحن'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    textStyle: alex(size: 13, weight: FontWeight.w700),
+                  ),
+                ),
               ),
-              if ((s.trackingNumber ?? '').isNotEmpty)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('رقم التتبع',
-                        style: plex(size: 11, color: BrandColors.onSurfaceVariant)),
-                    const SizedBox(height: 2),
-                    Text(s.trackingNumber!,
-                        textDirection: TextDirection.ltr,
-                        style: mono(size: 13, weight: FontWeight.w700, color: BrandColors.onSurface)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onUpdateStatus,
+                  icon: const Icon(Icons.sync, size: 16),
+                  label: const Text('تحديث الحالة'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    textStyle: alex(size: 13, weight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              if (stalled)
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  color: BrandColors.error,
+                  tooltip: 'حذف الشحنة',
+                )
+              else
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_horiz, size: 20),
+                  color: BrandColors.surfaceLowest,
+                  onSelected: (v) {
+                    if (v == 'order') onOpenOrder();
+                    if (v == 'delete') onDelete();
+                  },
+                  itemBuilder: (context) => [
+                    if (order != null)
+                      const PopupMenuItem(
+                        value: 'order',
+                        child: Text('عرض الطلب'),
+                      ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Text(
+                        'حذف الشحنة',
+                        style: TextStyle(color: BrandColors.error),
+                      ),
+                    ),
                   ],
                 ),
             ],
           ),
-          if (s.status == 'shipped') ...[
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: onDelivered,
-              icon: const Icon(Icons.home_outlined, size: 16),
-              label: const Text('تم التوصيل'),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                backgroundColor: BrandColors.primary,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -374,31 +875,36 @@ class _PayoutTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: BrandColors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.payments_outlined, size: 18, color: BrandColors.onPrimaryContainer),
-          ),
+          CarrierLogo(carrierName: payout.carrier, size: 36),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(payout.carrier,
-                    style: alex(size: 13, weight: FontWeight.w700, color: BrandColors.onSurface)),
+                Text(
+                  payout.carrier,
+                  style: alex(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: BrandColors.onSurface,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(shortDate(payout.paidAt),
-                    style: plex(size: 12, color: BrandColors.onSurfaceVariant)),
+                Text(
+                  shortDate(payout.paidAt),
+                  style: plex(size: 12, color: BrandColors.onSurfaceVariant),
+                ),
               ],
             ),
           ),
-          Text(formatDA(payout.amount),
-              style: mono(size: 14, weight: FontWeight.w700, color: BrandColors.primary)),
+          Text(
+            formatDA(payout.amount),
+            style: mono(
+              size: 14,
+              weight: FontWeight.w700,
+              color: BrandColors.primary,
+            ),
+          ),
         ],
       ),
     );

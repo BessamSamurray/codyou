@@ -16,26 +16,33 @@ class Store {
   });
 
   factory Store.fromJson(Map<String, dynamic> j) => Store(
-        id: j['id'] as String,
-        name: (j['name'] as String?) ?? 'متجر',
-        wilaya: j['wilaya'] as String?,
-        phone: j['phone'] as String?,
-        onboardingCompleted: (j['onboarding_completed'] as bool?) ?? false,
-      );
+    id: j['id'] as String,
+    name: (j['name'] as String?) ?? 'متجر',
+    wilaya: j['wilaya'] as String?,
+    phone: j['phone'] as String?,
+    onboardingCompleted: (j['onboarding_completed'] as bool?) ?? false,
+  );
 }
 
 class OrderItem {
   final String name;
   final int quantity;
   final double price;
+  final String? productId;
 
-  const OrderItem({required this.name, required this.quantity, required this.price});
+  const OrderItem({
+    required this.name,
+    required this.quantity,
+    required this.price,
+    this.productId,
+  });
 
   factory OrderItem.fromJson(Map<String, dynamic> j) => OrderItem(
-        name: (j['name'] as String?) ?? '',
-        quantity: (j['quantity'] as num?)?.toInt() ?? 1,
-        price: ((j['price'] as num?) ?? 0).toDouble(),
-      );
+    name: (j['name'] as String?) ?? '',
+    quantity: (j['quantity'] as num?)?.toInt() ?? 1,
+    price: ((j['price'] as num?) ?? 0).toDouble(),
+    productId: j['product_id'] as String?,
+  );
 }
 
 class Order {
@@ -54,6 +61,8 @@ class Order {
   final String? carrier;
   final String? notes;
   final String? trackingNumber;
+  final String? source;
+  final bool returnRestock;
   final String createdAt;
   final List<OrderItem> items;
 
@@ -73,6 +82,8 @@ class Order {
     this.carrier,
     this.notes,
     this.trackingNumber,
+    this.source,
+    this.returnRestock = false,
     this.createdAt = '',
     this.items = const [],
   });
@@ -95,9 +106,13 @@ class Order {
       carrier: j['carrier'] as String?,
       notes: j['notes'] as String?,
       trackingNumber: j['tracking_number'] as String?,
+      source: j['source'] as String?,
+      returnRestock: (j['return_restock'] as bool?) ?? false,
       createdAt: (j['created_at'] as String?) ?? '',
       items: rawItems is List
-          ? rawItems.map((e) => OrderItem.fromJson(e as Map<String, dynamic>)).toList()
+          ? rawItems
+                .map((e) => OrderItem.fromJson(e as Map<String, dynamic>))
+                .toList()
           : const [],
     );
   }
@@ -144,16 +159,16 @@ class Shipment {
   });
 
   factory Shipment.fromJson(Map<String, dynamic> j) => Shipment(
-        id: j['id'] as String,
-        orderId: (j['order_id'] as String?) ?? '',
-        carrier: (j['carrier'] as String?) ?? '—',
-        carrierKey: j['carrier_key'] as String?,
-        codAmount: ((j['cod_amount'] as num?) ?? 0).toDouble(),
-        collected: (j['collected'] as bool?) ?? false,
-        status: (j['status'] as String?) ?? 'pending',
-        trackingNumber: j['tracking_number'] as String?,
-        createdAt: (j['created_at'] as String?) ?? '',
-      );
+    id: j['id'] as String,
+    orderId: (j['order_id'] as String?) ?? '',
+    carrier: (j['carrier'] as String?) ?? '—',
+    carrierKey: j['carrier_key'] as String?,
+    codAmount: ((j['cod_amount'] as num?) ?? 0).toDouble(),
+    collected: (j['collected'] as bool?) ?? false,
+    status: (j['status'] as String?) ?? 'pending',
+    trackingNumber: j['tracking_number'] as String?,
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
 
   bool get active => !['delivered', 'returned', 'canceled'].contains(status);
 }
@@ -174,12 +189,12 @@ class Payout {
   });
 
   factory Payout.fromJson(Map<String, dynamic> j) => Payout(
-        id: j['id'] as String,
-        amount: ((j['amount'] as num?) ?? 0).toDouble(),
-        carrier: (j['carrier'] as String?) ?? '—',
-        paidAt: (j['paid_at'] as String?) ?? '',
-        note: j['note'] as String?,
-      );
+    id: j['id'] as String,
+    amount: ((j['amount'] as num?) ?? 0).toDouble(),
+    carrier: (j['carrier'] as String?) ?? '—',
+    paidAt: (j['paid_at'] as String?) ?? '',
+    note: j['note'] as String?,
+  );
 }
 
 class Product {
@@ -204,15 +219,15 @@ class Product {
   });
 
   factory Product.fromJson(Map<String, dynamic> j) => Product(
-        id: j['id'] as String,
-        name: (j['name'] as String?) ?? '',
-        sku: j['sku'] as String?,
-        price: ((j['price'] as num?) ?? 0).toDouble(),
-        cost: ((j['cost'] as num?) ?? 0).toDouble(),
-        stock: ((j['stock'] as num?) ?? 0).toInt(),
-        lowStockThreshold: ((j['low_stock_threshold'] as num?) ?? 0).toInt(),
-        category: j['category'] as String?,
-      );
+    id: j['id'] as String,
+    name: (j['name'] as String?) ?? '',
+    sku: j['sku'] as String?,
+    price: ((j['price'] as num?) ?? 0).toDouble(),
+    cost: ((j['cost'] as num?) ?? 0).toDouble(),
+    stock: ((j['stock'] as num?) ?? 0).toInt(),
+    lowStockThreshold: ((j['low_stock_threshold'] as num?) ?? 0).toInt(),
+    category: j['category'] as String?,
+  );
 }
 
 /// Payload of `get_dashboard_stats`.
@@ -263,10 +278,71 @@ class DashboardStats {
 
   /// confirmed + shipped + delivered
   int get confirmedCount =>
-      statusCount('confirmed') + statusCount('shipped') + statusCount('delivered');
+      statusCount('confirmed') +
+      statusCount('shipped') +
+      statusCount('delivered');
 
   int get pendingCount => statusCount('new');
 
   double get confirmRate =>
       totalOrders == 0 ? 0 : (confirmedCount / totalOrders) * 100;
+}
+
+/// One row of `order_events` (timeline entries).
+class OrderEvent {
+  final String id;
+  final String orderId;
+  final String type;
+  final String? note;
+  final String? fromStatus;
+  final String? toStatus;
+  final String createdAt;
+
+  const OrderEvent({
+    required this.id,
+    required this.orderId,
+    required this.type,
+    this.note,
+    this.fromStatus,
+    this.toStatus,
+    required this.createdAt,
+  });
+
+  factory OrderEvent.fromJson(Map<String, dynamic> j) => OrderEvent(
+    id: j['id'] as String,
+    orderId: (j['order_id'] as String?) ?? '',
+    type: (j['type'] as String?) ?? '',
+    note: j['note'] as String?,
+    fromStatus: j['from_status'] as String?,
+    toStatus: j['to_status'] as String?,
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
+}
+
+/// One row of `stock_movements`.
+class StockMovement {
+  final String id;
+  final String productId;
+  final String? orderId;
+  final int change;
+  final String reason;
+  final String createdAt;
+
+  const StockMovement({
+    required this.id,
+    required this.productId,
+    this.orderId,
+    required this.change,
+    required this.reason,
+    required this.createdAt,
+  });
+
+  factory StockMovement.fromJson(Map<String, dynamic> j) => StockMovement(
+    id: j['id'] as String,
+    productId: (j['product_id'] as String?) ?? '',
+    orderId: j['order_id'] as String?,
+    change: (j['change'] as num?)?.toInt() ?? 0,
+    reason: (j['reason'] as String?) ?? '',
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
 }

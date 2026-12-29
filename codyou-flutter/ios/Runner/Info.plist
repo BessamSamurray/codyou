@@ -16,6 +16,8 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>Cod You</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>استخدم Face ID لتسجيل الدخول بسرعة إلى COD YOU</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>

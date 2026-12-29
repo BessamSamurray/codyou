@@ -58,9 +58,24 @@ const Map<String, String> kWilayas = {
   '54': 'جانت',
   '55': 'المغير',
   '56': 'المنيعة',
-  '57': 'أولاد عباس',
-  '58': 'المشترية',
+  '57': 'المغير',
+  '58': 'المنيعة',
 };
+
+/// Relative Arabic time: "منذ 12 د", "منذ ساعتين", "منذ 3 أيام".
+String timeAgoAr(String? iso) {
+  final d = DateTime.tryParse(iso ?? '');
+  if (d == null) return '';
+  final diff = DateTime.now().difference(d.toLocal());
+  if (diff.inMinutes < 1) return 'الآن';
+  if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} د';
+  if (diff.inHours == 1) return 'منذ ساعة';
+  if (diff.inHours == 2) return 'منذ ساعتين';
+  if (diff.inHours < 24) return 'منذ ${diff.inHours} س';
+  if (diff.inDays == 1) return 'منذ يوم';
+  if (diff.inDays == 2) return 'منذ يومين';
+  return 'منذ ${diff.inDays} أيام';
+}
 
 /// "148500" -> "148,500 دج"
 String formatDA(num value) {
@@ -120,7 +135,8 @@ String formatPhone(String? value) {
 }
 
 /// Phone digits only, for tel:/wa.me links.
-String phoneDigits(String? value) => (value ?? '').replaceAll(RegExp(r'[^\d]'), '');
+String phoneDigits(String? value) =>
+    (value ?? '').replaceAll(RegExp(r'[^\d]'), '');
 
 /// "2026-12-21T09:41:00Z" -> "21 déc." style short Arabic date.
 String shortDate(String? iso) {

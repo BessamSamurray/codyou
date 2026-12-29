@@ -2,10 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/formatters.dart';
 import '../core/theme.dart';
-import '../models/models.dart';
 import '../services/api.dart';
 import '../widgets/common.dart';
 import 'app_shell.dart';
+import 'confirmation_screen.dart';
+import 'delivery_screen.dart';
+import 'new_order_screen.dart';
+import 'notifications_screen.dart';
+import 'orders_screen.dart';
+import 'stock_screen.dart';
+import 'system_states_screen.dart';
 
 /// "المزيد" — settlements, products, carriers and account actions.
 class MoreScreen extends StatefulWidget {
@@ -40,8 +46,14 @@ class _MoreScreenState extends State<MoreScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
-          Text('المزيد',
-              style: alex(size: 24, weight: FontWeight.w700, color: BrandColors.onSurface)),
+          Text(
+            'المزيد',
+            style: alex(
+              size: 24,
+              weight: FontWeight.w700,
+              color: BrandColors.onSurface,
+            ),
+          ),
           const SizedBox(height: 14),
 
           // Account card
@@ -60,19 +72,35 @@ class _MoreScreenState extends State<MoreScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_name.isEmpty ? 'تاجر COD YOU' : _name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: alex(size: 16, weight: FontWeight.w700, color: BrandColors.onSurface)),
+                      Text(
+                        _name.isEmpty ? 'تاجر COD YOU' : _name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: alex(
+                          size: 16,
+                          weight: FontWeight.w700,
+                          color: BrandColors.onSurface,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(store.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: plex(size: 13, color: BrandColors.onSurfaceVariant)),
+                      Text(
+                        store.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: plex(
+                          size: 13,
+                          color: BrandColors.onSurfaceVariant,
+                        ),
+                      ),
                       if ((store.wilaya ?? '').isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(wilayaLabel(store.wilaya),
-                            style: plex(size: 12, color: BrandColors.onSurfaceVariant)),
+                        Text(
+                          wilayaLabel(store.wilaya),
+                          style: plex(
+                            size: 12,
+                            color: BrandColors.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -109,6 +137,75 @@ class _MoreScreenState extends State<MoreScreen> {
           ),
           const SizedBox(height: 16),
 
+          SectionTitle(title: 'أدوات'),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: BrandColors.surfaceLowest,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: BrandColors.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                _MenuTile(
+                  icon: Icons.support_agent_outlined,
+                  title: 'التأكيد الهاتفي',
+                  subtitle: 'قائمة مكالمات التأكيد والواتساب الجماعي',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          ConfirmationScreen(controller: widget.controller),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                _MenuTile(
+                  icon: Icons.inventory_2_outlined,
+                  title: 'المخزون',
+                  subtitle: 'الكميات والحركات والتعديلات',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          StockScreen(controller: widget.controller),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                _MenuTile(
+                  icon: Icons.notifications_none,
+                  title: 'الإشعارات',
+                  subtitle: 'طلبات جديدة وشحنات عالقة وتنبيهات المخزون',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          NotificationsScreen(controller: widget.controller),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                _MenuTile(
+                  icon: Icons.layers_outlined,
+                  title: 'حالات النظام',
+                  subtitle: 'الحالات الفارغة والتحميل والخطأ',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SystemStatesScreen(
+                        onAddOrder: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => NewOrderScreen(
+                              storeId: widget.controller.store!.id,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           SectionTitle(title: 'إدارة المتجر'),
           const SizedBox(height: 8),
           Container(
@@ -123,14 +220,24 @@ class _MoreScreenState extends State<MoreScreen> {
                   icon: Icons.receipt_long_outlined,
                   title: 'الطلبات',
                   subtitle: 'عرض وإدارة جميع الطلبات',
-                  onTap: () => _toast('انتقل إلى تبويب الطلبات'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          OrdersScreen(controller: widget.controller),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 _MenuTile(
                   icon: Icons.inventory_2_outlined,
                   title: 'المنتجات والمخزون',
                   subtitle: 'متابعة المخزون والأسعار',
-                  onTap: () => _showProducts(),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          StockScreen(controller: widget.controller),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 _MenuTile(
@@ -144,7 +251,12 @@ class _MoreScreenState extends State<MoreScreen> {
                   icon: Icons.account_balance_wallet_outlined,
                   title: 'التحصيلات',
                   subtitle: 'دفعات الناقلات الأخيرة',
-                  onTap: () => _toast('ستظهر التحصيلات في تبويب التوصيل'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          DeliveryScreen(controller: widget.controller),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 _MenuTile(
@@ -187,8 +299,10 @@ class _MoreScreenState extends State<MoreScreen> {
           ),
           const SizedBox(height: 18),
           Center(
-            child: Text('COD YOU · إصدار 1.0.0',
-                style: plex(size: 12, color: BrandColors.onSurfaceVariant)),
+            child: Text(
+              'COD YOU · إصدار 1.0.0',
+              style: plex(size: 12, color: BrandColors.onSurfaceVariant),
+            ),
           ),
         ],
       ),
@@ -196,7 +310,8 @@ class _MoreScreenState extends State<MoreScreen> {
   }
 
   void _toast(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _signOut() async {
@@ -205,12 +320,18 @@ class _MoreScreenState extends State<MoreScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: BrandColors.surfaceLowest,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('تسجيل الخروج', style: alex(size: 18, weight: FontWeight.w700)),
+        title: Text(
+          'تسجيل الخروج',
+          style: alex(size: 18, weight: FontWeight.w700),
+        ),
         content: Text('هل تريد إنهاء الجلسة الحالية؟', style: plex(size: 14)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('إلغاء', style: plex(size: 14, color: BrandColors.onSurfaceVariant)),
+            child: Text(
+              'إلغاء',
+              style: plex(size: 14, color: BrandColors.onSurfaceVariant),
+            ),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -237,102 +358,31 @@ class _MoreScreenState extends State<MoreScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('بيانات المتجر',
-                style: alex(size: 18, weight: FontWeight.w700, color: BrandColors.onSurface)),
+            Text(
+              'بيانات المتجر',
+              style: alex(
+                size: 18,
+                weight: FontWeight.w700,
+                color: BrandColors.onSurface,
+              ),
+            ),
             const SizedBox(height: 14),
             _InfoRow(label: 'الاسم', value: store.name),
-            _InfoRow(label: 'الولاية', value: wilayaLabel(store.wilaya).isEmpty ? '—' : wilayaLabel(store.wilaya)),
-            _InfoRow(label: 'الهاتف', value: formatPhone(store.phone).isEmpty ? '—' : formatPhone(store.phone)),
+            _InfoRow(
+              label: 'الولاية',
+              value: wilayaLabel(store.wilaya).isEmpty
+                  ? '—'
+                  : wilayaLabel(store.wilaya),
+            ),
+            _InfoRow(
+              label: 'الهاتف',
+              value: formatPhone(store.phone).isEmpty
+                  ? '—'
+                  : formatPhone(store.phone),
+            ),
             _InfoRow(label: 'البريد الإلكتروني', value: Api.user?.email ?? '—'),
             const SizedBox(height: 8),
           ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showProducts() async {
-    final storeId = widget.controller.store!.id;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: BrandColors.surfaceLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        builder: (ctx, scrollController) => FutureBuilder<List<Product>>(
-          future: Api.fetchProducts(storeId),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Padding(padding: EdgeInsets.all(32), child: LoadingBlock());
-            }
-            final products = snapshot.data ?? const <Product>[];
-            return ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.all(20),
-              children: [
-                Text('المنتجات (${products.length})',
-                    style: alex(size: 18, weight: FontWeight.w700, color: BrandColors.onSurface)),
-                const SizedBox(height: 12),
-                if (products.isEmpty)
-                  const EmptyState(
-                    icon: Icons.inventory_2_outlined,
-                    title: 'لا منتجات بعد',
-                    subtitle: 'أضف منتجاتك من الويب لمتابعة المخزون',
-                  )
-                else
-                  for (final p in products) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: BrandColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: BrandColors.outlineVariant),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(p.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: alex(size: 14, weight: FontWeight.w700,
-                                        color: BrandColors.onSurface)),
-                                const SizedBox(height: 2),
-                                Text(
-                                  p.stock <= 0
-                                      ? 'نفد المخزون'
-                                      : p.stock <= p.lowStockThreshold
-                                          ? 'مخزون منخفض: ${p.stock}'
-                                          : 'المخزون: ${p.stock}',
-                                  style: plex(
-                                    size: 12,
-                                    color: p.stock <= 0
-                                        ? BrandColors.error
-                                        : p.stock <= p.lowStockThreshold
-                                            ? BrandColors.warning
-                                            : BrandColors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(formatDA(p.price),
-                              style: mono(size: 14, weight: FontWeight.w700,
-                                  color: BrandColors.primary)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-              ],
-            );
-          },
         ),
       ),
     );
@@ -354,11 +404,19 @@ class _MoreScreenState extends State<MoreScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('شركات الشحن',
-                style: alex(size: 18, weight: FontWeight.w700, color: BrandColors.onSurface)),
+            Text(
+              'شركات الشحن',
+              style: alex(
+                size: 18,
+                weight: FontWeight.w700,
+                color: BrandColors.onSurface,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text('الناقلات المتصلة بمتجرك',
-                style: plex(size: 13, color: BrandColors.onSurfaceVariant)),
+            Text(
+              'الناقلات المتصلة بمتجرك',
+              style: plex(size: 13, color: BrandColors.onSurfaceVariant),
+            ),
             const SizedBox(height: 14),
             if (connected.isEmpty)
               const EmptyState(
@@ -373,14 +431,22 @@ class _MoreScreenState extends State<MoreScreen> {
                 children: [
                   for (final c in connected)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: BrandColors.primaryContainer,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(c,
-                          style: alex(size: 13, weight: FontWeight.w700,
-                              color: BrandColors.onPrimaryContainer)),
+                      child: Text(
+                        c,
+                        style: alex(
+                          size: 13,
+                          weight: FontWeight.w700,
+                          color: BrandColors.onPrimaryContainer,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -412,15 +478,23 @@ class _StatTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: alex(size: 16, weight: FontWeight.w800, color: BrandColors.primary)),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: alex(
+              size: 16,
+              weight: FontWeight.w800,
+              color: BrandColors.primary,
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: plex(size: 11, color: BrandColors.onSurfaceVariant)),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: plex(size: 11, color: BrandColors.onSurfaceVariant),
+          ),
         ],
       ),
     );
@@ -456,31 +530,49 @@ class _MenuTile extends StatelessWidget {
               height: 38,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: danger ? BrandColors.errorContainer : BrandColors.surfaceLow,
+                color: danger
+                    ? BrandColors.errorContainer
+                    : BrandColors.surfaceLow,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon,
-                  size: 19,
-                  color: danger ? BrandColors.onErrorContainer : BrandColors.primary),
+              child: Icon(
+                icon,
+                size: 19,
+                color: danger
+                    ? BrandColors.onErrorContainer
+                    : BrandColors.primary,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: alex(size: 14, weight: FontWeight.w700, color: color)),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: alex(
+                      size: 14,
+                      weight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: plex(size: 12, color: BrandColors.onSurfaceVariant)),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: plex(size: 12, color: BrandColors.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_left, size: 20, color: BrandColors.onSurfaceVariant),
+            Icon(
+              Icons.chevron_left,
+              size: 20,
+              color: BrandColors.onSurfaceVariant,
+            ),
           ],
         ),
       ),
@@ -500,13 +592,24 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: plex(size: 13, color: BrandColors.onSurfaceVariant)),
+          Text(
+            label,
+            style: plex(size: 13, color: BrandColors.onSurfaceVariant),
+          ),
           Flexible(
-            child: Text(value,
-                textDirection: value.contains(RegExp(r'[A-Za-z0-9@.]')) && !value.contains(RegExp(r'[\u0600-\u06FF]'))
-                    ? TextDirection.ltr
-                    : TextDirection.rtl,
-                style: alex(size: 13, weight: FontWeight.w700, color: BrandColors.onSurface)),
+            child: Text(
+              value,
+              textDirection:
+                  value.contains(RegExp(r'[A-Za-z0-9@.]')) &&
+                      !value.contains(RegExp(r'[\u0600-\u06FF]'))
+                  ? TextDirection.ltr
+                  : TextDirection.rtl,
+              style: alex(
+                size: 13,
+                weight: FontWeight.w700,
+                color: BrandColors.onSurface,
+              ),
+            ),
           ),
         ],
       ),

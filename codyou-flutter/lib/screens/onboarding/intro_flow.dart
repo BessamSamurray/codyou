@@ -64,12 +64,16 @@ const _carriers = <String>[
   'assets/onboarding/carrier_guepex.png',
 ];
 
+/// Per-slide artwork motion from the design CSS keyframes.
+enum _SlideMotion { mascot, scooter, celebrate }
+
 class _IntroSlide {
   final String illustration;
   final String title;
   final String body;
   final String cta;
   final Widget card;
+  final _SlideMotion motion;
   final List<Widget> decorations;
 
   const _IntroSlide({
@@ -78,6 +82,7 @@ class _IntroSlide {
     required this.body,
     required this.cta,
     required this.card,
+    required this.motion,
     this.decorations = const <Widget>[],
   });
 }
@@ -86,30 +91,47 @@ const _slides = <_IntroSlide>[
   _IntroSlide(
     illustration: 'assets/onboarding/intro_confirm.png',
     title: 'Confirm orders in one tap',
-    body:
-        'AI call scripts and instant WhatsApp checks filter fake orders before you ship.',
+    body: 'AI call scripts and instant WhatsApp checks filter fake orders before you ship.',
     cta: 'Continue',
     card: _ConfirmCard(),
+    motion: _SlideMotion.mascot,
     decorations: <Widget>[
-      Positioned.fill(child: Center(child: _Ring(size: 224, color: Color(0x332C6E49)))),
-      Positioned.fill(child: Center(child: _Ring(size: 224, color: Color(0x4052B788)))),
+      Positioned.fill(
+        child: Center(child: _RadarRing(color: Color(0x332C6E49))),
+      ),
+      Positioned.fill(
+        child: Center(
+          child: _RadarRing(color: Color(0x4052B788), delayMs: 1400),
+        ),
+      ),
       Positioned(
         left: 0,
         top: 24,
-        child: _Badge(
-          icon: Icons.verified,
-          background: BrandColors.surfaceLowest,
-          foreground: BrandColors.primary,
-          bordered: true,
+        child: _FloatBadge(
+          dx: -5,
+          dy: -9,
+          durationMs: 3400,
+          child: _Badge(
+            icon: Icons.verified,
+            background: BrandColors.surfaceLowest,
+            foreground: BrandColors.primary,
+            bordered: true,
+          ),
         ),
       ),
       Positioned(
         right: 0,
         bottom: 32,
-        child: _Badge(
-          icon: Icons.call,
-          background: BrandColors.primary,
-          foreground: BrandColors.onPrimary,
+        child: _FloatBadge(
+          dx: 6,
+          dy: -7,
+          durationMs: 3900,
+          delayMs: 600,
+          child: _Badge(
+            icon: Icons.call,
+            background: BrandColors.primary,
+            foreground: BrandColors.onPrimary,
+          ),
         ),
       ),
     ],
@@ -117,31 +139,68 @@ const _slides = <_IntroSlide>[
   _IntroSlide(
     illustration: 'assets/onboarding/intro_deliver.png',
     title: 'Ship to all 58 wilayas',
-    body:
-        'Dispatch parcels to 8 Algerian carriers in bulk and track every delivery live.',
+    body: 'Dispatch parcels to 8 Algerian carriers in bulk and track every delivery live.',
     cta: 'Continue',
     card: _DeliverCard(),
+    motion: _SlideMotion.scooter,
     decorations: <Widget>[
-      Positioned(left: 6, top: 96, child: _Wind(width: 32, color: Color(0x732C6E49))),
-      Positioned(left: 0, top: 116, child: _Wind(width: 48, color: Color(0x9952B788))),
-      Positioned(left: 10, top: 136, child: _Wind(width: 24, color: Color(0x592C6E49))),
+      Positioned(
+        left: 6,
+        top: 96,
+        child: _Wind(width: 32, color: Color(0x732C6E49)),
+      ),
+      Positioned(
+        left: 0,
+        top: 116,
+        child: _Wind(width: 48, color: Color(0x9952B788), delayMs: 550),
+      ),
+      Positioned(
+        left: 10,
+        top: 136,
+        child: _Wind(width: 24, color: Color(0x592C6E49), delayMs: 1100),
+      ),
+      Positioned(right: 22, top: 10, child: _PinBeacon()),
     ],
   ),
   _IntroSlide(
     illustration: 'assets/onboarding/intro_profit.png',
     title: 'Know your real DZD profit',
-    body:
-        'Track ad spend, carrier fees, and net cash-on-delivery payouts in real time.',
+    body: 'Track ad spend, carrier fees, and net cash-on-delivery payouts in real time.',
     cta: 'Get Started',
     card: _ProfitCard(),
+    motion: _SlideMotion.celebrate,
     decorations: <Widget>[
       Positioned(
         left: 2,
         top: 28,
-        child: _Badge(
-          icon: Icons.show_chart,
-          background: BrandColors.accentContainer,
-          foreground: BrandColors.primary,
+        child: _FloatBadge(
+          dx: 0,
+          dy: -14,
+          durationMs: 2800,
+          scalePeak: 1.15,
+          rotateDeg: 12,
+          child: _Badge(
+            icon: Icons.show_chart,
+            background: BrandColors.accentContainer,
+            foreground: BrandColors.primary,
+          ),
+        ),
+      ),
+      Positioned(
+        right: 2,
+        top: 40,
+        child: _FloatBadge(
+          dx: 0,
+          dy: -12,
+          durationMs: 3300,
+          delayMs: 700,
+          scalePeak: 1.1,
+          rotateDeg: -10,
+          child: _Badge(
+            icon: Icons.payments,
+            background: BrandColors.primary,
+            foreground: BrandColors.onPrimary,
+          ),
         ),
       ),
     ],
@@ -269,57 +328,67 @@ class _SlideView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 260,
-            height: 250,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ...slide.decorations,
-                Image.asset(
-                  slide.illustration,
-                  width: 240,
-                  height: 236,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                SizedBox(
+                  width: 260,
+                  height: 250,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    clipBehavior: Clip.none,
+                    children: [
+                      ...slide.decorations,
+                      _AnimatedArtwork(
+                        motion: slide.motion,
+                        child: Image.asset(
+                          slide.illustration,
+                          width: 240,
+                          height: 236,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                slide.card,
+                const SizedBox(height: 20),
+                Text(
+                  slide.title,
+                  textAlign: TextAlign.center,
+                  style: _jakarta(
+                    size: 28,
+                    weight: FontWeight.w700,
+                    height: 34 / 28,
+                    spacing: -0.3,
+                    color: BrandColors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 305),
+                  child: Text(
+                    slide.body,
+                    textAlign: TextAlign.center,
+                    style: _inter(
+                      size: 15,
+                      height: 20 / 15,
+                      color: BrandColors.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          slide.card,
-          const SizedBox(height: 20),
-          Text(
-            slide.title,
-            textAlign: TextAlign.center,
-            style: _jakarta(
-              size: 28,
-              weight: FontWeight.w700,
-              height: 34 / 28,
-              spacing: -0.3,
-              color: BrandColors.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 305),
-            child: Text(
-              slide.body,
-              textAlign: TextAlign.center,
-              style: _inter(
-                size: 15,
-                height: 20 / 15,
-                color: BrandColors.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -411,7 +480,11 @@ class _ActivityCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: BrandColors.outlineVariant),
         boxShadow: const <BoxShadow>[
-          BoxShadow(color: Color(0x0F191C19), blurRadius: 24, offset: Offset(0, 8)),
+          BoxShadow(
+            color: Color(0x0F191C19),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
         ],
       ),
       child: child,
@@ -430,18 +503,20 @@ class _ConfirmCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: BrandColors.primaryContainer,
-                ),
-                child: const Icon(
-                  Icons.check_circle,
-                  size: 20,
-                  color: BrandColors.primary,
+              _PulseRing(
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: BrandColors.primaryContainer,
+                  ),
+                  child: const Icon(
+                    Icons.check_circle,
+                    size: 20,
+                    color: BrandColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -580,11 +655,11 @@ class _ProfitCard extends StatelessWidget {
             children: const <Widget>[
               _Bar(height: 16, color: Color(0x592C6E49)),
               SizedBox(width: 6),
-              _Bar(height: 24, color: Color(0x992C6E49)),
+              _Bar(height: 24, color: Color(0x992C6E49), delayMs: 500),
               SizedBox(width: 6),
               _Bar(height: 20, color: Color(0x802C6E49)),
               SizedBox(width: 6),
-              _Bar(height: 32, color: Color(0xFF2C6E49)),
+              _Bar(height: 32, color: Color(0xFF2C6E49), delayMs: 500),
             ],
           ),
         ],
@@ -607,7 +682,10 @@ class _AvatarStack extends StatelessWidget {
       child: Stack(
         children: <Widget>[
           for (var i = 0; i < _carriers.length; i++)
-            Positioned(left: i * _step, child: _Avatar(asset: _carriers[i])),
+            Positioned(
+              left: i * _step,
+              child: _Avatar(asset: _carriers[i]),
+            ),
         ],
       ),
     );
@@ -639,24 +717,52 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-class _DashedLine extends StatelessWidget {
+/// Route connector whose dashes march continuously (CSS routeDash:
+/// stroke-dashoffset 32 -> 0, 1.6s linear infinite).
+class _DashedLine extends StatefulWidget {
   final double width;
   final Color color;
   const _DashedLine({required this.width, required this.color});
 
   @override
+  State<_DashedLine> createState() => _DashedLineState();
+}
+
+class _DashedLineState extends State<_DashedLine>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width,
+      width: widget.width,
       height: 14,
-      child: CustomPaint(painter: _DashPainter(color)),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => CustomPaint(
+          painter: _DashPainter(
+            widget.color,
+            offset: (1 - _controller.value) * 32,
+          ),
+        ),
+      ),
     );
   }
 }
 
 class _DashPainter extends CustomPainter {
   final Color color;
-  const _DashPainter(this.color);
+  final double offset;
+  const _DashPainter(this.color, {required this.offset});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -667,50 +773,64 @@ class _DashPainter extends CustomPainter {
     const dash = 5.0;
     const gap = 5.0;
     final y = size.height / 2;
-    var x = 0.0;
+    var x = -offset % (dash + gap);
+    if (x > 0) x -= dash + gap;
     while (x < size.width) {
+      final start = x < 0 ? 0.0 : x;
       final end = x + dash > size.width ? size.width : x + dash;
-      canvas.drawLine(Offset(x, y), Offset(end, y), paint);
+      if (end > start) canvas.drawLine(Offset(start, y), Offset(end, y), paint);
       x += dash + gap;
     }
   }
 
   @override
   bool shouldRepaint(covariant _DashPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.color != color || oldDelegate.offset != offset;
 }
 
-class _Ring extends StatelessWidget {
-  final double size;
-  final Color color;
-  const _Ring({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: 2),
-      ),
-    );
-  }
-}
-
-class _Wind extends StatelessWidget {
+/// Wind streak bar drifting left and fading (CSS windStreak 1.6s ease-out,
+/// staggered delays 0 / 0.55s / 1.1s).
+class _Wind extends StatefulWidget {
   final double width;
   final Color color;
-  const _Wind({required this.width, required this.color});
+  final int delayMs;
+  const _Wind({required this.width, required this.color, this.delayMs = 0});
+
+  @override
+  State<_Wind> createState() => _WindState();
+}
+
+class _WindState extends State<_Wind> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: 1600 + widget.delayMs),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: 2.5,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(2),
+    final phase = _delayedPhase(_controller.value, 1600, widget.delayMs);
+    final dx = 18 - 52 * phase;
+    final opacity = phase < 0.3
+        ? 0.7 * (phase / 0.3)
+        : 0.7 * (1 - (phase - 0.3) / 0.7);
+    return Transform.translate(
+      offset: Offset(dx, 0),
+      child: Opacity(
+        opacity: opacity.clamp(0.0, 1.0),
+        child: Container(
+          width: widget.width,
+          height: 2.5,
+          decoration: BoxDecoration(
+            color: widget.color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
       ),
     );
   }
@@ -739,7 +859,11 @@ class _Badge extends StatelessWidget {
         color: background,
         border: bordered ? Border.all(color: BrandColors.outlineVariant) : null,
         boxShadow: const <BoxShadow>[
-          BoxShadow(color: Color(0x242C6E49), blurRadius: 16, offset: Offset(0, 6)),
+          BoxShadow(
+            color: Color(0x242C6E49),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
         ],
       ),
       child: Icon(icon, size: 18, color: foreground),
@@ -747,19 +871,331 @@ class _Badge extends StatelessWidget {
   }
 }
 
-class _Bar extends StatelessWidget {
+/// Mini profit bar pulsing from its baseline (CSS barPulse: scaleY 1 ->
+/// 0.75 -> 1, 2.4s, alternate bars delayed 0.5s).
+class _Bar extends StatefulWidget {
   final double height;
   final Color color;
-  const _Bar({required this.height, required this.color});
+  final int delayMs;
+  const _Bar({required this.height, required this.color, this.delayMs = 0});
+
+  @override
+  State<_Bar> createState() => _BarState();
+}
+
+class _BarState extends State<_Bar> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: 2400 + widget.delayMs),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: height,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(2),
+    final phase = _delayedPhase(_controller.value, 2400, widget.delayMs);
+    final scaleY = phase < 0.5
+        ? 1 - 0.25 * (phase * 2)
+        : 0.75 + 0.25 * ((phase - 0.5) * 2);
+    return Transform.scale(
+      alignment: Alignment.bottomCenter,
+      scaleY: scaleY,
+      child: Container(
+        width: 8,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: widget.color,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}
+
+/// Phase (0..1) of a looping CSS animation with a start delay, given a
+/// controller whose duration is base + delay.
+double _delayedPhase(double controllerValue, int baseMs, int delayMs) {
+  final total = baseMs + delayMs;
+  final elapsed = controllerValue * total;
+  return ((elapsed - delayMs) / baseMs).clamp(0.0, 1.0);
+}
+
+/// Illustration artwork with the slide's looping CSS motion
+/// (mascotMotion 4.4s / scooterMotion 3.2s / celebrateMotion 3.8s).
+class _AnimatedArtwork extends StatefulWidget {
+  final _SlideMotion motion;
+  final Widget child;
+  const _AnimatedArtwork({required this.motion, required this.child});
+
+  @override
+  State<_AnimatedArtwork> createState() => _AnimatedArtworkState();
+}
+
+class _AnimatedArtworkState extends State<_AnimatedArtwork>
+    with SingleTickerProviderStateMixin {
+  static const int _mascotMs = 4400;
+  static const int _scooterMs = 3200;
+  static const int _celebrateMs = 3800;
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: Duration(
+      milliseconds: switch (widget.motion) {
+        _SlideMotion.mascot => _mascotMs,
+        _SlideMotion.scooter => _scooterMs,
+        _SlideMotion.celebrate => _celebrateMs,
+      },
+    ),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  // (pct, dx, dy, rotDeg, scale) stops taken from the design CSS.
+  List<(double, double, double, double, double)> get _stops =>
+      switch (widget.motion) {
+        _SlideMotion.mascot => const [
+          (0, 0, 0, 0, 1),
+          (0.30, 0, -8, -0.8, 1.018),
+          (0.65, 0, -3, 0.8, 1.008),
+          (1, 0, 0, 0, 1),
+        ],
+        _SlideMotion.scooter => const [
+          (0, 0, 0, 0, 1),
+          (0.25, 4, -4, -1, 1),
+          (0.50, 7, -1, 0.6, 1),
+          (0.75, 2, -5, -0.6, 1),
+          (1, 0, 0, 0, 1),
+        ],
+        _SlideMotion.celebrate => const [
+          (0, 0, 0, 0, 1),
+          (0.35, 0, -9, 0, 1.022),
+          (0.70, 0, -2, 0, 1.005),
+          (1, 0, 0, 0, 1),
+        ],
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        final stops = _stops;
+        var i = 0;
+        while (i < stops.length - 2 && t > stops[i + 1].$1) {
+          i++;
+        }
+        final a = stops[i];
+        final b = stops[i + 1];
+        final span = (b.$1 - a.$1) == 0 ? 1.0 : (b.$1 - a.$1);
+        var q = ((t - a.$1) / span).clamp(0.0, 1.0);
+        q = q * q * (3 - 2 * q); // smoothstep between stops
+        double lerp(double x, double y) => x + (y - x) * q;
+        return Transform.translate(
+          offset: Offset(lerp(a.$2, b.$2), lerp(a.$3, b.$3)),
+          child: Transform.rotate(
+            angle: lerp(a.$4, b.$4) * 0.0174533,
+            child: Transform.scale(scale: lerp(a.$5, b.$5), child: child),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Expanding radar ring behind the slide-1 illustration (radarPulse 2.8s,
+/// second ring delayed 1.4s).
+class _RadarRing extends StatefulWidget {
+  final Color color;
+  final int delayMs;
+  const _RadarRing({required this.color, this.delayMs = 0});
+
+  @override
+  State<_RadarRing> createState() => _RadarRingState();
+}
+
+class _RadarRingState extends State<_RadarRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: 2800 + widget.delayMs),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = _delayedPhase(_controller.value, 2800, widget.delayMs);
+    final double scale;
+    final double opacity;
+    if (phase < 0.7) {
+      final q = phase / 0.7;
+      scale = 0.78 + 0.48 * q;
+      opacity = 0.55 * (1 - q);
+    } else {
+      scale = 1.26;
+      opacity = 0;
+    }
+    return Transform.scale(
+      scale: scale,
+      child: Opacity(
+        opacity: opacity.clamp(0.0, 1.0),
+        child: Container(
+          width: 224,
+          height: 224,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: widget.color, width: 2),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Badge floating on a small offset loop (badgeOrbitA/B, sparkFloatA/B).
+class _FloatBadge extends StatefulWidget {
+  final Widget child;
+  final double dx;
+  final double dy;
+  final int durationMs;
+  final int delayMs;
+  final double scalePeak;
+  final double rotateDeg;
+  const _FloatBadge({
+    required this.child,
+    required this.dx,
+    required this.dy,
+    required this.durationMs,
+    this.delayMs = 0,
+    this.scalePeak = 1.06,
+    this.rotateDeg = 0,
+  });
+
+  @override
+  State<_FloatBadge> createState() => _FloatBadgeState();
+}
+
+class _FloatBadgeState extends State<_FloatBadge>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: widget.durationMs + widget.delayMs),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = _delayedPhase(
+      _controller.value,
+      widget.durationMs,
+      widget.delayMs,
+    );
+    final raw = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+    final q = Curves.easeInOut.transform(raw.clamp(0.0, 1.0));
+    return Transform.translate(
+      offset: Offset(widget.dx * q, widget.dy * q),
+      child: Transform.rotate(
+        angle: widget.rotateDeg * q * 0.0174533,
+        child: Transform.scale(
+          scale: 1 + (widget.scalePeak - 1) * q,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Soft scale pulse for the confirm check (CSS pulseRing 2.2s).
+class _PulseRing extends StatefulWidget {
+  final Widget child;
+  const _PulseRing({required this.child});
+
+  @override
+  State<_PulseRing> createState() => _PulseRingState();
+}
+
+class _PulseRingState extends State<_PulseRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = _controller.value;
+    final q = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+    return Transform.scale(
+      scale: 1 + 0.12 * q,
+      child: Opacity(opacity: 0.92 + 0.08 * q, child: widget.child),
+    );
+  }
+}
+
+/// Expanding beacon ring at the map pin (CSS pinBeacon 2.2s).
+class _PinBeacon extends StatefulWidget {
+  const _PinBeacon();
+
+  @override
+  State<_PinBeacon> createState() => _PinBeaconState();
+}
+
+class _PinBeaconState extends State<_PinBeacon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = Curves.easeOut.transform(_controller.value);
+    return Transform.scale(
+      scale: 0.5 + 1.4 * phase,
+      child: Opacity(
+        opacity: (0.75 * (1 - phase)).clamp(0.0, 1.0),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: BrandColors.primary.withValues(alpha: 0.5),
+              width: 2,
+            ),
+          ),
+        ),
       ),
     );
   }

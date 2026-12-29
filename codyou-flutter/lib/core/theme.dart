@@ -72,6 +72,38 @@ TextStyle plex({
   );
 }
 
+/// Plus Jakarta Sans for the English LTR onboarding/auth screens.
+TextStyle enHead({
+  double? size,
+  FontWeight? weight,
+  double? height,
+  Color? color,
+  double? spacing,
+}) {
+  return GoogleFonts.plusJakartaSans(
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    color: color,
+    letterSpacing: spacing,
+  );
+}
+
+/// Inter for body copy on the English LTR onboarding/auth screens.
+TextStyle enBody({
+  double? size,
+  FontWeight? weight,
+  double? height,
+  Color? color,
+}) {
+  return GoogleFonts.inter(
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    color: color,
+  );
+}
+
 /// Red Hat Mono, used for prices, order numbers and phone numbers.
 TextStyle mono({
   double? size,
@@ -160,7 +192,12 @@ ThemeData buildAppTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: alex(size: 24, weight: FontWeight.w700, height: 32 / 24, color: BrandColors.onSurface),
+      titleTextStyle: alex(
+        size: 24,
+        weight: FontWeight.w700,
+        height: 32 / 24,
+        color: BrandColors.onSurface,
+      ),
     ),
     cardTheme: CardThemeData(
       color: BrandColors.surfaceLowest,
@@ -171,7 +208,11 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: BrandColors.outlineVariant),
       ),
     ),
-    dividerTheme: const DividerThemeData(color: BrandColors.outlineVariant, thickness: 1, space: 1),
+    dividerTheme: const DividerThemeData(
+      color: BrandColors.outlineVariant,
+      thickness: 1,
+      space: 1,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: BrandColors.surfaceLowest,
@@ -216,12 +257,22 @@ ThemeData buildAppTheme() {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? BrandColors.surfaceLowest : BrandColors.surfaceLow),
-        foregroundColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? BrandColors.primary : BrandColors.onSurfaceVariant),
-        side: WidgetStateProperty.all(const BorderSide(color: BrandColors.outlineVariant)),
-        textStyle: WidgetStateProperty.all(alex(size: 12, weight: FontWeight.w700)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BrandColors.surfaceLowest
+              : BrandColors.surfaceLow,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BrandColors.primary
+              : BrandColors.onSurfaceVariant,
+        ),
+        side: WidgetStateProperty.all(
+          const BorderSide(color: BrandColors.outlineVariant),
+        ),
+        textStyle: WidgetStateProperty.all(
+          alex(size: 12, weight: FontWeight.w700),
+        ),
       ),
     ),
   );
