@@ -54,7 +54,11 @@ export function ConnectAiModal({ onClose }: { onClose: () => void }) {
 
   function handleOpenSetup() {
     setState("loading");
-    pushTimer(() => setState((current) => (current === "loading" ? "default" : current)), 1200);
+    pushTimer(() => {
+      const url = selected.setupUrl || MCP_SERVER_URL;
+      if (typeof window !== "undefined") window.open(url, "_blank", "noopener,noreferrer");
+      setState("default");
+    }, 1200);
   }
 
   function handleRetry() {
