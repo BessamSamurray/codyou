@@ -92,7 +92,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
                   }}
                   className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-start hover:bg-surface-container-low"
                 >
-                  <span className="font-body text-body-md text-on-surface">
+                  <span className="font-body text-body-md text-on-surface" data-clarity-mask="true">
                     #{o.number} — {o.name}
                   </span>
                   <span className="font-mono text-mono-md tabular-nums text-on-surface-variant">
@@ -142,7 +142,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
                   }}
                   className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-start hover:bg-surface-container-low"
                 >
-                  <span className="font-body text-body-md text-on-surface">
+                  <span className="font-body text-body-md text-on-surface" data-clarity-mask="true">
                     {c.name || c.phone}
                   </span>
                   <span

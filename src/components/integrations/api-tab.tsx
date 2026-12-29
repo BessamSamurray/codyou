@@ -168,6 +168,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
                   <tr key={k.id}>
                     <td className="px-4 py-3 font-body text-body-md text-on-surface">{k.name}</td>
                     <td
+                      data-clarity-mask="true"
                       className="px-4 py-3 font-mono text-mono-md text-on-surface-variant"
                       dir="ltr"
                     >
@@ -320,6 +321,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
                   <p className="font-body text-body-md">{t.integrations.keyWarning}</p>
                 </div>
                 <code
+                  data-clarity-mask="true"
                   className="block break-all rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface"
                   dir="ltr"
                 >

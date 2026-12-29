@@ -130,14 +130,23 @@ export function OrdersTable({
                   </div>
                 </div>
               </td>
-              <td className="px-4 py-3.5 font-body text-body-md text-on-surface">{order.name}</td>
               <td
+                data-clarity-mask="true"
+                className="px-4 py-3.5 font-body text-body-md text-on-surface"
+              >
+                {order.name}
+              </td>
+              <td
+                data-clarity-mask="true"
                 className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface-variant"
                 dir="ltr"
               >
                 {order.phone}
               </td>
-              <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
+              <td
+                data-clarity-mask="true"
+                className="px-4 py-3.5 font-body text-body-md text-on-surface"
+              >
                 {wilayaLabel(order.wilaya, lang)}
               </td>
               <td className="px-4 py-3.5 font-body text-body-md text-on-surface">

@@ -462,7 +462,10 @@ export function SignupWizard() {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-surface font-body text-on-surface antialiased lg:grid-cols-12">
+    <div
+      className="grid min-h-screen grid-cols-1 bg-surface font-body text-on-surface antialiased lg:grid-cols-12"
+      data-clarity-mask="true"
+    >
       {/* Form column */}
       <div className="flex min-w-0 flex-col justify-between gap-8 bg-linear-to-b from-primary-container/15 via-surface to-surface px-5 py-6 sm:px-10 lg:col-span-7 lg:px-8 lg:py-7">
         <header className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">

@@ -197,6 +197,7 @@ export function CreateOrderDialog({
       <div
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl"
         ref={dialogRef}
+        data-clarity-mask="true"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <button

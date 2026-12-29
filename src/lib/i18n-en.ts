@@ -1841,6 +1841,9 @@ const enExtras = {
     privacyTitle: "Privacy Policy",
     termsTitle: "Terms of Use",
     draftNote: "This page is a draft in preparation. The full text will be published soon.",
+    clarityTitle: "Microsoft Clarity analytics",
+    clarityBody:
+      "We use Microsoft Clarity to understand how visitors and merchants use our site (such as clicks, scrolling, recorded sessions and heatmaps). Clarity masks sensitive content automatically — including customer names, phone numbers, addresses and API keys — via content masking (data-clarity-mask), and passwords or sensitive fields are never recorded. This data is used only to improve usability and fix issues, never for targeted advertising.",
   },
 } satisfies DeepPartial<TranslationBundle>;
 

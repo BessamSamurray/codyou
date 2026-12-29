@@ -285,7 +285,7 @@ function ConfirmationPage() {
                       <Money value={order.amount} />
                     </span>
                   </header>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5" data-clarity-mask="true">
                     <h2 className="font-headline text-title-md text-on-surface">{order.name}</h2>
                     <p
                       className="font-mono text-mono-md tabular-nums text-on-surface-variant"

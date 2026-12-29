@@ -411,7 +411,10 @@ export function OnboardingWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center p-4">
+    <div
+      className="min-h-screen bg-surface flex items-center justify-center p-4"
+      data-clarity-mask="true"
+    >
       <Card className="w-full max-w-md lg:max-w-lg">
         <CardHeader className="text-center space-y-4">
           <div className="flex items-center justify-center gap-2">

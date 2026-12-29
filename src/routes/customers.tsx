@@ -286,7 +286,7 @@ function CustomersPage() {
                       >
                         {initials(c.name, lang)}
                       </span>
-                      <div className="min-w-0 flex flex-col gap-1">
+                      <div className="min-w-0 flex flex-col gap-1" data-clarity-mask="true">
                         <div className="flex min-w-0 items-center gap-2">
                           <h3 className="truncate font-headline text-title-md text-on-surface">
                             {c.name || c.phone}
@@ -357,6 +357,7 @@ function CustomersPage() {
               <div className="flex items-center justify-between">
                 <h2
                   id="customer-detail-title"
+                  data-clarity-mask="true"
                   className="font-headline text-title-lg text-on-surface"
                 >
                   {selectedCustomer.name || selectedCustomer.phone}

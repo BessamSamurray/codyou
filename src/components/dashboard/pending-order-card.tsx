@@ -79,7 +79,7 @@ export function PendingOrderCard({
       </header>
 
       <div className="flex items-start justify-between gap-gutter-md">
-        <div className="min-w-0">
+        <div className="min-w-0" data-clarity-mask="true">
           <h3 className="font-headline text-title-md text-on-surface">{order.name}</h3>
           <bdi dir="ltr" className="font-mono text-mono-md text-on-surface-variant">
             {phone || "—"}

@@ -19,6 +19,10 @@ function PrivacyPage() {
         </Link>
         <h1 className="font-headline text-headline-lg">{t.legal.privacyTitle}</h1>
         <p className="text-body-md text-on-surface-variant">{t.legal.draftNote}</p>
+        <section className="flex flex-col gap-3">
+          <h2 className="font-headline text-title-lg">{t.legal.clarityTitle}</h2>
+          <p className="text-body-md text-on-surface-variant">{t.legal.clarityBody}</p>
+        </section>
       </div>
     </main>
   );
