@@ -1,6 +1,6 @@
 # codyou
 
-COD YOU — Flutter iOS app (Arabic RTL merchant app).
+COD YOU — Flutter iOS + Android app (Arabic RTL merchant app).
 
 ## App flow
 
@@ -18,15 +18,27 @@ app: Home, Orders (bulk select, filters, CSV), Tracking & shipments
 New order form and send-to-delivery (12 carrier logos, home/stop-desk,
 tracking number + bordereau, error/retry card) are included.
 
-## iOS IPA via Codemagic (not GitHub Actions)
+## Builds via Codemagic (not GitHub Actions)
 
-The unsigned sideload IPA is built by Codemagic using `codemagic.yaml` at
-the repository root (workflow `ios-unsigned`, macOS, Flutter 3.50.3). It
-triggers on pushes to `main` that change `codyou-flutter/**`, runs
-`flutter pub get` / `analyze` / `test`, builds with
-`flutter build ipa --release --no-codesign`, and publishes
-`CodYou-unsigned.ipa` as a build artifact to download and sideload.
-GitHub Actions does not build IPA files for this project.
+`codemagic.yaml` at the repository root defines two workflows, both
+triggered by pushes to `main` that change `codyou-flutter/**`, running
+`flutter pub get` / `analyze` / `test` first (Flutter 3.50.3):
+
+- **iOS (`ios-unsigned`):** unsigned sideload IPA (`CodYou-unsigned.ipa`)
+  built with `flutter build ipa --release --no-codesign` and packaged by
+  hand from the xcarchive.
+- **Android (`android-apk`):** release APK (`app-release.apk`) from
+  `flutter build apk --release`, signed with the debug key (see
+  `android/app/build.gradle.kts`) so it installs anywhere for testing /
+  sideloading. For Play Store distribution, switch to an upload keystore
+  held in Codemagic secrets.
+
+GitHub Actions does not build IPA/APK files for this project.
+
+Android specifics: applicationId `app.codyou.codyou`, label "Cod You",
+custom launcher icons (shield emblem on deep emerald, incl. adaptive icon),
+`FlutterFragmentActivity` for `local_auth` (Face ID / fingerprint), and the
+INTERNET permission in the release manifest.
 
 Face ID quick unlock (`local_auth`) needs `NSFaceIDUsageDescription` in
 `ios/Runner/Info.plist` (already present).

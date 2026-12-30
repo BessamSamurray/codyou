@@ -49,3 +49,45 @@ workflows:
     artifacts:
       - CodYou-unsigned.ipa
       - codyou-flutter/CodYou-unsigned.ipa
+  android-apk:
+    name: COD YOU Android APK (sideload)
+    instance_type: linux_x2
+    max_build_duration: 60
+    # The Flutter app lives in a subdirectory of this repo.
+    working_directory: codyou-flutter
+    environment:
+      flutter: 3.50.3
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    when:
+      changeset:
+        includes:
+          - codyou-flutter/**
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+    scripts:
+      - name: Flutter version
+        script: flutter --version
+      - name: Install dependencies
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Test
+        script: flutter test
+      # Release APK signed with the debug key (see android/app/build.gradle.kts)
+      # so it installs anywhere for sideloading/testing — same philosophy as
+      # the unsigned iOS IPA. Play Store builds need an upload keystore.
+      - name: Build release APK
+        script: |
+          flutter build apk --release
+          ls -lh build/app/outputs/flutter-apk/
+    # Artifact paths resolve from the workflow's working_directory (codyou-flutter),
+    # so list both forms to guarantee the APK is collected.
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+      - codyou-flutter/build/app/outputs/flutter-apk/app-release.apk
