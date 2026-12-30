@@ -51,7 +51,10 @@ workflows:
       - codyou-flutter/CodYou-unsigned.ipa
   android-apk:
     name: COD YOU Android APK (sideload)
-    instance_type: linux_x2
+    # NOTE: linux_x2/linux_x4 need a billing-enabled Codemagic plan.
+    # mac_mini_m2 works on the current plan (same machine as ios-unsigned)
+    # and Codemagic's Mac builders include the Android SDK for Gradle builds.
+    instance_type: mac_mini_m2
     max_build_duration: 60
     # The Flutter app lives in a subdirectory of this repo.
     working_directory: codyou-flutter
