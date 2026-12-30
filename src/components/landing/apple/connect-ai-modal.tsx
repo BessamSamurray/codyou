@@ -216,6 +216,8 @@ export function ConnectAiModal({ onClose }: { onClose: () => void }) {
                           <img
                             src={app.logo}
                             alt={app.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -261,6 +263,8 @@ export function ConnectAiModal({ onClose }: { onClose: () => void }) {
                       <img
                         src={selected.logo}
                         alt={selected.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
