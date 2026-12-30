@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:codyou/core/carriers.dart';
 import 'package:codyou/core/theme.dart';
+import 'package:codyou/models/models.dart';
+import 'package:codyou/screens/app_shell.dart';
+import 'package:codyou/screens/notifications_screen.dart';
 import 'package:codyou/screens/login_screen.dart';
 import 'package:codyou/screens/onboarding/dashboard_setup.dart';
 import 'package:codyou/screens/onboarding/intro_flow.dart';
@@ -166,4 +169,29 @@ void main() {
     expect(carrierByName('Zimou Express')?.name, 'Zimou');
     expect(carrierByName('unknown')?.name, isNull);
   });
+
+  testWidgets(
+    'notifications screen with null store shows error, not black screen',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(NotificationsScreen(controller: ShellController())),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('تعذر تحميل بيانات المتجر'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'notifications screen with store shows title and error state offline',
+    (tester) async {
+      final controller = ShellController()
+        ..store = const Store(id: 'store-1', name: 'Test Store');
+      await tester.pumpWidget(
+        _app(NotificationsScreen(controller: controller)),
+      );
+      await tester.pump();
+      expect(find.text('الإشعارات'), findsOneWidget);
+    },
+  );
 }

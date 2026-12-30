@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../models/models.dart';
 import '../services/api.dart';
 import '../widgets/common.dart';
+import 'order_edit_screen.dart';
 import 'send_to_delivery_screen.dart';
 
 /// Order details per the RTL-3 design: status stepper card, returns warning,
@@ -451,6 +452,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ),
               onTap: () => Navigator.of(ctx).pop('whatsapp'),
             ),
+            ListTile(
+              leading: const Icon(
+                Icons.edit_outlined,
+                color: BrandColors.primary,
+              ),
+              title: Text(
+                'تعديل الطلب',
+                style: plex(size: 15, weight: FontWeight.w600),
+              ),
+              onTap: () => Navigator.of(ctx).pop('edit'),
+            ),
             if (score != null)
               ListTile(
                 leading: const Icon(
@@ -470,6 +482,22 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     if (!mounted || action == null) return;
     if (action == 'call') await _call();
     if (action == 'whatsapp') await _whatsapp();
+    if (!mounted) return;
+    if (action == 'edit') {
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => OrderEditScreen(order: _order, storeId: _storeId),
+        ),
+      );
+      if (saved == true && mounted) {
+        final refreshed = await Api.fetchOrder(_storeId, _order.id);
+        if (!mounted) return;
+        setState(() {
+          if (refreshed != null) _order = refreshed;
+        });
+        _loadExtra();
+      }
+    }
   }
 
   @override

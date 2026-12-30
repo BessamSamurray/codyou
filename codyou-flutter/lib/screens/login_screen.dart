@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/theme.dart';
 import '../services/api.dart';
+import 'auth_flow_screens.dart';
 import 'signup_screen.dart';
 
 /// Sign-in screen from the Stitch "Sign In & Face ID" design (English LTR):
@@ -24,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
   String? _error;
   String? _storedEmail;
+  bool _showResend = false;
 
   @override
   void initState() {
@@ -44,7 +46,10 @@ class _LoginScreenState extends State<LoginScreen> {
       final prefs = await SharedPreferences.getInstance();
       final email = prefs.getString('last_login_email');
       if (mounted && email != null && email.isNotEmpty) {
-        setState(() => _storedEmail = email);
+        setState(() {
+          _storedEmail = email;
+          if (_email.text.isEmpty) _email.text = email;
+        });
       }
     } catch (_) {
       // Preferences unavailable (e.g. in tests) — Face ID card keeps its
@@ -62,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _showResend = false;
     });
     try {
       await Api.signIn(email, password);
@@ -73,6 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       final msg = '$e'.toLowerCase();
       setState(() {
+        _showResend = msg.contains('email not confirmed');
         _error = msg.contains('invalid')
             ? 'Incorrect email or password'
             : msg.contains('email not confirmed')
@@ -97,23 +104,26 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _forgotPassword() async {
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your email above first')),
-      );
-      return;
-    }
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(initialEmail: _email.text.trim()),
+      ),
+    );
+  }
+
+  Future<void> _resendConfirmation() async {
     try {
-      await Api.resetPassword(email);
+      await Api.resendConfirmation(_email.text.trim());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password reset email sent')),
+        const SnackBar(content: Text('Confirmation email resent')),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not send the reset email')),
+        const SnackBar(
+          content: Text('Could not resend the email, try again shortly'),
+        ),
       );
     }
   }
@@ -372,6 +382,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                  if (_showResend) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _resendConfirmation,
+                        style: TextButton.styleFrom(
+                          foregroundColor: BrandColors.primary,
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: Text(
+                          'Resend confirmation email',
+                          style: enHead(
+                            size: 13,
+                            weight: FontWeight.w600,
+                            color: BrandColors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: 14),
                 SizedBox(

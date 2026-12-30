@@ -78,11 +78,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Future<List<_Notif>> _load() async {
-    final storeId = widget.controller.store!.id;
+    final store = widget.controller.store;
+    if (store == null) return const [];
+    final storeId = store.id;
+    // Load each source independently: one failing query (e.g. a restricted
+    // role) must not blank the whole screen.
+    Future<List<T>> safe<T>(Future<List<T>> f) async {
+      try {
+        return await f;
+      } catch (_) {
+        return <T>[];
+      }
+    }
+
     final results = await Future.wait([
-      Api.fetchPendingOrders(storeId, limit: 50),
-      Api.fetchShipments(storeId, limit: 200),
-      Api.fetchProducts(storeId),
+      safe(Api.fetchPendingOrders(storeId, limit: 50)),
+      safe(Api.fetchShipments(storeId, limit: 200)),
+      safe(Api.fetchProducts(storeId)),
     ]);
     final orders = results[0] as List<Order>;
     final shipments = results[1] as List<Shipment>;
@@ -124,7 +136,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
       );
     }
-    for (final p in products) {
+    bool lowStockEnabled = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      lowStockEnabled = prefs.getBool('low_stock_alerts') ?? true;
+    } catch (_) {}
+    final lowStockProducts = lowStockEnabled ? products : const <Product>[];
+    for (final p in lowStockProducts) {
       final threshold = p.lowStockThreshold > 0 ? p.lowStockThreshold : 5;
       if (p.stock > threshold) continue;
       notifs.add(
@@ -159,15 +177,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _open(_Notif n) async {
     _markRead(n.id);
     final controller = widget.controller;
+    final store = controller.store;
+    if (store == null) return;
     switch (n.kind) {
       case _NotifKind.newOrder:
         if (n.order != null) {
           await Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => OrderDetailsScreen(
-                order: n.order!,
-                storeId: controller.store!.id,
-              ),
+              builder: (_) =>
+                  OrderDetailsScreen(order: n.order!, storeId: store.id),
             ),
           );
         }
@@ -192,7 +210,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final storeId = widget.controller.store!.id;
+    final store = widget.controller.store;
+    if (store == null) {
+      // Guard: force-unwrapping a null store here rendered a black screen
+      // in release builds. Show the standard error state instead.
+      return Scaffold(
+        backgroundColor: BrandColors.surface,
+        body: SafeArea(
+          child: ErrorState(
+            error: 'تعذر تحميل بيانات المتجر',
+            onRetry: () => Navigator.of(context).pop(),
+          ),
+        ),
+      );
+    }
+    final storeId = store.id;
     return Scaffold(
       backgroundColor: BrandColors.surface,
       body: SafeArea(

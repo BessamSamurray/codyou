@@ -144,6 +144,7 @@ class Shipment {
   final bool collected;
   final String status;
   final String? trackingNumber;
+  final String? payoutId;
   final String createdAt;
 
   const Shipment({
@@ -155,6 +156,7 @@ class Shipment {
     this.collected = false,
     this.status = 'pending',
     this.trackingNumber,
+    this.payoutId,
     this.createdAt = '',
   });
 
@@ -167,6 +169,7 @@ class Shipment {
     collected: (j['collected'] as bool?) ?? false,
     status: (j['status'] as String?) ?? 'pending',
     trackingNumber: j['tracking_number'] as String?,
+    payoutId: j['payout_id'] as String?,
     createdAt: (j['created_at'] as String?) ?? '',
   );
 
@@ -344,5 +347,226 @@ class StockMovement {
     change: (j['change'] as num?)?.toInt() ?? 0,
     reason: (j['reason'] as String?) ?? '',
     createdAt: (j['created_at'] as String?) ?? '',
+  );
+}
+
+/// One row of `expenses`.
+class Expense {
+  final String id;
+  final double amount;
+  final String category;
+  final String date;
+  final String? note;
+
+  const Expense({
+    required this.id,
+    required this.amount,
+    required this.category,
+    required this.date,
+    this.note,
+  });
+
+  factory Expense.fromJson(Map<String, dynamic> j) => Expense(
+    id: j['id'] as String,
+    amount: ((j['amount'] as num?) ?? 0).toDouble(),
+    category: (j['category'] as String?) ?? 'general',
+    date: (j['date'] as String?) ?? '',
+    note: j['note'] as String?,
+  );
+}
+
+/// One row of `ad_spend` (advertising campaign spend).
+class AdSpend {
+  final String id;
+  final String platform;
+  final double amount;
+  final String date;
+  final String? note;
+
+  const AdSpend({
+    required this.id,
+    required this.platform,
+    required this.amount,
+    required this.date,
+    this.note,
+  });
+
+  factory AdSpend.fromJson(Map<String, dynamic> j) => AdSpend(
+    id: j['id'] as String,
+    platform: (j['platform'] as String?) ?? '',
+    amount: ((j['amount'] as num?) ?? 0).toDouble(),
+    date: (j['date'] as String?) ?? '',
+    note: j['note'] as String?,
+  );
+}
+
+/// One row of `user_roles` joined with the profile display name.
+class TeamMember {
+  final String userId;
+  final String role;
+  final String displayName;
+
+  const TeamMember({
+    required this.userId,
+    required this.role,
+    required this.displayName,
+  });
+}
+
+/// One row of `team_invites`.
+class TeamInvite {
+  final String id;
+  final String email;
+  final String role;
+  final String status;
+  final String createdAt;
+
+  const TeamInvite({
+    required this.id,
+    required this.email,
+    required this.role,
+    required this.status,
+    required this.createdAt,
+  });
+
+  factory TeamInvite.fromJson(Map<String, dynamic> j) => TeamInvite(
+    id: j['id'] as String,
+    email: (j['email'] as String?) ?? '',
+    role: (j['role'] as String?) ?? 'agent',
+    status: (j['status'] as String?) ?? 'pending',
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
+}
+
+/// One row of `api_keys` (secret only ever shown once at creation).
+class ApiKeyEntry {
+  final String id;
+  final String name;
+  final String keyPrefix;
+  final String createdAt;
+  final String? lastUsedAt;
+  final String? revokedAt;
+
+  const ApiKeyEntry({
+    required this.id,
+    required this.name,
+    required this.keyPrefix,
+    required this.createdAt,
+    this.lastUsedAt,
+    this.revokedAt,
+  });
+
+  bool get revoked => revokedAt != null;
+
+  factory ApiKeyEntry.fromJson(Map<String, dynamic> j) => ApiKeyEntry(
+    id: j['id'] as String,
+    name: (j['name'] as String?) ?? '',
+    keyPrefix: (j['key_prefix'] as String?) ?? '',
+    createdAt: (j['created_at'] as String?) ?? '',
+    lastUsedAt: j['last_used_at'] as String?,
+    revokedAt: j['revoked_at'] as String?,
+  );
+}
+
+/// One row of `blacklist`.
+class BlacklistEntry {
+  final String id;
+  final String phone;
+  final String? reason;
+  final String createdAt;
+
+  const BlacklistEntry({
+    required this.id,
+    required this.phone,
+    this.reason,
+    required this.createdAt,
+  });
+
+  factory BlacklistEntry.fromJson(Map<String, dynamic> j) => BlacklistEntry(
+    id: j['id'] as String,
+    phone: (j['phone'] as String?) ?? '',
+    reason: j['reason'] as String?,
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
+}
+
+/// One row of `sms_notifications`.
+class SmsNotification {
+  final String id;
+  final String? orderId;
+  final String phone;
+  final String status;
+  final String provider;
+  final String message;
+  final String? error;
+  final String createdAt;
+
+  const SmsNotification({
+    required this.id,
+    this.orderId,
+    required this.phone,
+    required this.status,
+    required this.provider,
+    required this.message,
+    this.error,
+    required this.createdAt,
+  });
+
+  factory SmsNotification.fromJson(Map<String, dynamic> j) => SmsNotification(
+    id: j['id'] as String,
+    orderId: j['order_id'] as String?,
+    phone: (j['phone'] as String?) ?? '',
+    status: (j['status'] as String?) ?? '',
+    provider: (j['provider'] as String?) ?? '',
+    message: (j['message'] as String?) ?? '',
+    error: j['error'] as String?,
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
+}
+
+/// One row of `customer_notes`.
+class CustomerNote {
+  final String id;
+  final String body;
+  final String? authorId;
+  final String createdAt;
+
+  const CustomerNote({
+    required this.id,
+    required this.body,
+    this.authorId,
+    required this.createdAt,
+  });
+
+  factory CustomerNote.fromJson(Map<String, dynamic> j) => CustomerNote(
+    id: j['id'] as String,
+    body: (j['body'] as String?) ?? '',
+    authorId: j['author_id'] as String?,
+    createdAt: (j['created_at'] as String?) ?? '',
+  );
+}
+
+/// One day of `get_dashboard_daily_series`.
+class DailyPoint {
+  final String day;
+  final double sales;
+  final double profit;
+  final int orders;
+  final int delivered;
+
+  const DailyPoint({
+    required this.day,
+    required this.sales,
+    required this.profit,
+    required this.orders,
+    required this.delivered,
+  });
+
+  factory DailyPoint.fromJson(Map<String, dynamic> j) => DailyPoint(
+    day: (j['day'] as String?) ?? '',
+    sales: ((j['sales'] as num?) ?? 0).toDouble(),
+    profit: ((j['profit'] as num?) ?? 0).toDouble(),
+    orders: ((j['total_orders'] as num?) ?? 0).toInt(),
+    delivered: ((j['delivered_count'] as num?)?.toInt() ?? 0),
   );
 }

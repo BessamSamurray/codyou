@@ -4,14 +4,27 @@ import '../core/formatters.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../widgets/common.dart';
+import 'analytics_screen.dart';
+import 'api_keys_screen.dart';
+import 'app_settings_screen.dart';
 import 'app_shell.dart';
+import 'blacklist_screen.dart';
+import 'carriers_screen.dart';
 import 'confirmation_screen.dart';
-import 'delivery_screen.dart';
+import 'customers_screen.dart';
+import 'expenses_screen.dart';
+import 'help_screen.dart';
 import 'new_order_screen.dart';
 import 'notifications_screen.dart';
 import 'orders_screen.dart';
+import 'payouts_screen.dart';
+import 'profit_calculator_screen.dart';
+import 'sms_log_screen.dart';
 import 'stock_screen.dart';
 import 'system_states_screen.dart';
+import 'team_screen.dart';
+import 'templates_screen.dart';
+import 'tour_dialog.dart';
 
 /// "المزيد" — settlements, products, carriers and account actions.
 class MoreScreen extends StatefulWidget {
@@ -206,6 +219,97 @@ class _MoreScreenState extends State<MoreScreen> {
           ),
           const SizedBox(height: 16),
 
+          SectionTitle(title: 'أدوات الأعمال'),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: BrandColors.surfaceLowest,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: BrandColors.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                _businessTile(
+                  Icons.people_outline,
+                  'العملاء',
+                  'سجل العملاء والتكرار والحظر',
+                  CustomersScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.bar_chart_outlined,
+                  'التحليلات',
+                  'المبيعات والأرباح وأفضل الولايات',
+                  AnalyticsScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.receipt_long_outlined,
+                  'المصاريف والإعلانات',
+                  'مصاريف التشغيل وحملات الإعلان',
+                  ExpensesScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.calculate_outlined,
+                  'حاسبة الأرباح',
+                  'احسب ربحك الحقيقي لكل طلب',
+                  const ProfitCalculatorScreen(),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.group_outlined,
+                  'الفريق',
+                  'الأعضاء والأدوار والدعوات',
+                  TeamScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.vpn_key_outlined,
+                  'مفاتيح API',
+                  'مفاتيح التكامل مع أنظمتك',
+                  ApiKeysScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.block_outlined,
+                  'القائمة السوداء',
+                  'الأرقام المحظورة وإدارتها',
+                  BlacklistScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.chat_outlined,
+                  'قوالب واتساب',
+                  'رسائل التأكيد والشحن والتسليم',
+                  TemplatesScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.sms_outlined,
+                  'سجل الرسائل SMS',
+                  'الرسائل المرسلة وإعادة الإرسال',
+                  SmsLogScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _businessTile(
+                  Icons.settings_outlined,
+                  'الإعدادات',
+                  'المتجر والحساب واللغة والملخص اليومي',
+                  AppSettingsScreen(controller: widget.controller),
+                ),
+                const Divider(height: 1),
+                _MenuTile(
+                  icon: Icons.school_outlined,
+                  title: 'جولة تعريفية',
+                  subtitle: 'تعرّف على أقسام التطبيق بسرعة',
+                  onTap: () => showProductTour(context),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           SectionTitle(title: 'إدارة المتجر'),
           const SizedBox(height: 8),
           Container(
@@ -244,7 +348,12 @@ class _MoreScreenState extends State<MoreScreen> {
                   icon: Icons.local_shipping_outlined,
                   title: 'شركات الشحن',
                   subtitle: 'الناقلات المتصلة بمتجرك',
-                  onTap: () => _showCarriers(),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          CarriersScreen(controller: widget.controller),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 _MenuTile(
@@ -254,7 +363,7 @@ class _MoreScreenState extends State<MoreScreen> {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) =>
-                          DeliveryScreen(controller: widget.controller),
+                          PayoutsScreen(controller: widget.controller),
                     ),
                   ),
                 ),
@@ -263,7 +372,11 @@ class _MoreScreenState extends State<MoreScreen> {
                   icon: Icons.support_agent_outlined,
                   title: 'الدعم والمساعدة',
                   subtitle: 'تواصل مع فريق COD YOU',
-                  onTap: _support,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => HelpScreen(controller: widget.controller),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -309,9 +422,19 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  void _toast(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  Widget _businessTile(
+    IconData icon,
+    String title,
+    String subtitle,
+    Widget screen,
+  ) {
+    return _MenuTile(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: () =>
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
+    );
   }
 
   Future<void> _signOut() async {
@@ -386,79 +509,6 @@ class _MoreScreenState extends State<MoreScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _showCarriers() async {
-    final storeId = widget.controller.store!.id;
-    final connected = await Api.fetchConnectedCarriers(storeId);
-    if (!mounted) return;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: BrandColors.surfaceLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'شركات الشحن',
-              style: alex(
-                size: 18,
-                weight: FontWeight.w700,
-                color: BrandColors.onSurface,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'الناقلات المتصلة بمتجرك',
-              style: plex(size: 13, color: BrandColors.onSurfaceVariant),
-            ),
-            const SizedBox(height: 14),
-            if (connected.isEmpty)
-              const EmptyState(
-                icon: Icons.local_shipping_outlined,
-                title: 'لا ناقلات متصلة',
-                subtitle: 'اربط ناقلك من لوحة الويب',
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final c in connected)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: BrandColors.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        c,
-                        style: alex(
-                          size: 13,
-                          weight: FontWeight.w700,
-                          color: BrandColors.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _support() {
-    _toast('للتواصل: support@codyou.dz');
   }
 }
 

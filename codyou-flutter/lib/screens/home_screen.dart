@@ -13,6 +13,7 @@ import 'confirmation_screen.dart';
 import 'notifications_screen.dart';
 import 'order_details_screen.dart';
 import 'send_to_delivery_screen.dart';
+import 'global_search_screen.dart';
 import 'stock_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -44,6 +45,7 @@ class _HomeData {
   final List<Order> pending;
   final Map<String, double> scores;
   final List<double> dailySales;
+  final List<DailyPoint> series;
   final int lowStockCount;
   final int productsCount;
   final bool carrierConnected;
@@ -63,6 +65,7 @@ class _HomeData {
     required this.pending,
     required this.scores,
     required this.dailySales,
+    required this.series,
     required this.lowStockCount,
     required this.productsCount,
     required this.carrierConnected,
@@ -128,14 +131,25 @@ class _HomeScreenState extends State<HomeScreen> {
     final r = _range(_period);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final dailyFutures = [
-      for (var i = 6; i >= 0; i--)
-        Api.confirmedSales(
-          storeId,
-          from: _fmtDay(today.subtract(Duration(days: i))),
-          to: _fmtDay(today.subtract(Duration(days: i))),
-        ),
-    ];
+    // Daily series via RPC (single call); fall back to per-day sales queries.
+    List<DailyPoint> series = const [];
+    try {
+      series = await Api.fetchDailySeries(
+        storeId,
+        from: _fmtDay(today.subtract(const Duration(days: 6))),
+        to: _fmtDay(today),
+      );
+    } catch (_) {}
+    final dailyFutures = series.isEmpty
+        ? [
+            for (var i = 6; i >= 0; i--)
+              Api.confirmedSales(
+                storeId,
+                from: _fmtDay(today.subtract(Duration(days: i))),
+                to: _fmtDay(today.subtract(Duration(days: i))),
+              ),
+          ]
+        : const <Future<double>>[];
 
     final results = await Future.wait([
       Api.stats(storeId, from: r.from, to: r.to),
@@ -159,9 +173,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final events = results[8] as List<OrderEvent>;
     final recentOrders = results[9] as List<Order>;
     final cod = results[4] as (double, double, double);
-    final dailySales = <double>[
-      for (var i = 0; i < 7; i++) results[10 + i] as double,
+    final byDay = {for (final p in series) p.day: p};
+    final alignedSeries = [
+      for (var i = 6; i >= 0; i--)
+        byDay[_fmtDay(today.subtract(Duration(days: i)))],
     ];
+    final dailySales = series.isNotEmpty
+        ? [for (final p in alignedSeries) p?.sales ?? 0.0]
+        : <double>[for (var i = 0; i < 7; i++) results[10 + i] as double];
+    final alignedPoints = alignedSeries.whereType<DailyPoint>().toList();
 
     final scores = await Api.customerScores(
       storeId,
@@ -205,6 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
       pending: pending,
       scores: scores,
       dailySales: dailySales,
+      series: alignedPoints,
       lowStockCount: products.where((p) => p.stock <= thresholdOf(p)).length,
       productsCount: products.length,
       carrierConnected: carriers.isNotEmpty,
@@ -456,6 +477,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const Spacer(),
+                    InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              GlobalSearchScreen(controller: widget.controller),
+                        ),
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: BrandColors.surfaceLow,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.search,
+                          size: 20,
+                          color: BrandColors.onSurface,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -778,6 +823,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.payments_outlined,
                   title: 'المبيعات',
                   value: formatDA(data.sales),
+                  spark: [for (final p in data.series) p.sales],
                   sub: salesDelta == null
                       ? 'عن السابق'
                       : '${salesDelta >= 0 ? '+' : ''}${salesDelta.toStringAsFixed(1)}% عن السابق',
@@ -789,6 +835,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.account_balance_wallet_outlined,
                   title: 'صافي الربح',
                   value: formatDA(stats.netProfit),
+                  spark: [for (final p in data.series) p.profit],
                   sub: 'هامش ${margin.toStringAsFixed(1)}%',
                   valueColor: BrandColors.primary,
                 ),
@@ -1362,12 +1409,14 @@ class _KpiCard extends StatelessWidget {
   final String value;
   final String sub;
   final Color? valueColor;
+  final List<double>? spark;
   const _KpiCard({
     required this.icon,
     required this.title,
     required this.value,
     required this.sub,
     this.valueColor,
+    this.spark,
   });
 
   @override
@@ -1428,6 +1477,41 @@ class _KpiCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: plex(size: 11, color: BrandColors.primary),
           ),
+          if (spark != null && spark!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            _SparkBars(values: spark!),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SparkBars extends StatelessWidget {
+  final List<double> values;
+  const _SparkBars({required this.values});
+
+  @override
+  Widget build(BuildContext context) {
+    final maxV = values.fold<double>(0, (m, v) => v > m ? v : m);
+    return SizedBox(
+      height: 22,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < values.length; i++)
+            Expanded(
+              child: Container(
+                height: maxV <= 0 ? 4.0 : 3 + 19 * (values[i] / maxV),
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                decoration: BoxDecoration(
+                  color: i == values.length - 1
+                      ? BrandColors.primary
+                      : BrandColors.accent.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
         ],
       ),
     );

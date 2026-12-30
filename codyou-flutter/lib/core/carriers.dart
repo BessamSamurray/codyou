@@ -74,6 +74,49 @@ const kCarriers = <CarrierInfo>[
   ),
 ];
 
+/// Carriers merchants can link with their own API credentials (mirrors the
+/// web app's CONNECTABLE map in delivery settings).
+class ConnectableCarrier {
+  /// Display name sent to the `carrier-connect` edge function (web naming).
+  final String webName;
+  final String key;
+  final List<(String id, String labelAr)> fields;
+
+  const ConnectableCarrier({
+    required this.webName,
+    required this.key,
+    required this.fields,
+  });
+}
+
+const kConnectableCarriers = <ConnectableCarrier>[
+  ConnectableCarrier(
+    webName: 'ZR Express',
+    key: 'zrexpress',
+    fields: [('apiKey', 'مفتاح API'), ('tenantId', 'Tenant ID')],
+  ),
+  ConnectableCarrier(
+    webName: 'Ecom Delivery',
+    key: 'ecomdelivery',
+    fields: [('apiKey', 'مفتاح API'), ('apiToken', 'رمز API')],
+  ),
+  ConnectableCarrier(
+    webName: 'OSEN Logistic',
+    key: 'osenexpress',
+    fields: [('token', 'الرمز (Token)')],
+  ),
+  ConnectableCarrier(
+    webName: 'Terminal One Delivery',
+    key: 'terminaldelivery',
+    fields: [('token', 'الرمز (Token)')],
+  ),
+  ConnectableCarrier(
+    webName: 'Zimou Express',
+    key: 'zimou',
+    fields: [('token', 'الرمز (Token)')],
+  ),
+];
+
 /// Fuzzy lookup so stored carrier names ("Terminal 1", "OSEN Logistic",
 /// "Zimou Express", ...) resolve to a logo + tracking prefix.
 CarrierInfo? carrierByName(String? name) {

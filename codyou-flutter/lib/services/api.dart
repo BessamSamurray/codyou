@@ -731,4 +731,594 @@ class Api {
   static Future<void> resetPassword(String email) async {
     await _db.auth.resetPasswordForEmail(email.trim());
   }
+
+  static Future<void> resendConfirmation(String email) async {
+    await _db.auth.resend(type: OtpType.signup, email: email.trim());
+  }
+
+  static Future<void> updatePassword(String newPassword) async {
+    await _db.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
+  static Future<void> updateDisplayName(String name) async {
+    final uid = user?.id;
+    if (uid == null) throw Exception('no session');
+    await _db
+        .from('profiles')
+        .update({'display_name': name.trim()})
+        .eq('id', uid);
+    await _db.auth.updateUser(
+      UserAttributes(data: {'display_name': name.trim()}),
+    );
+  }
+
+  static Future<void> updateLanguage(String lang) async {
+    final uid = user?.id;
+    if (uid == null) return;
+    await _db.from('profiles').update({'language': lang}).eq('id', uid);
+  }
+
+  // --------------------------------------------------------------- store
+
+  static Future<void> updateStore(
+    String storeId, {
+    String? name,
+    String? phone,
+    String? wilaya,
+  }) async {
+    await _db
+        .from('stores')
+        .update({
+          'name': ?name?.trim(),
+          'phone': ?(phone != null && phone.trim().isNotEmpty
+              ? phone.trim()
+              : null),
+          'wilaya': ?wilaya,
+        })
+        .eq('id', storeId);
+  }
+
+  /// Persist questionnaire answers onto the store row (mirrors the web
+  /// onboarding wizard fields). Best-effort.
+  static Future<void> applyQuestionnaireAnswers(
+    String storeId,
+    Map<String, List<String>> answers,
+  ) async {
+    try {
+      await _db
+          .from('stores')
+          .update({
+            if ((answers['what_do_you_sell'] ?? const []).isNotEmpty)
+              'business_type': answers['what_do_you_sell']!.first,
+            if ((answers['daily_orders'] ?? const []).isNotEmpty)
+              'monthly_orders': answers['daily_orders']!.first,
+            if ((answers['order_sources'] ?? const []).isNotEmpty)
+              'sales_channels': answers['order_sources'],
+          })
+          .eq('id', storeId);
+    } catch (_) {
+      // Questionnaire backfill must not block signup.
+    }
+  }
+
+  // -------------------------------------------------------------- series
+
+  static Future<List<DailyPoint>> fetchDailySeries(
+    String storeId, {
+    String? from,
+    String? to,
+  }) async {
+    final data = await _db.rpc(
+      'get_dashboard_daily_series',
+      params: {'_store_id': storeId, '_from': from, '_to': to},
+    );
+    final rows = (data as List).cast<Map<String, dynamic>>();
+    return rows.map(DailyPoint.fromJson).toList();
+  }
+
+  // -------------------------------------------------------- customer notes
+
+  static List<String> _phoneVariants(String? phone) {
+    final digits = phoneDigits(phone);
+    if (digits.isEmpty) return const [];
+    final variants = <String>{digits, phone?.trim() ?? ''};
+    if (digits.startsWith('0')) {
+      variants.add('+213${digits.substring(1)}');
+      variants.add('213${digits.substring(1)}');
+      variants.add('+213${digits.substring(1)}');
+    } else if (digits.startsWith('213')) {
+      variants.add('0${digits.substring(3)}');
+      variants.add('+$digits');
+    }
+    return variants.where((v) => v.isNotEmpty).toList();
+  }
+
+  static Future<List<CustomerNote>> fetchCustomerNotes(
+    String storeId,
+    String phone,
+  ) async {
+    final variants = _phoneVariants(phone);
+    if (variants.isEmpty) return const [];
+    final rows = await _db
+        .from('customer_notes')
+        .select('*')
+        .eq('store_id', storeId)
+        .inFilter('customer_phone', variants)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return rows.map(CustomerNote.fromJson).toList();
+  }
+
+  static Future<void> addCustomerNote(
+    String storeId,
+    String phone,
+    String body,
+  ) async {
+    await _db.from('customer_notes').insert({
+      'store_id': storeId,
+      'customer_phone': phoneDigits(phone),
+      'body': body.trim(),
+      'author_id': user?.id,
+    });
+  }
+
+  static Future<void> updateCustomerNote(
+    String storeId,
+    String noteId,
+    String body,
+  ) async {
+    await _db
+        .from('customer_notes')
+        .update({'body': body.trim()})
+        .eq('id', noteId)
+        .eq('store_id', storeId);
+  }
+
+  static Future<void> deleteCustomerNote(String storeId, String noteId) async {
+    await _db
+        .from('customer_notes')
+        .delete()
+        .eq('id', noteId)
+        .eq('store_id', storeId);
+  }
+
+  // ------------------------------------------------------------- products
+
+  static Future<void> updateProduct(
+    String storeId,
+    String productId,
+    Map<String, Object?> fields,
+  ) async {
+    await _db
+        .from('products')
+        .update(fields)
+        .eq('id', productId)
+        .eq('store_id', storeId);
+  }
+
+  /// Soft delete: inactive products disappear from fetchProducts lists.
+  static Future<void> deleteProduct(String storeId, String productId) async {
+    await _db
+        .from('products')
+        .update({'active': false})
+        .eq('id', productId)
+        .eq('store_id', storeId);
+  }
+
+  static Future<void> updateOrderFull(
+    String storeId,
+    String orderId, {
+    required Map<String, Object?> fields,
+    required List<OrderItem> items,
+  }) async {
+    await _db
+        .from('orders')
+        .update(fields)
+        .eq('id', orderId)
+        .eq('store_id', storeId);
+    await _db
+        .from('order_items')
+        .delete()
+        .eq('order_id', orderId)
+        .eq('store_id', storeId);
+    if (items.isNotEmpty) {
+      await _db.from('order_items').insert([
+        for (final i in items)
+          {
+            'store_id': storeId,
+            'order_id': orderId,
+            'product_id': i.productId,
+            'name': i.name,
+            'quantity': i.quantity,
+            'price': i.price,
+          },
+      ]);
+    }
+  }
+
+  // ---------------------------------------------------- expenses & ads
+
+  static Future<List<Expense>> fetchExpenses(String storeId) async {
+    final rows = await _db
+        .from('expenses')
+        .select('*')
+        .eq('store_id', storeId)
+        .order('date', ascending: false)
+        .limit(300);
+    return rows.map(Expense.fromJson).toList();
+  }
+
+  static Future<void> addExpense(
+    String storeId, {
+    required double amount,
+    required String category,
+    required String date,
+    String? note,
+  }) async {
+    await _db.from('expenses').insert({
+      'store_id': storeId,
+      'amount': amount,
+      'category': category,
+      'date': date,
+      'note': note?.trim().isEmpty ?? true ? null : note!.trim(),
+    });
+  }
+
+  static Future<void> deleteExpense(String storeId, String id) async {
+    await _db.from('expenses').delete().eq('id', id).eq('store_id', storeId);
+  }
+
+  static Future<List<AdSpend>> fetchAdSpend(String storeId) async {
+    final rows = await _db
+        .from('ad_spend')
+        .select('*')
+        .eq('store_id', storeId)
+        .order('date', ascending: false)
+        .limit(300);
+    return rows.map(AdSpend.fromJson).toList();
+  }
+
+  static Future<void> addAdSpend(
+    String storeId, {
+    required String platform,
+    required double amount,
+    required String date,
+    String? note,
+  }) async {
+    await _db.from('ad_spend').insert({
+      'store_id': storeId,
+      'platform': platform.trim(),
+      'amount': amount,
+      'date': date,
+      'note': note?.trim().isEmpty ?? true ? null : note!.trim(),
+    });
+  }
+
+  static Future<void> deleteAdSpend(String storeId, String id) async {
+    await _db.from('ad_spend').delete().eq('id', id).eq('store_id', storeId);
+  }
+
+  // --------------------------------------------------------------- payouts
+
+  /// Record a carrier payout and link the collected shipments to it
+  /// (`shipments.payout_id`, `collected = true`).
+  static Future<void> recordPayout(
+    String storeId, {
+    required String carrier,
+    required double amount,
+    required String paidAt,
+    String? note,
+    List<String> shipmentIds = const [],
+  }) async {
+    final row = await _db
+        .from('payouts')
+        .insert({
+          'store_id': storeId,
+          'carrier': carrier,
+          'amount': amount,
+          'paid_at': paidAt,
+          'note': note?.trim().isEmpty ?? true ? null : note!.trim(),
+          'created_by': user?.id,
+        })
+        .select('id')
+        .single();
+    if (shipmentIds.isNotEmpty) {
+      await _db
+          .from('shipments')
+          .update({
+            'collected': true,
+            'collected_at': DateTime.now().toUtc().toIso8601String(),
+            'payout_id': row['id'],
+          })
+          .eq('store_id', storeId)
+          .inFilter('id', shipmentIds);
+    }
+  }
+
+  static Future<void> deletePayout(String storeId, String id) async {
+    await _db.from('payouts').delete().eq('id', id).eq('store_id', storeId);
+  }
+
+  static Future<void> setShipmentCollected(
+    String storeId,
+    String shipmentId,
+    bool collected,
+  ) async {
+    await _db
+        .from('shipments')
+        .update({
+          'collected': collected,
+          'collected_at': collected
+              ? DateTime.now().toUtc().toIso8601String()
+              : null,
+        })
+        .eq('id', shipmentId)
+        .eq('store_id', storeId);
+  }
+
+  static Future<void> updateShipment(
+    String storeId,
+    String shipmentId, {
+    String? trackingNumber,
+    String? carrier,
+  }) async {
+    await _db
+        .from('shipments')
+        .update({
+          'tracking_number': ?trackingNumber?.trim(),
+          'carrier': ?carrier,
+        })
+        .eq('id', shipmentId)
+        .eq('store_id', storeId);
+  }
+
+  // --------------------------------------------------------------- carriers
+
+  static Future<void> disconnectCarrier(String storeId, String company) async {
+    await _db
+        .from('store_delivery_companies')
+        .delete()
+        .eq('store_id', storeId)
+        .eq('company', company);
+  }
+
+  /// Connect a carrier with merchant credentials via the same
+  /// `carrier-connect` edge function the web app uses.
+  static Future<void> connectCarrierWithCredentials(
+    String storeId,
+    String carrier,
+    Map<String, String> values,
+  ) async {
+    final response = await _db.functions.invoke(
+      'carrier-connect',
+      body: {
+        'store_id': storeId,
+        'carrier': carrier,
+        ...values,
+        'credentials': values,
+      },
+    );
+    final data = response.data;
+    if (data is Map && data['error'] != null) {
+      throw Exception('${data['error']}');
+    }
+  }
+
+  // ------------------------------------------------------------------ team
+
+  static Future<String?> myRole(String storeId) async {
+    final uid = user?.id;
+    if (uid == null) return null;
+    try {
+      final row = await _db
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', uid)
+          .eq('store_id', storeId)
+          .maybeSingle();
+      return row?['role'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<List<TeamMember>> fetchTeamMembers(String storeId) async {
+    final rows = await _db
+        .from('user_roles')
+        .select('user_id, role')
+        .eq('store_id', storeId)
+        .order('created_at', ascending: true)
+        .limit(100);
+    final ids = rows.map((r) => r['user_id'] as String).toList();
+    final names = <String, String>{};
+    if (ids.isNotEmpty) {
+      try {
+        final profiles = await _db
+            .from('profiles')
+            .select('id, display_name')
+            .inFilter('id', ids);
+        for (final p in profiles) {
+          names[p['id'] as String] = (p['display_name'] as String?) ?? '';
+        }
+      } catch (_) {}
+    }
+    return [
+      for (final r in rows)
+        TeamMember(
+          userId: r['user_id'] as String,
+          role: (r['role'] as String?) ?? 'agent',
+          displayName: names[r['user_id']] ?? '',
+        ),
+    ];
+  }
+
+  static Future<List<TeamInvite>> fetchInvites(String storeId) async {
+    final rows = await _db
+        .from('team_invites')
+        .select('*')
+        .eq('store_id', storeId)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return rows.map(TeamInvite.fromJson).toList();
+  }
+
+  static Future<void> createInvite(
+    String storeId,
+    String email,
+    String role,
+  ) async {
+    await _db.from('team_invites').insert({
+      'store_id': storeId,
+      'email': email.trim().toLowerCase(),
+      'role': role,
+      'status': 'pending',
+    });
+  }
+
+  static Future<void> cancelInvite(String storeId, String inviteId) async {
+    await _db
+        .from('team_invites')
+        .delete()
+        .eq('id', inviteId)
+        .eq('store_id', storeId);
+  }
+
+  static Future<void> removeMember(String storeId, String userId) async {
+    await _db
+        .from('user_roles')
+        .delete()
+        .eq('store_id', storeId)
+        .eq('user_id', userId);
+  }
+
+  // -------------------------------------------------------------- api keys
+
+  static Future<List<ApiKeyEntry>> fetchApiKeys(String storeId) async {
+    final rows = await _db
+        .from('api_keys')
+        .select('id, name, key_prefix, created_at, last_used_at, revoked_at')
+        .eq('store_id', storeId)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return rows.map(ApiKeyEntry.fromJson).toList();
+  }
+
+  /// Creates a key via the `create_api_key` RPC; returns the one-time secret.
+  static Future<String> createApiKey(String storeId, String name) async {
+    final data = await _db.rpc(
+      'create_api_key',
+      params: {'p_name': name.trim(), 'p_store_id': storeId},
+    );
+    if (data is Map) {
+      final key = data['api_key'] ?? data['key'] ?? data['secret'];
+      if (key != null) return '$key';
+    }
+    throw Exception('تعذر إنشاء المفتاح');
+  }
+
+  static Future<void> revokeApiKey(String storeId, String keyId) async {
+    await _db
+        .from('api_keys')
+        .update({'revoked_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('id', keyId)
+        .eq('store_id', storeId);
+  }
+
+  // -------------------------------------------------------------- blacklist
+
+  static Future<List<BlacklistEntry>> fetchBlacklist(String storeId) async {
+    final rows = await _db
+        .from('blacklist')
+        .select('*')
+        .eq('store_id', storeId)
+        .order('created_at', ascending: false)
+        .limit(500);
+    return rows.map(BlacklistEntry.fromJson).toList();
+  }
+
+  static Future<void> removeFromBlacklist(String storeId, String id) async {
+    await _db.from('blacklist').delete().eq('id', id).eq('store_id', storeId);
+  }
+
+  // -------------------------------------------------------------------- sms
+
+  static Future<List<SmsNotification>> fetchSmsNotifications(
+    String storeId,
+  ) async {
+    final rows = await _db
+        .from('sms_notifications')
+        .select('*')
+        .eq('store_id', storeId)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return rows.map(SmsNotification.fromJson).toList();
+  }
+
+  static Future<void> resendSms(SmsNotification notification) async {
+    final response = await _db.functions.invoke(
+      'send-sms',
+      body: {
+        'order_id': notification.orderId,
+        'phone': notification.phone,
+        'message': notification.message,
+        'status_kind': 'manual',
+      },
+    );
+    final data = response.data;
+    if (data is Map && data['success'] != true) {
+      throw Exception('${data['error'] ?? 'فشل الإرسال'}');
+    }
+  }
+
+  // --------------------------------------------------------- daily summary
+
+  static Future<Map<String, dynamic>> dailySummaryStatus(String storeId) async {
+    final response = await _db.functions.invoke(
+      'daily-summary',
+      body: {'action': 'status', 'store_id': storeId},
+    );
+    final data = response.data;
+    return data is Map ? Map<String, dynamic>.from(data) : {};
+  }
+
+  static Future<void> saveDailySummary(
+    String storeId, {
+    required bool enabled,
+    required String time,
+    required String phone,
+    required String lang,
+  }) async {
+    final response = await _db.functions.invoke(
+      'daily-summary',
+      body: {
+        'action': 'save_settings',
+        'store_id': storeId,
+        'status': enabled ? 'active' : 'paused',
+        'settings': {'time': time, 'phone': phone, 'lang': lang},
+      },
+    );
+    final data = response.data;
+    if (data is Map && data['error'] != null) {
+      throw Exception('${data['error']}');
+    }
+  }
+
+  static Future<void> sendDailyTest(
+    String storeId, {
+    required String phone,
+    required String lang,
+  }) async {
+    final response = await _db.functions.invoke(
+      'daily-summary',
+      body: {
+        'action': 'send_test',
+        'store_id': storeId,
+        'settings': {'phone': phone, 'lang': lang},
+      },
+    );
+    final data = response.data;
+    if (data is Map && data['error'] != null) {
+      throw Exception('${data['error']}');
+    }
+  }
 }

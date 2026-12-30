@@ -16,7 +16,10 @@ import 'app_shell.dart';
 import 'delivery_screen.dart';
 import 'new_order_screen.dart';
 import 'order_details_screen.dart';
+import 'order_edit_screen.dart';
 import 'send_to_delivery_screen.dart';
+import 'sms_log_screen.dart';
+import 'templates_screen.dart';
 
 /// "الطلبات" (RTL-2) — searchable/filterable order list with bulk selection,
 /// carrier/wilaya/date filters, saved filters, CSV export, warning chips,
@@ -757,6 +760,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               ),
             _actionTile(ctx, Icons.sms_outlined, 'إرسال رسالة SMS', 'sms'),
             _actionTile(ctx, Icons.chat, 'قوالب واتساب الجاهزة', 'templates'),
+            _actionTile(ctx, Icons.edit_outlined, 'تعديل الطلب', 'edit'),
             _actionTile(
               ctx,
               Icons.receipt_long_outlined,
@@ -786,6 +790,19 @@ class _OrdersScreenState extends State<OrdersScreen> {
         }
       case 'templates':
         await _whatsappTemplates(order);
+      case 'edit':
+        final savedEdit = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => OrderEditScreen(
+              order: order,
+              storeId: widget.controller.store!.id,
+            ),
+          ),
+        );
+        if (savedEdit == true) {
+          _reload();
+          widget.controller.refreshStats();
+        }
       case 'details':
         await _openDetails(order);
       case 'blacklist':
@@ -870,13 +887,36 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   Future<void> _whatsappTemplates(Order order) async {
+    final storeTemplates = await loadWhatsAppTemplates(
+      widget.controller.store!.id,
+    );
+    if (!mounted) return;
+    String renderKind(String kind, String fallback) {
+      final stored = storeTemplates[kind];
+      if (stored == null) return fallback;
+      return renderTemplate(stored, {
+        'name': order.customerName ?? '',
+        'number': orderNumber(order.number),
+        'product': order.productLine,
+        'amount': formatDA(order.total),
+        'wilaya': wilayaLabel(order.wilaya),
+        'store': widget.controller.store?.name ?? '',
+      });
+    }
+
     final templates = <String, String>{
-      'تأكيد الطلب':
-          'مرحباً ${order.customerName ?? ''}، نؤكد طلبك ${orderNumber(order.number)} بمبلغ ${formatDA(order.total)} — هل تأكده؟',
-      'تذكير بالدفع عند الاستلام':
-          'مرحباً ${order.customerName ?? ''}، طلبك ${orderNumber(order.number)} في الطريق — جهّز ${formatDA(order.total)} للدفع عند الاستلام من فضلك.',
-      'إشعار الشحن':
-          'مرحباً ${order.customerName ?? ''}، تم شحن طلبك ${orderNumber(order.number)}${order.trackingNumber != null ? ' برقم تتبع ${order.trackingNumber}' : ''} وسيصلك قريباً.',
+      'تأكيد الطلب': renderKind(
+        'confirmation',
+        'مرحباً ${order.customerName ?? ''}، نؤكد طلبك ${orderNumber(order.number)} بمبلغ ${formatDA(order.total)} — هل تأكده؟',
+      ),
+      'تذكير بالدفع عند الاستلام': renderKind(
+        'shipped',
+        'مرحباً ${order.customerName ?? ''}، طلبك ${orderNumber(order.number)} في الطريق — جهّز ${formatDA(order.total)} للدفع عند الاستلام من فضلك.',
+      ),
+      'إشعار الشحن': renderKind(
+        'delivered',
+        'مرحباً ${order.customerName ?? ''}، تم شحن طلبك ${orderNumber(order.number)}${order.trackingNumber != null ? ' برقم تتبع ${order.trackingNumber}' : ''} وسيصلك قريباً.',
+      ),
     };
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -1263,6 +1303,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               'saved',
             ),
             _actionTile(ctx, Icons.refresh, 'تحديث القائمة', 'refresh'),
+            _actionTile(ctx, Icons.sms_outlined, 'سجل الرسائل SMS', 'smslog'),
           ],
         ),
       ),
@@ -1273,6 +1314,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
         await _exportCsv(_visibleOrders);
       case 'saved':
         await _showSavedFilters();
+      case 'smslog':
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SmsLogScreen(controller: widget.controller),
+          ),
+        );
       case 'refresh':
         _reload();
     }

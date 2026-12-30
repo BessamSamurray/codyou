@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/carriers.dart';
+import 'auth_flow_screens.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 
@@ -179,8 +183,10 @@ class _SignupScreenState extends State<SignupScreen> {
       );
       if (!mounted) return;
       if (result == 'confirm') {
-        setState(
-          () => _info = 'Account created — please confirm the link sent to your email, then sign in.',
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => EmailConfirmationScreen(email: _email.text.trim()),
+          ),
         );
         return;
       }
@@ -199,6 +205,21 @@ class _SignupScreenState extends State<SignupScreen> {
           }
         } catch (_) {}
       }
+      if (!mounted) return;
+      // Persist questionnaire answers onto the store (best effort).
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString('onboarding_answers');
+        final uid = Api.user?.id;
+        final store = uid == null ? null : await Api.fetchStore(uid);
+        if (raw != null && store != null) {
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          final answers = decoded.map(
+            (k, v) => MapEntry(k, (v as List).map((e) => '$e').toList()),
+          );
+          await Api.applyQuestionnaireAnswers(store.id, answers);
+        }
+      } catch (_) {}
       if (!mounted) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {

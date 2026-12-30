@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
+import '../core/carriers.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
@@ -179,6 +180,106 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('تعذر تحديث الشحنة')));
+    }
+  }
+
+  Future<void> _toggleCollected(Shipment s) async {
+    try {
+      await Api.setShipmentCollected(
+        widget.controller.store!.id,
+        s.id,
+        !s.collected,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            s.collected ? 'تم إلغاء تعليم التحصيل' : 'تم تعليم الشحنة كمُحصّلة',
+          ),
+        ),
+      );
+      _reload();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('تعذر تحديث حالة التحصيل')));
+    }
+  }
+
+  Future<void> _editShipment(Shipment s) async {
+    final tracking = TextEditingController(text: s.trackingNumber ?? '');
+    String carrier = carrierByName(s.carrier)?.name ?? s.carrier;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          backgroundColor: BrandColors.surfaceLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'تعديل الشحنة',
+            style: alex(size: 17, weight: FontWeight.w700),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: tracking,
+                textDirection: TextDirection.ltr,
+                style: plex(size: 14),
+                decoration: const InputDecoration(labelText: 'رقم التتبع'),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: carrier,
+                style: plex(size: 14, color: BrandColors.onSurface),
+                dropdownColor: BrandColors.surfaceLowest,
+                decoration: const InputDecoration(labelText: 'شركة الشحن'),
+                items: [
+                  if (!kCarriers.any((c) => c.name == carrier))
+                    DropdownMenuItem(value: carrier, child: Text(carrier)),
+                  for (final c in kCarriers)
+                    DropdownMenuItem(value: c.name, child: Text(c.name)),
+                ],
+                onChanged: (v) => setDialog(() => carrier = v ?? carrier),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                'إلغاء',
+                style: plex(size: 14, color: BrandColors.onSurfaceVariant),
+              ),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true || !mounted) return;
+    try {
+      await Api.updateShipment(
+        widget.controller.store!.id,
+        s.id,
+        trackingNumber: tracking.text.trim(),
+        carrier: carrier,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('تم حفظ تعديلات الشحنة')));
+      _reload();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('تعذر حفظ التعديلات')));
     }
   }
 
@@ -496,6 +597,9 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                               stalledDays: _stalledDays(visible[i]),
                               onBordereau: () => _bordereau(visible[i], data),
                               onUpdateStatus: () => _updateStatus(visible[i]),
+                              onToggleCollected: () =>
+                                  _toggleCollected(visible[i]),
+                              onEditShipment: () => _editShipment(visible[i]),
                               onDelete: () => _deleteShipment(visible[i]),
                               onOpenOrder: () => _openOrder(visible[i], data),
                             ),
@@ -692,6 +796,8 @@ class _ShipmentCard extends StatelessWidget {
   final int stalledDays;
   final VoidCallback onBordereau;
   final VoidCallback onUpdateStatus;
+  final VoidCallback onToggleCollected;
+  final VoidCallback onEditShipment;
   final VoidCallback onDelete;
   final VoidCallback onOpenOrder;
 
@@ -701,6 +807,8 @@ class _ShipmentCard extends StatelessWidget {
     required this.stalledDays,
     required this.onBordereau,
     required this.onUpdateStatus,
+    required this.onToggleCollected,
+    required this.onEditShipment,
     required this.onDelete,
     required this.onOpenOrder,
   });
@@ -826,6 +934,24 @@ class _ShipmentCard extends StatelessWidget {
                   ),
                 ),
               ),
+              IconButton(
+                onPressed: onToggleCollected,
+                tooltip: s.collected
+                    ? 'محصّلة — اضغط للإلغاء'
+                    : 'تعليم كمُحصّلة',
+                style: IconButton.styleFrom(
+                  backgroundColor: s.collected
+                      ? BrandColors.primaryContainer
+                      : BrandColors.surfaceLow,
+                ),
+                icon: Icon(
+                  Icons.payments_outlined,
+                  size: 19,
+                  color: s.collected
+                      ? BrandColors.primary
+                      : BrandColors.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(width: 4),
               if (stalled)
                 IconButton(
@@ -840,6 +966,7 @@ class _ShipmentCard extends StatelessWidget {
                   color: BrandColors.surfaceLowest,
                   onSelected: (v) {
                     if (v == 'order') onOpenOrder();
+                    if (v == 'edit') onEditShipment();
                     if (v == 'delete') onDelete();
                   },
                   itemBuilder: (context) => [
@@ -848,6 +975,10 @@ class _ShipmentCard extends StatelessWidget {
                         value: 'order',
                         child: Text('عرض الطلب'),
                       ),
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Text('تعديل الشحنة'),
+                    ),
                     const PopupMenuItem(
                       value: 'delete',
                       child: Text(

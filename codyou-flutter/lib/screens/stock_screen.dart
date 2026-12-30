@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../services/api.dart';
 import '../widgets/common.dart';
 import 'app_shell.dart';
+import 'product_edit_screen.dart';
 
 /// "المخزون" (RTL-9) — products with stock levels, manual adjustments via
 /// the atomic `adjust_stock` RPC, and the stock movement history.
@@ -290,111 +291,6 @@ class _StockScreenState extends State<StockScreen> {
     );
   }
 
-  Future<void> _addProduct() async {
-    final name = TextEditingController();
-    final price = TextEditingController();
-    final cost = TextEditingController();
-    final stock = TextEditingController(text: '0');
-    String category = 'إلكترونيات';
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialog) => AlertDialog(
-          backgroundColor: BrandColors.surfaceLowest,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Text(
-            'إضافة منتج',
-            style: alex(size: 18, weight: FontWeight.w700),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: name,
-                  style: plex(size: 14),
-                  decoration: const InputDecoration(hintText: 'اسم المنتج'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: price,
-                  keyboardType: TextInputType.number,
-                  textDirection: TextDirection.ltr,
-                  style: plex(size: 14),
-                  decoration: const InputDecoration(hintText: 'السعر (دج)'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: cost,
-                  keyboardType: TextInputType.number,
-                  textDirection: TextDirection.ltr,
-                  style: plex(size: 14),
-                  decoration: const InputDecoration(hintText: 'التكلفة (دج)'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: stock,
-                  keyboardType: TextInputType.number,
-                  textDirection: TextDirection.ltr,
-                  style: plex(size: 14),
-                  decoration: const InputDecoration(
-                    hintText: 'الكمية الابتدائية',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: category,
-                  style: plex(size: 14, color: BrandColors.onSurface),
-                  dropdownColor: BrandColors.surfaceLowest,
-                  decoration: const InputDecoration(hintText: 'التصنيف'),
-                  items: const ['إلكترونيات', 'ملابس', 'تجميل']
-                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                      .toList(),
-                  onChanged: (v) => setDialog(() => category = v ?? category),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
-                'إلغاء',
-                style: plex(size: 14, color: BrandColors.onSurfaceVariant),
-              ),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('حفظ'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (saved != true) return;
-    try {
-      await Api.createProduct(
-        widget.controller.store!.id,
-        name: name.text.trim(),
-        price:
-            double.tryParse(price.text.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0,
-        cost: double.tryParse(cost.text.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0,
-        stock: int.tryParse(stock.text.trim()) ?? 0,
-        category: category,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تمت إضافة المنتج')));
-      _reload();
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تعذر إضافة المنتج')));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -573,7 +469,10 @@ class _StockScreenState extends State<StockScreen> {
                           for (var i = 0; i < visible.length; i++) ...[
                             FadeSlideIn(
                               index: i,
-                              child: _productCard(visible[i]),
+                              child: GestureDetector(
+                                onTap: () => _openProduct(visible[i]),
+                                child: _productCard(visible[i]),
+                              ),
                             ),
                             const SizedBox(height: 10),
                           ],
@@ -675,6 +574,25 @@ class _StockScreenState extends State<StockScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _addProduct() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ProductEditScreen(storeId: widget.controller.store!.id),
+      ),
+    );
+    if (saved == true && mounted) _reload();
+  }
+
+  Future<void> _openProduct(Product p) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ProductEditScreen(storeId: widget.controller.store!.id, product: p),
+      ),
+    );
+    if (saved == true && mounted) _reload();
   }
 
   Widget _productCard(Product p) {

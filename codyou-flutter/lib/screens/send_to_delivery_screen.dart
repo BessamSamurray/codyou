@@ -45,6 +45,7 @@ class _SendToDeliveryScreenState extends State<SendToDeliveryScreen> {
   bool _creating = false;
   bool _failed = false;
   String? _tracking;
+  Set<String>? _connectedNames;
 
   @override
   void initState() {
@@ -56,6 +57,21 @@ class _SendToDeliveryScreenState extends State<SendToDeliveryScreen> {
     _wilaya = digits.padLeft(2, '0');
     if (!kWilayas.containsKey(_wilaya)) _wilaya = '16';
     _deliveryType = widget.order.deliveryType == 'pickup' ? 'pickup' : 'home';
+    _loadConnected();
+  }
+
+  Future<void> _loadConnected() async {
+    try {
+      final names = await Api.fetchConnectedCarriers(widget.storeId);
+      if (!mounted) return;
+      setState(
+        () => _connectedNames = names
+            .map((n) => carrierByName(n)?.name ?? n)
+            .toSet(),
+      );
+    } catch (_) {
+      // Fall back to showing the full catalog.
+    }
   }
 
   @override
@@ -113,6 +129,10 @@ class _SendToDeliveryScreenState extends State<SendToDeliveryScreen> {
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
+    final connected = _connectedNames;
+    final shownCarriers = (connected == null || connected.isEmpty)
+        ? kCarriers
+        : kCarriers.where((c) => connected.contains(c.name)).toList();
     return Scaffold(
       backgroundColor: BrandColors.surface,
       body: SafeArea(
@@ -173,7 +193,7 @@ class _SendToDeliveryScreenState extends State<SendToDeliveryScreen> {
                           ),
                         ),
                         Text(
-                          '${kCarriers.length} شركة متصلة',
+                          '${shownCarriers.length} شركة',
                           style: plex(
                             size: 12,
                             weight: FontWeight.w700,
@@ -193,9 +213,9 @@ class _SendToDeliveryScreenState extends State<SendToDeliveryScreen> {
                             crossAxisSpacing: 10,
                             childAspectRatio: 0.92,
                           ),
-                      itemCount: kCarriers.length,
+                      itemCount: shownCarriers.length,
                       itemBuilder: (context, i) {
-                        final c = kCarriers[i];
+                        final c = shownCarriers[i];
                         final selected = _carrier == c.name;
                         return Material(
                           color: Colors.transparent,

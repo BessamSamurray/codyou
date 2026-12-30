@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,7 +108,13 @@ class _AuthGateState extends State<AuthGate> {
       0 => MotionSplash(onFinished: () => setState(() => _stage = 1)),
       1 => IntroFlow(onFinished: () => setState(() => _stage = 2)),
       2 => QuestionnaireFlow(
-        onFinished: (_) => setState(() => _stage = 3),
+        onFinished: (answers) async {
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('onboarding_answers', jsonEncode(answers));
+          } catch (_) {}
+          if (mounted) setState(() => _stage = 3);
+        },
         onBack: () => setState(() => _stage = 1),
       ),
       3 => PreparingScreen(onFinished: () => setState(() => _stage = 4)),
