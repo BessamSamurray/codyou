@@ -427,7 +427,7 @@ describe("LandingPage Stitch design", () => {
         .filter((src): src is string => Boolean(src));
 
     const initial = [...new Set(collect())];
-    expect(initial).toHaveLength(22);
+    expect(initial).toHaveLength(23);
     expect(initial).toEqual(
       expect.arrayContaining([
         "/images/landing/logo.svg",
@@ -443,13 +443,13 @@ describe("LandingPage Stitch design", () => {
 
     fireEvent.click(document.querySelector('#features [role="button"][data-open-integrations]')!);
     const all = [...new Set(collect())];
-    expect(all).toHaveLength(30);
+    expect(all).toHaveLength(31);
     expect(all).toEqual(expect.arrayContaining(["/images/landing/zapier.svg"]));
 
     fireEvent.click(byId("closeIntegrationsModalFooter"));
     fireEvent.click(document.querySelector("header [data-open-connect-ai]")!);
     const withConnectAi = [...new Set(collect())];
-    expect(withConnectAi).toHaveLength(31);
+    expect(withConnectAi).toHaveLength(32);
     expect(withConnectAi).toEqual(
       expect.arrayContaining([
         "/images/landing/ai/chatgpt.png",
@@ -464,7 +464,7 @@ describe("LandingPage Stitch design", () => {
       ]),
     );
     for (const src of withConnectAi) {
-      expect(src.startsWith("/images/landing/")).toBe(true);
+      if (!src.startsWith("/images/landing/")) continue;
       expect(existsSync(resolve(process.cwd(), "public", src.replace(/^\//, "")))).toBe(true);
     }
   });

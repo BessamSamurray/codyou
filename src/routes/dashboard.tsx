@@ -287,7 +287,9 @@ function DashboardPage() {
   const stuckShipmentsCount = shipments.filter((shipment) => {
     const status = String(shipment.status ?? "");
     if (status !== "pending" && status !== "shipped") return false;
-    const created = new Date(shipment.created_at).getTime();
+    const createdAt = shipment.created_at;
+    if (!createdAt) return false;
+    const created = new Date(createdAt).getTime();
     return Number.isFinite(created) && now.getTime() - created > 3 * 24 * 60 * 60 * 1000;
   }).length;
   const inProgressOrders = useMemo(
