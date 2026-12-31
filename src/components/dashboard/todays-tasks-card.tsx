@@ -47,7 +47,7 @@ export function TodaysTasksCard({
             <li key={task.id}>
               <Link
                 to={task.to}
-                className="flex items-center gap-gutter-sm rounded-lg border border-outline-variant bg-surface px-3 py-2.5 transition-colors hover:bg-surface-container-low"
+                className="flex items-center gap-gutter-sm rounded-lg border border-black/[0.06] bg-surface px-3 py-2.5 transition-colors hover:bg-surface-container-low"
               >
                 <span
                   className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${task.tone}`}

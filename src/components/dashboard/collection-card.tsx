@@ -29,7 +29,7 @@ export function CollectionCard({
         </span>
       </div>
       {carriers.length ? (
-        <ul className="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <ul className="flex flex-col gap-gutter-sm border-t border-black/[0.06] pt-gutter-md">
           {carriers.map((entry) => (
             <li key={entry.carrier} className="flex items-center gap-gutter-sm">
               <CarrierTile carrier={entry.carrier} size="xs" alt="" />
@@ -43,7 +43,7 @@ export function CollectionCard({
           ))}
         </ul>
       ) : (
-        <p className="border-t border-outline-variant pt-gutter-md font-body text-body-md text-on-surface-variant">
+        <p className="border-t border-black/[0.06] pt-gutter-md font-body text-body-md text-on-surface-variant">
           {copy.noPendingCod}
         </p>
       )}
