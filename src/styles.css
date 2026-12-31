@@ -337,10 +337,12 @@
     visibility: hidden !important;
   }
 
-  /* Custom scrollbar: thin, emerald thumb, hidden track. */
+  /* Custom scrollbar: Apple-style thin neutral thumb floating in an 8px
+     lane, transparent track. (The rail's own scroll area hides its
+     scrollbar via utilities in dashboard-shell.tsx.) */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-accent) transparent;
+    scrollbar-color: rgb(0 0 0 / 0.28) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -353,12 +355,14 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--color-accent);
-    border-radius: 4px;
+    background-color: rgb(0 0 0 / 0.28);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-primary);
+    background-color: rgb(0 0 0 / 0.45);
   }
 
   /* Unified typography across Arabic/French/English, matching the landing page. */
@@ -378,6 +382,21 @@
   html[lang="fr"] body,
   html[lang="en"] body {
     font-family: var(--font-body);
+  }
+}
+
+/* Compact rail on short viewports: the 13-item rail needs ~700px at full
+   size, which overflows (with its scrollbar hidden) on typical laptop
+   heights. Tightening item padding/gaps lets every item fit without
+   scrolling. Unlayered on purpose so it beats the py-2/gap utilities. */
+@media (max-height: 820px) {
+  .cod-rail-item {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .cod-rail-nav {
+    gap: 2px;
   }
 }
 

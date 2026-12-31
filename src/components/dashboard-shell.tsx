@@ -291,7 +291,7 @@ export function DashboardShell({
           active
             ? "flex flex-col items-center gap-1 rounded-2xl bg-[#064E3B] px-1 py-2.5 text-white shadow-sm transition-all duration-200"
             : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-on-surface-variant transition-all duration-200 hover:bg-surface-container-low hover:text-on-surface"
-        } ${pinned ? "mt-auto w-full" : "w-full"}`}
+        } cod-rail-item ${pinned ? "mt-auto w-full" : "w-full"}`}
       >
         <span
           className={`material-symbols-outlined ${active ? "text-[20px]" : "text-[19px]"}`}
@@ -312,7 +312,7 @@ export function DashboardShell({
     );
   };
   const RailLinks = () => (
-    <nav aria-label={t.nav.home} className="flex w-full flex-col items-center gap-1">
+    <nav aria-label={t.nav.home} className="cod-rail-nav flex w-full flex-col items-center gap-1">
       {railItems.map((item) => renderItem(item))}
     </nav>
   );
