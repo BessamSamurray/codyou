@@ -109,7 +109,7 @@ export function SyncHeroBanner({
         </div>
 
         <div className="lg:col-span-3">
-          <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+          <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-[#043927]/75 p-4 backdrop-blur-md">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-medium text-[#ECFDF5]">{copy.confirmRate}</span>
               <span

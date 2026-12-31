@@ -25,7 +25,7 @@ export function ChartRangeToggle({
     <div
       role="group"
       aria-label={copy.chartDays}
-      className="inline-flex items-center rounded-md border border-outline-variant bg-surface-container-low p-0.5"
+      className="inline-flex items-center rounded-full border border-black/[0.05] bg-surface-container-low p-1"
       dir="ltr"
     >
       {([7, 30] as const).map((days) => (
@@ -34,10 +34,10 @@ export function ChartRangeToggle({
           type="button"
           aria-pressed={value === days}
           onClick={() => onChange(days)}
-          className={`rounded px-2.5 py-1 font-body text-label-sm transition-colors duration-state-change ${
+          className={`rounded-full px-3 py-1 text-[11px] transition-all ${
             value === days
-              ? "bg-surface-container-lowest font-headline text-label-md text-primary shadow-sm"
-              : "text-on-surface-variant hover:text-on-surface"
+              ? "bg-white font-semibold text-on-surface shadow-2xs"
+              : "font-medium text-on-surface-variant hover:text-on-surface"
           }`}
         >
           {days === 7 ? copy.sevenDays : copy.thirtyDays}
@@ -93,11 +93,13 @@ export function SalesChartCard({
   const visible = useMemo(() => data.slice(-days), [data, days]);
 
   return (
-    <article className="flex h-full flex-col gap-gutter-lg apple-card rounded-2xl p-5">
-      <header className="flex flex-wrap items-start justify-between gap-gutter-md">
+    <article className="flex h-full flex-col gap-4 apple-card rounded-3xl p-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-headline text-title-lg text-on-surface">{copy.salesAndProfits}</h2>
-          <p className="font-body text-body-md text-on-surface-variant">{copy.vsPrevious}</p>
+          <h2 className="font-headline text-[16px] font-bold text-on-surface">
+            {copy.salesAndProfits}
+          </h2>
+          <p className="text-[12px] text-on-surface-variant">{copy.vsPrevious}</p>
         </div>
         <ChartRangeToggle value={days} onChange={setDays} />
       </header>

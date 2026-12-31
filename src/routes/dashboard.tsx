@@ -29,7 +29,6 @@ import { computeDashboardKpis } from "@/lib/kpi";
 import {
   buildActivities,
   buildCollection,
-  buildDailySeries,
   dateKey,
   buildTopProducts,
   confirmRateFromCounts,
@@ -39,7 +38,6 @@ import {
   parseOrderDate,
   percentChange,
   type DashboardPeriod,
-  type DailyPoint,
 } from "@/lib/dashboard-morning";
 
 const SendOrderDialog = lazy(() =>
@@ -346,17 +344,6 @@ function DashboardPage() {
       }),
     [dailyRows],
   );
-  const sparkWindow = period === "today" ? 7 : period === "7d" ? 7 : 30;
-  const orderRateByDay = useMemo(() => {
-    const series = buildDailySeries(orders ?? [], flowStats, sparkWindow, now);
-    return new Map(series.map((p) => [p.key, p]));
-  }, [orders, flowStats, sparkWindow, now]);
-  const sparkSeries = dailySeries.slice(-sparkWindow).map((d) => ({
-    ...d,
-    confirmRate: orderRateByDay.get(d.key)?.confirmRate ?? d.confirmRate,
-    returnRate: orderRateByDay.get(d.key)?.returnRate ?? d.returnRate,
-  }));
-  const valuesFor = (key: DailyPointKey) => sparkSeries.map((point) => point[key]);
 
   const kpis: Array<{
     key: string;
@@ -502,12 +489,12 @@ function DashboardPage() {
         <>
           <div className="flex flex-col gap-gutter-xl">
             <Skeleton className="h-16 w-2/3" />
-            <section className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+            <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {Array.from({ length: 4 }).map((_, index) => (
                 <Skeleton key={index} className="h-28" />
               ))}
             </section>
-            <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
+            <section className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-5">
               {Array.from({ length: 5 }).map((_, index) => (
                 <Skeleton key={index} className="h-28" />
               ))}
@@ -526,8 +513,8 @@ function DashboardPage() {
   return (
     <DashboardShell storeLabel={storeName ?? undefined}>
       <>
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className="truncate font-display text-[28px] font-bold leading-tight tracking-tight text-on-surface">
               {copy.greeting.replace("{name}", merchantName)}
             </h1>
@@ -536,7 +523,7 @@ function DashboardPage() {
               {storeName ? ` · ${storeName}` : ""}
             </bdi>
           </div>
-          <div className="flex flex-wrap items-center gap-gutter-md">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setSummaryOpen(true)}
@@ -587,12 +574,14 @@ function DashboardPage() {
             </div>
           )}
 
-          <section ref={attentionRef} className="flex flex-col gap-gutter-md">
+          <section ref={attentionRef} className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
+              <h2 className="font-headline text-[16px] font-bold tracking-tight text-on-surface">
+                {copy.attentionTitle}
+              </h2>
               <Link
                 to="/notifications"
-                className="font-headline text-label-md text-primary hover:underline"
+                className="text-[12px] font-semibold text-primary hover:underline"
               >
                 {t.dashboard.morning.openNotificationCenter}
               </Link>
@@ -642,14 +631,13 @@ function DashboardPage() {
             </div>
           </section>
 
-          <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
+          <section className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-5">
             {kpis.map((kpi) => (
               <KpiCard
                 key={kpi.key}
                 label={kpi.label}
                 value={kpi.value}
                 trend={kpi.trend}
-                values={valuesFor(kpi.key as DailyPointKey)}
                 color={kpi.color}
                 title={copy.vsPrevious}
                 showTrend={hasOrders}
@@ -661,7 +649,7 @@ function DashboardPage() {
             ))}
           </section>
 
-          <section className="grid items-stretch gap-gutter-lg lg:grid-cols-12">
+          <section className="grid items-stretch gap-5 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <Suspense fallback={<Skeleton className="h-[320px] w-full rounded-xl" />}>
                 <SalesChartCard data={dailySeries} copy={copy} lang={lang} />
@@ -672,15 +660,15 @@ function DashboardPage() {
             </div>
           </section>
 
-          <section className="grid items-start gap-gutter-lg lg:grid-cols-12">
-            <div className="flex flex-col gap-gutter-md lg:col-span-8">
+          <section className="grid items-start gap-5 lg:grid-cols-12">
+            <div className="flex flex-col gap-5 lg:col-span-8">
               <div className="flex items-center justify-between gap-gutter-md">
-                <h2 className="font-headline text-title-lg text-on-surface">
+                <h2 className="font-headline text-[16px] font-bold text-on-surface">
                   {copy.pendingOrders}
                 </h2>
                 <Link
                   to="/orders"
-                  className="font-headline text-label-md text-primary hover:text-success"
+                  className="text-[12px] font-semibold text-primary hover:underline"
                 >
                   {t.dashboard.viewAll}
                 </Link>
@@ -711,7 +699,7 @@ function DashboardPage() {
               )}
             </div>
 
-            <div className="flex flex-col gap-gutter-md lg:col-span-4">
+            <div className="flex flex-col gap-5 lg:col-span-4">
               <TodaysTasksCard tasks={todaysTasks} t={t} />
               <CollectionCard summary={collection} copy={copy} />
               <TopProductsCard rows={topProducts} copy={copy} />
@@ -777,8 +765,3 @@ function DashboardPage() {
     </DashboardShell>
   );
 }
-
-type DailyPointKey = keyof Pick<
-  DailyPoint,
-  "sales" | "profit" | "confirmRate" | "deliveryRate" | "returnRate"
->;

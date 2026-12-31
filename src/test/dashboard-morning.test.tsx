@@ -75,7 +75,7 @@ describe("Morning dashboard", () => {
     expect(screen.getByText("مرتجعات سابقة")).toBeInTheDocument();
 
     const age = screen.getByText(/منذ 45 دقيقة/);
-    expect(age).toHaveClass("bg-warning-container");
+    expect(age).toHaveClass("bg-[#FFF7ED]");
 
     expect(screen.getByText("اتصال").closest("a")).toHaveAttribute("href", "tel:0550000000");
     expect(screen.getByText("واتساب").closest("a")).toHaveAttribute(

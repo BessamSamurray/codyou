@@ -2,24 +2,19 @@ import type { MorningCopy, TopProductRow } from "@/lib/dashboard-morning";
 
 export function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: MorningCopy }) {
   return (
-    <article className="flex flex-col gap-gutter-md apple-card rounded-2xl p-5">
-      <h2 className="font-headline text-title-lg text-on-surface">{copy.topProducts}</h2>
+    <article className="flex flex-col gap-3 apple-card rounded-3xl p-5">
+      <h2 className="font-headline text-[15px] font-bold text-on-surface">{copy.topProducts}</h2>
       {rows.length ? (
-        <ul className="flex flex-col gap-gutter-md">
+        <ul className="flex flex-col gap-2.5 text-[12px]">
           {rows.map((row, index) => (
-            <li key={row.name} className="flex flex-col gap-gutter-xs">
-              <div className="flex items-center justify-between gap-gutter-sm">
-                <span className="flex min-w-0 items-center gap-gutter-sm">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-surface-container-low font-body text-label-sm text-on-surface-variant">
-                    {index + 1}
-                  </span>
-                  <span className="truncate font-body text-body-md text-on-surface">
-                    {row.name}
-                  </span>
+            <li key={row.name} className="flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="truncate font-medium text-on-surface">
+                  {index + 1} · {row.name}
                 </span>
                 <span
                   dir="ltr"
-                  className="shrink-0 font-headline text-label-md text-on-surface-variant tabular-nums"
+                  className="shrink-0 font-mono font-bold text-on-surface tabular-nums"
                 >
                   {row.units}
                 </span>
@@ -29,15 +24,18 @@ export function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: M
                 className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-low"
               >
                 <div
-                  className="h-full rounded-full bg-accent"
-                  style={{ width: `${row.percent}%` }}
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${row.percent}%`,
+                    backgroundColor: index === 0 ? "#047857" : "#6EE7B7",
+                  }}
                 />
               </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="font-body text-body-md text-on-surface-variant">{copy.noSalesYet}</p>
+        <p className="text-[12px] text-on-surface-variant">{copy.noSalesYet}</p>
       )}
     </article>
   );

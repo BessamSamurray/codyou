@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Sparkline } from "./sparkline";
 
 function trendText(value: number): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
@@ -20,10 +19,8 @@ function TrendBadge({
     <span
       dir="ltr"
       title={title}
-      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-body text-label-sm tabular-nums ${
-        positive
-          ? "bg-success-container text-on-success-container"
-          : "bg-error-container text-on-error-container"
+      className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+        positive ? "bg-[#ECFDF5] text-[#065F46]" : "bg-[#FEF2F2] text-[#B91C1C]"
       }`}
     >
       {trendText(value)}
@@ -35,7 +32,6 @@ export function KpiCard({
   label,
   value,
   trend,
-  values,
   color,
   title,
   showTrend = true,
@@ -47,7 +43,6 @@ export function KpiCard({
   label: string;
   value: ReactNode;
   trend: number;
-  values: number[];
   color: string;
   title: string;
   showTrend?: boolean;
@@ -58,23 +53,27 @@ export function KpiCard({
 }) {
   const content = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="min-w-0 font-body text-label-md leading-snug text-on-surface-variant">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-[12px] font-medium text-on-surface-variant">
           {label}
-        </h3>
-        <Sparkline values={values} color={color} />
+        </span>
+        <span
+          className="h-1 w-6 shrink-0 rounded-full"
+          style={{ backgroundColor: color }}
+          aria-hidden="true"
+        />
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-gutter-sm">
-        <span className="font-headline text-headline-md text-on-surface tabular-nums">{value}</span>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-display text-[22px] font-bold text-on-surface tabular-nums">
+          {value}
+        </span>
         {showTrend && <TrendBadge value={trend} title={title} goodWhenDown={goodWhenDown} />}
       </div>
-      {secondary && (
-        <p className="font-body text-body-md text-on-surface-variant tabular-nums">{secondary}</p>
-      )}
+      {secondary && <span className="text-[11px] text-on-surface-variant">{secondary}</span>}
     </>
   );
 
-  const className = "apple-card apple-card-hover flex flex-col gap-gutter-sm rounded-2xl p-4";
+  const className = "apple-card flex flex-col justify-between gap-3 rounded-2xl p-4";
   if (to) {
     return (
       <Link to={to} onClick={onClick} className={className}>

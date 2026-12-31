@@ -46,75 +46,80 @@ export function PendingOrderCard({
   const phone = String(order.phone ?? "").trim();
 
   return (
-    <article className="flex flex-col gap-gutter-sm apple-card rounded-2xl p-4">
-      <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
-        <div className="flex flex-wrap items-center gap-gutter-sm">
-          <span dir="ltr" className="font-mono text-mono-md text-on-surface tabular-nums">
+    <article className="apple-card apple-card-hover flex flex-col gap-3 rounded-2xl p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span dir="ltr" className="font-mono text-[12px] font-bold text-on-surface tabular-nums">
             #{order.number || "—"}
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 font-body text-label-sm ${
+            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
               age > 30
-                ? "bg-warning-container text-on-warning-container"
+                ? "bg-[#FFF7ED] text-[#C2410C]"
                 : "bg-surface-container-low text-on-surface-variant"
             }`}
           >
             {formatOrderAge(age, copy)}
           </span>
-          <span className="rounded-full bg-primary-container px-2 py-0.5 font-body text-label-sm text-on-primary-container">
+          <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#065F46]">
             {sourceLabel(order.source, copy)}
           </span>
           {warnings.map((warning) => (
             <span
               key={warning}
-              className="rounded-full bg-error-container px-2 py-0.5 font-body text-label-sm text-on-error-container"
+              className="rounded-full bg-error-container px-2 py-0.5 text-[10px] font-semibold text-on-error-container"
             >
               {warning}
             </span>
           ))}
         </div>
-        <span dir="ltr" className="font-body text-label-sm text-on-surface-variant">
+        <span dir="ltr" className="font-mono text-[11px] text-on-surface-variant tabular-nums">
           {order.date}
         </span>
       </header>
 
-      <div className="flex items-start justify-between gap-gutter-md">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0" data-clarity-mask="true">
-          <h3 className="font-headline text-title-md text-on-surface">{order.name}</h3>
-          <bdi dir="ltr" className="font-mono text-mono-md text-on-surface-variant">
+          <h3 className="font-headline text-[15px] font-bold text-on-surface">{order.name}</h3>
+          <bdi dir="ltr" className="font-mono text-[12px] text-on-surface-variant tabular-nums">
             {phone || "—"}
-            {order.product ? ` · ${order.product}` : ""}
+            {order.product ? (
+              <>
+                {" · "}
+                <span className="font-body text-on-surface-variant">{order.product}</span>
+              </>
+            ) : null}
           </bdi>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-gutter-xs">
-          <span className="rounded-full bg-surface-container-low px-2.5 py-0.5 font-body text-label-sm text-on-surface-variant">
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <span className="rounded-full bg-surface-container-low px-2.5 py-0.5 text-[11px] font-semibold text-on-surface">
             {wilayaLabel(order.wilaya, lang)}
           </span>
-          <span className="font-headline text-title-md text-primary tabular-nums">
+          <span className="font-display text-[16px] font-bold text-on-surface tabular-nums">
             <Money value={order.amount} />
           </span>
         </div>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-gutter-sm">
+      <footer className="flex flex-wrap items-center gap-2 pt-1">
         <button
           type="button"
           onClick={() => onSend(order)}
-          className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#064E3B] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#047857]"
         >
-          <span className="material-symbols-outlined text-[16px]">check_circle</span>
+          <span className="material-symbols-outlined text-[15px]">check_circle</span>
           {t.orders.confirmAndSend}
         </button>
         {phone ? (
           <a
             href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-            className="inline-flex items-center justify-center gap-1 rounded-md bg-surface-container-low px-3 py-2 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container-low px-4 py-2 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container"
           >
-            <span className="material-symbols-outlined text-[16px]">call</span>
+            <span className="material-symbols-outlined text-[15px]">call</span>
             {t.orders.call}
           </a>
         ) : (
-          <span className="rounded-md bg-surface-container-low px-3 py-2 font-headline text-label-md text-on-surface-variant opacity-60">
+          <span className="rounded-full bg-surface-container-low px-4 py-2 text-[12px] font-semibold text-on-surface-variant opacity-60">
             {t.orders.call}
           </span>
         )}
@@ -123,14 +128,14 @@ export function PendingOrderCard({
             href={buildWhatsAppLink(phone, message)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-success-container bg-success-container transition-opacity duration-state-change hover:opacity-90"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container-low px-4 py-2 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container"
           >
-            <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
+            <WhatsAppLogo className="h-[15px] w-[15px]" ariaLabel="WhatsApp" />
             {t.orders.whatsapp}
           </a>
         ) : (
-          <span className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-surface-variant bg-surface-container-low opacity-60">
-            <WhatsAppLogo className="h-[16px] w-[16px]" ariaLabel="WhatsApp" />
+          <span className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container-low px-4 py-2 text-[12px] font-semibold text-on-surface-variant opacity-60">
+            <WhatsAppLogo className="h-[15px] w-[15px]" ariaLabel="WhatsApp" />
             {t.orders.whatsapp}
           </span>
         )}
