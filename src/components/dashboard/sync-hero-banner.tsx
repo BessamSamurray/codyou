@@ -19,12 +19,14 @@ export function SyncHeroBanner({
   confirmDelta,
   pendingCount,
   hasOrders,
+  lang,
 }: {
   copy: MorningCopy;
   confirmRate: number;
   confirmDelta: number;
   pendingCount: number;
   hasOrders: boolean;
+  lang: string;
 }) {
   const rate = hasOrders ? confirmRate : 0;
   const rateText = `${rate.toFixed(1)}%`;
@@ -34,8 +36,16 @@ export function SyncHeroBanner({
       aria-label={copy.syncTitle}
       className="relative overflow-hidden rounded-3xl bg-[#064E3B] p-7 text-white shadow-md"
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#10B981]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-[#6EE7B7]/10 blur-3xl" />
+      <div
+        className={`pointer-events-none absolute -top-24 ${
+          lang === "ar" ? "-left-24" : "-right-24"
+        } h-80 w-80 rounded-full bg-[#10B981]/20 blur-3xl`}
+      />
+      <div
+        className={`pointer-events-none absolute -bottom-24 ${
+          lang === "ar" ? "right-1/3" : "left-1/3"
+        } h-72 w-72 rounded-full bg-[#6EE7B7]/10 blur-3xl`}
+      />
 
       <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-3.5 lg:col-span-5">

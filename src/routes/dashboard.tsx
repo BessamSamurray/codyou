@@ -551,6 +551,7 @@ function DashboardPage() {
           confirmDelta={percentChange(currentConfirmRate, previousConfirmRate)}
           pendingCount={flowCounts.new}
           hasOrders={hasOrders}
+          lang={lang}
         />
         <div className="flex flex-col gap-gutter-xl">
           {hasDataError && (
@@ -622,7 +623,7 @@ function DashboardPage() {
                   </div>
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF7ED] text-[#C2410C]">
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      north_east
+                      {lang === "ar" ? "north_west" : "north_east"}
                     </span>
                   </span>
                 </Link>
