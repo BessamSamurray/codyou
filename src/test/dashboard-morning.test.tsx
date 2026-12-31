@@ -69,7 +69,7 @@ describe("Morning dashboard", () => {
       />,
     );
 
-    expect(screen.getByText("0550000000")).toHaveClass("font-mono");
+    expect(screen.getByText(/0550000000/)).toHaveClass("font-mono");
     expect(screen.getByText("WooCommerce")).toBeInTheDocument();
     expect(screen.getByText("مكرر")).toBeInTheDocument();
     expect(screen.getByText("مرتجعات سابقة")).toBeInTheDocument();

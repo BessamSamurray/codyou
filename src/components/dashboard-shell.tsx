@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { useRealtime } from "@/components/realtime-provider";
-import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
+import { BRAND_NAME, BRAND_NAME_AR, wilayaLabel } from "@/lib/coddz";
 import { GlobalSearch } from "@/components/global-search";
 import { BrandMark } from "@/components/brand-logo";
 import { HeaderTips } from "@/components/header-tips";
@@ -156,6 +156,15 @@ export function DashboardShell({
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
   const displayName = storeLabel ?? storeName ?? t.nav.yourStore;
   const displayWilaya = storeWilaya || brand;
+  const wilayaBadge = (() => {
+    const raw = (storeWilaya ?? "").trim();
+    if (!raw) return "";
+    // Already formatted ("16 - Alger") — keep as stored.
+    if (/^\d{1,2}\s*-\s*\S+/.test(raw)) return raw;
+    const code = /^\d{1,2}/.exec(raw)?.[0]?.padStart(2, "0");
+    const name = wilayaLabel(raw, lang);
+    return code && name ? `${code} - ${name}` : name || raw;
+  })();
 
   const labelFor = (item: NavItem) => t.nav[item.labelKey];
   const mobileLabelFor = (item: NavItem) => t.nav[item.mobileLabelKey ?? item.labelKey];
@@ -239,50 +248,85 @@ export function DashboardShell({
     );
   };
 
-  // Compact icon rail (Stitch "Style 2"): icon over a short 11px label,
-  // active item filled primary with a FILL 1 icon, per the design file.
-  const RailLinks = () => (
-    <nav aria-label={t.nav.home} className="flex w-full flex-col items-center gap-1.5">
-      {NAV.map((item) => {
-        const active = pathname === item.to;
-        return (
-          <Link
-            key={item.to}
-            to={item.to}
-            title={labelFor(item)}
-            aria-current={active ? "page" : undefined}
+  // Compact icon rail (Stitch dashboard design): the design's destination
+  // order with Settings pinned to the foot; the remaining pages (inventory,
+  // carriers, profit calculator, heatmap, expenses) stay reachable from the
+  // mobile drawer (NavLinks) and in-page links.
+  const RailLinks = () => {
+    const railOrder = [
+      "/dashboard",
+      "/orders",
+      "/confirmation",
+      "/customers",
+      "/notifications",
+      "/delivery",
+      "/shipments",
+      "/payouts",
+      "/products",
+      "/analytics",
+      "/integrations",
+      "/team",
+    ] as const;
+    const railItems = railOrder
+      .map((to) => NAV.find((item) => item.to === to))
+      .filter((item): item is NavItem => Boolean(item));
+    const settingsItem = NAV.find((item) => item.to === "/settings");
+    const renderItem = (item: NavItem, pinned = false) => {
+      const active = pathname === item.to;
+      return (
+        <Link
+          key={item.to}
+          to={item.to}
+          title={labelFor(item)}
+          aria-current={active ? "page" : undefined}
+          className={`${
+            active
+              ? "flex flex-col items-center gap-1 rounded-xl bg-primary px-1 py-2.5 text-on-primary shadow-sm transition-colors duration-state-change"
+              : "flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+          } ${pinned ? "mt-auto w-full" : "w-full"}`}
+        >
+          <span
+            className="material-symbols-outlined text-[20px]"
+            style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+          >
+            {item.icon}
+          </span>
+          <span
             className={
               active
-                ? "flex w-full flex-col items-center gap-1 rounded-xl bg-primary px-1 py-2.5 text-on-primary shadow-sm transition-colors duration-state-change"
-                : "flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+                ? "text-center font-headline text-[11px] leading-tight"
+                : "text-center font-body text-[11px] leading-tight"
             }
           >
-            <span
-              className="material-symbols-outlined text-[20px]"
-              style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
-            >
-              {item.icon}
-            </span>
-            <span
-              className={
-                active
-                  ? "text-center font-headline text-[11px] leading-tight"
-                  : "text-center font-body text-[11px] leading-tight"
-              }
-            >
-              {labelFor(item)}
-            </span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
+            {labelFor(item)}
+          </span>
+        </Link>
+      );
+    };
+    return (
+      <nav aria-label={t.nav.home} className="flex h-full w-full flex-col items-center gap-1.5">
+        {railItems.map((item) => renderItem(item))}
+        {settingsItem ? renderItem(settingsItem, true) : null}
+      </nav>
+    );
+  };
 
   const LiveBadge = ({ compact = false }: { compact?: boolean }) => (
     <span
-      className={`${compact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-1 font-body text-label-sm text-on-surface-variant`}
+      className={`${compact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1.5 rounded-full px-2.5 py-1 font-body text-label-sm ${
+        status === "live"
+          ? "border border-[#A7F3D0] bg-[#ECFDF5] font-semibold text-[#065F46]"
+          : "bg-surface-container-low text-on-surface-variant"
+      }`}
     >
-      <span className={`h-2 w-2 rounded-full ${dotClass}`} />
+      {status === "live" ? (
+        <span className="relative flex h-2 w-2" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
+        </span>
+      ) : (
+        <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
+      )}
       {liveLabel}
     </span>
   );
@@ -446,10 +490,17 @@ export function DashboardShell({
           ) : (
             <header className="sticky top-0 z-30 hidden items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-6 py-4 lg:flex">
               <div className="min-w-0">
-                <HeaderTips className="font-headline text-headline-md text-on-surface" />
-                <h1 className="truncate font-body text-label-lg text-on-surface-variant">
-                  {displayName}
-                </h1>
+                <HeaderTips className="font-body text-label-sm text-on-surface-variant" />
+                <div className="flex items-center gap-2">
+                  <h1 className="truncate font-headline text-title-md text-on-surface">
+                    {displayName}
+                  </h1>
+                  {storeWilaya ? (
+                    <span className="shrink-0 rounded-full bg-primary-container px-2 py-0.5 font-body text-label-sm font-semibold text-on-primary-container">
+                      {wilayaBadge}
+                    </span>
+                  ) : null}
+                </div>
                 {!storeLabel && (
                   <p className="font-body text-body-md text-on-surface-variant">
                     {brand} • {displayWilaya}

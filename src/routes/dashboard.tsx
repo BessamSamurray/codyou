@@ -2,16 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/hooks/use-language";
-import { useNotifications } from "@/hooks/use-notifications";
 import { useAuth } from "@/lib/auth-context";
 import { useDashboardOrders, useProducts } from "@/hooks/use-data";
 import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { DashboardHeroBanner } from "@/components/dashboard-hero-banner";
+import { SyncHeroBanner } from "@/components/dashboard/sync-hero-banner";
 import { ProductTour } from "@/components/product-tour";
-import { MeshBackground } from "@/components/mesh-background";
 import { EmptyState } from "@/components/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/animated-number";
@@ -25,12 +23,11 @@ import { TodaysTasksCard, type TaskItem } from "@/components/dashboard/todays-ta
 import { TopProductsCard } from "@/components/dashboard/top-products-card";
 import { WelcomeChecklist } from "@/components/dashboard/welcome-checklist";
 import { STATS_REFETCH_MS } from "@/components/dashboard/constants";
-import { formatDate } from "@/lib/coddz";
+import { WILAYAS, formatDate } from "@/lib/coddz";
 import type { Order, ShipmentSummary } from "@/lib/domain";
 import { computeDashboardKpis } from "@/lib/kpi";
 import {
   buildActivities,
-  buildAttentionItems,
   buildCollection,
   buildDailySeries,
   dateKey,
@@ -71,7 +68,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   const { t, lang } = useLanguage();
-  const { storeId, storeName, storeWilaya, user } = useAuth();
+  const { storeId, storeName, user } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const copy = t.dashboard.morning;
@@ -83,7 +80,6 @@ function DashboardPage() {
 
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
-  const notifications = useNotifications();
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
@@ -290,15 +286,12 @@ function DashboardPage() {
     String(metadata["name"] ?? "").trim() ||
     user?.email?.split("@")[0] ||
     t.nav.yourStore;
-  const headerStoreLabel = storeName
-    ? [storeName, storeWilaya].filter(Boolean).join(" · ")
-    : t.nav.yourStore;
-
-  const attentionItems = useMemo(
-    () => buildAttentionItems({ stats: flowStats, orders, products, copy, now }),
-    [flowStats, orders, products, copy, now],
-  );
-  const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
+  const stuckShipmentsCount = shipments.filter((shipment) => {
+    const status = String(shipment.status ?? "");
+    if (status !== "pending" && status !== "shipped") return false;
+    const created = new Date(shipment.created_at).getTime();
+    return Number.isFinite(created) && now.getTime() - created > 3 * 24 * 60 * 60 * 1000;
+  }).length;
   const inProgressOrders = useMemo(
     () =>
       orders.filter((order) => {
@@ -398,6 +391,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentKpis.netProfit : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.netProfit, previousKpis.netProfit) : 0,
       color: "var(--accent)",
+      secondary: copy.afterCarrierAd,
       to: "/analytics",
     },
     {
@@ -406,6 +400,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentConfirmRate : 0} format="percent1" />,
       trend: hasOrders ? percentChange(currentConfirmRate, previousConfirmRate) : 0,
       color: "var(--status-confirmed)",
+      secondary: copy.targetConfirm,
       to: "/confirmation",
     },
     {
@@ -414,6 +409,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentKpis.deliveryRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate) : 0,
       color: "var(--status-shipped)",
+      secondary: copy.acrossWilayas.replace("{count}", String(WILAYAS.length)),
       to: "/shipments",
     },
     {
@@ -422,6 +418,7 @@ function DashboardPage() {
       value: <AnimatedNumber value={hasOrders ? currentKpis.returnRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.returnRate, previousKpis.returnRate) : 0,
       color: "var(--status-returned)",
+      secondary: copy.lowReturnRisk,
       goodWhenDown: true,
       to: "/shipments",
       onClick: () => {
@@ -491,21 +488,6 @@ function DashboardPage() {
     ],
   );
 
-  const heroCarriers = useMemo(() => {
-    const names = new Set<string>();
-    for (const order of orders) {
-      const name = String(order.carrier ?? "").trim();
-      if (name) names.add(name);
-    }
-    for (const shipment of shipments) {
-      const name = String(shipment.carrier ?? "").trim();
-      if (name) names.add(name);
-    }
-    const list = [...names];
-    return { count: list.length, names: list.slice(0, 2).join(" • ") };
-  }, [orders, shipments]);
-  const heroPeriodLabel =
-    period === "today" ? copy.today : period === "7d" ? copy.sevenDays : copy.thirtyDays;
   const topProducts = useMemo(() => buildTopProducts(orders, products), [orders, products]);
   const activities = useMemo(
     () => buildActivities({ orders, events, shipments, profiles, copy, now }),
@@ -514,8 +496,8 @@ function DashboardPage() {
 
   if (!dashboardReady) {
     return (
-      <DashboardShell storeLabel={headerStoreLabel}>
-        <MeshBackground>
+      <DashboardShell storeLabel={storeName ?? undefined}>
+        <>
           <div className="flex flex-col gap-gutter-xl">
             <Skeleton className="h-16 w-2/3" />
             <section className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
@@ -534,14 +516,14 @@ function DashboardPage() {
             </section>
             <Skeleton className="h-96" />
           </div>
-        </MeshBackground>
+        </>
       </DashboardShell>
     );
   }
 
   return (
-    <DashboardShell storeLabel={headerStoreLabel}>
-      <MeshBackground>
+    <DashboardShell storeLabel={storeName ?? undefined}>
+      <>
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="min-w-0">
             <h1 className="truncate font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
@@ -549,6 +531,7 @@ function DashboardPage() {
             </h1>
             <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
               {formatDate(now, lang)}
+              {storeName ? ` · ${storeName}` : ""}
             </bdi>
           </div>
           <div className="flex flex-wrap items-center gap-gutter-md">
@@ -573,18 +556,11 @@ function DashboardPage() {
             </Link>
           </div>
         </div>
-        <DashboardHeroBanner
-          merchantName={merchantName}
-          storeLabel={headerStoreLabel}
-          periodLabel={heroPeriodLabel}
+        <SyncHeroBanner
+          copy={copy}
+          confirmRate={currentConfirmRate}
+          confirmDelta={percentChange(currentConfirmRate, previousConfirmRate)}
           pendingCount={flowCounts.new}
-          currentKpis={currentKpis}
-          previousKpis={previousKpis}
-          currentConfirmRate={currentConfirmRate}
-          previousConfirmRate={previousConfirmRate}
-          collected={collection.collected}
-          carrierNames={heroCarriers.names}
-          carrierCount={heroCarriers.count}
           hasOrders={hasOrders}
         />
         <div className="flex flex-col gap-gutter-xl">
@@ -608,13 +584,6 @@ function DashboardPage() {
             </div>
           )}
 
-          <WelcomeChecklist
-            products={products}
-            orders={orders}
-            hasOrders={hasOrders}
-            ready={dashboardReady}
-          />
-
           <section ref={attentionRef} className="flex flex-col gap-gutter-md">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
@@ -625,40 +594,49 @@ function DashboardPage() {
                 {t.dashboard.morning.openNotificationCenter}
               </Link>
             </div>
-            {notifications.alerts.length === 0 ? (
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-body text-body-md text-on-surface-variant">
-                {t.dashboard.morning.allClear}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
-                {notifications.alerts.slice(0, 4).map((item) => (
-                  <Link
-                    key={item.id}
-                    to={item.to}
-                    className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-headline text-headline-md text-on-surface tabular-nums">
-                          {item.count}
-                        </p>
-                        <p className="mt-0.5 truncate font-body text-label-md text-on-surface-variant">
-                          {item.title}
-                        </p>
-                        <p className="mt-1 line-clamp-2 font-body text-label-sm text-on-surface-variant">
-                          {item.description}
-                        </p>
-                      </div>
-                      <span
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.severity === "error" ? "bg-error-container text-error" : item.severity === "warning" ? "bg-warning-container text-warning" : "bg-primary-container text-primary"}`}
-                      >
-                        <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {(
+                [
+                  {
+                    count: flowCounts.new,
+                    label: copy.pendingOrders,
+                    desc: copy.attentionPendingDesc,
+                    to: "/confirmation",
+                  },
+                  {
+                    count: stuckShipmentsCount,
+                    label: copy.attentionStuck,
+                    desc: copy.attentionStuckDesc,
+                    to: "/shipments",
+                  },
+                  {
+                    count: lowStockCount,
+                    label: copy.lowStock,
+                    desc: copy.attentionLowStockDesc,
+                    to: "/inventory",
+                  },
+                ] as const
+              ).map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low"
+                >
+                  <div className="flex flex-col gap-1">
+                    <span className="font-display text-[24px] leading-none font-bold text-on-surface tabular-nums">
+                      {item.count}
+                    </span>
+                    <span className="text-[13px] font-semibold text-on-surface">{item.label}</span>
+                    <span className="text-[11px] text-on-surface-variant">{item.desc}</span>
+                  </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF7ED] text-[#C2410C]">
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      north_east
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
           </section>
 
           <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
@@ -737,6 +715,13 @@ function DashboardPage() {
               <ActivityTimeline activities={activities} copy={copy} />
             </div>
           </section>
+
+          <WelcomeChecklist
+            products={products}
+            orders={orders}
+            hasOrders={hasOrders}
+            ready={dashboardReady}
+          />
         </div>
 
         <Suspense fallback={null}>
@@ -785,7 +770,7 @@ function DashboardPage() {
             },
           ]}
         />
-      </MeshBackground>
+      </>
     </DashboardShell>
   );
 }

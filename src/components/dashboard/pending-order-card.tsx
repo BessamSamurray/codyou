@@ -83,6 +83,7 @@ export function PendingOrderCard({
           <h3 className="font-headline text-title-md text-on-surface">{order.name}</h3>
           <bdi dir="ltr" className="font-mono text-mono-md text-on-surface-variant">
             {phone || "—"}
+            {order.product ? ` · ${order.product}` : ""}
           </bdi>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-gutter-xs">
@@ -95,11 +96,7 @@ export function PendingOrderCard({
         </div>
       </div>
 
-      {order.product && (
-        <p className="truncate font-body text-body-md text-on-surface-variant">{order.product}</p>
-      )}
-
-      <footer className="flex flex-wrap items-center gap-gutter-sm border-t border-outline-variant pt-gutter-sm">
+      <footer className="flex flex-wrap items-center gap-gutter-sm">
         <button
           type="button"
           onClick={() => onSend(order)}
