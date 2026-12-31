@@ -112,18 +112,24 @@ describe("buildWilayaHeatmap", () => {
 
   it("reconciles mapped and unmapped orders with the full order list", () => {
     const summary = buildWilayaHeatmap(ORDERS, "en");
-    expect(summary.rows).toHaveLength(58);
+    expect(summary.rows).toHaveLength(69);
     expect(summary.totalOrders).toBe(12);
-    expect(summary.mappedOrders).toBe(8);
-    expect(summary.unmappedOrders).toBe(4);
-    expect(summary.unmappedRevenue).toBe(1100);
+    expect(summary.mappedOrders).toBe(9);
+    expect(summary.unmappedOrders).toBe(3);
+    expect(summary.unmappedRevenue).toBe(800);
+    // DZ-65 now resolves to the new wilaya 65 (Aïn Oussera).
+    expect(summary.rows.find((row) => row.code === "65")).toMatchObject({
+      name: "Aïn Oussera",
+      orders: 1,
+      revenue: 300,
+    });
     expect(summary.mappedOrders + summary.unmappedOrders).toBe(summary.totalOrders);
     expect(summary.rows.reduce((sum, row) => sum + row.orders, 0)).toBe(summary.mappedOrders);
   });
 
   it("localises wilaya names and keeps empty rows at zero", () => {
     const { rows } = buildWilayaHeatmap([], "ar");
-    expect(rows).toHaveLength(58);
+    expect(rows).toHaveLength(69);
     expect(rows.find((row) => row.code === "16")?.name).toBe("الجزائر");
     expect(rows.every((row) => row.orders === 0 && row.deliveryRate === 0)).toBe(true);
   });

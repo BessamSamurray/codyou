@@ -63,7 +63,7 @@ export function LoginShowcase() {
             id="intro-subtitle"
             className="animate-intro-sub mt-0.5 text-[12px] font-medium tracking-wide uppercase"
           >
-            58 Wilayas · Smart COD Platform
+            69 Wilayas · Smart COD Platform
           </div>
         </div>
       </div>
@@ -108,13 +108,13 @@ export function LoginShowcase() {
             </div>
           </div>
 
-          {/* Kit 1B: 58 Wilayas */}
+          {/* Kit 1B: 69 Wilayas */}
           <div className={`rounded-[26px] bg-white/95 p-5 ${CARD_SHADOW}`}>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[12px] font-semibold text-gray-500">Coverage</span>
               <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]"></span>
             </div>
-            <div className="font-mono-num text-[24px] font-bold text-ink">58 Wilayas</div>
+            <div className="font-mono-num text-[24px] font-bold text-ink">69 Wilayas</div>
             <div className="mt-1 text-[11px] font-semibold text-emerald-brand">
               100% Active Network
             </div>
@@ -254,7 +254,7 @@ export function LoginShowcase() {
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono-num font-bold text-emerald-brand">
                 92.4% ↗
               </span>
-              <span className="text-gray-500">across 58 wilayas</span>
+              <span className="text-gray-500">across 69 wilayas</span>
             </div>
           </div>
 

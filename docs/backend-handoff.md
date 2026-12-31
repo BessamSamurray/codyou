@@ -136,7 +136,7 @@ The first migration created `products_demo` and `orders_demo` policies for anony
 
 ## 9. Wilaya map (local SVG)
 
-`/wilaya-heatmap` now renders `src/components/algeria-wilaya-map.tsx`, which draws all 58 wilayas from the local SVG boundary data in `src/lib/algeria-wilayas-svg.ts` (derived from `algeria-map-ts`, MIT). Each wilaya is colored by the selected metric and shows its order count; hovering or tapping a wilaya opens its breakdown. It needs no Mapbox token or network map tiles, so production builds no longer depend on `VITE_MAPBOX_TOKEN` or the `public-config` edge function.
+`/wilaya-heatmap` renders `src/components/algeria-wilaya-map.tsx`, which draws the wilaya boundaries from the local SVG data in `src/lib/algeria-wilayas-svg.ts` (derived from `algeria-map-ts`, MIT). Algeria has 69 wilayas since November 2025 (11 new provinces, codes 59–69, added to `WILAYAS` in `src/lib/coddz.ts`); the local SVG boundary set still covers the original 58, so the 11 new wilayas appear in the ranked lists with their data but have no polygon on the map yet — add their shapes to `algeria-wilayas-svg.ts` when official 69-wilaya geojson is available. Each drawn wilaya is colored by the selected metric and shows its order count; hovering or tapping a wilaya opens its breakdown. It needs no Mapbox token or network map tiles, so production builds no longer depend on `VITE_MAPBOX_TOKEN` or the `public-config` edge function.
 
 The old `public-config` function may still be deployed in Supabase and `MAPBOX_PUBLIC_TOKEN` may still be set; both are now unused and can be removed from the hosted project. Do not commit any Mapbox token to `.env`.
 
@@ -156,5 +156,5 @@ The old `public-config` function may still be deployed in Supabase and `MAPBOX_P
 - [x] No `*_demo` policies remain in the hosted project (`pg_policies` checked 2026-12-25).
 - [ ] Confirmation email sent and verified from a real inbox.
 - [ ] Push notifications enabled in a real browser and one `send-push` call delivered.
-- [x] Wilaya map renders all 58 wilayas from local SVG boundaries; no Mapbox token needed.
+- [x] Wilaya map renders the 58 local SVG boundaries (69 wilayas in data/lists); no Mapbox token needed.
 - [ ] Wilaya map verified in a real signed-in session on production (counts, hover/selection, metric switch).

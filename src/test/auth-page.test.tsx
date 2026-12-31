@@ -94,7 +94,7 @@ describe("AuthPage Stitch design", () => {
     // Logo, heading, and subtitle
     expect(screen.getAllByRole("img", { name: "COD YOU" }).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("تسجيل الدخول إلى COD YOU");
-    expect(screen.getByText("أدر طلباتك وشحناتك عبر 58 ولاية في مكان واحد")).toBeInTheDocument();
+    expect(screen.getByText("أدر طلباتك وشحناتك عبر 69 ولاية في مكان واحد")).toBeInTheDocument();
 
     // Form fields (sr-only labels keep them accessible)
     const email = screen.getByLabelText("البريد الإلكتروني");
@@ -136,7 +136,7 @@ describe("AuthPage Stitch design", () => {
     expect(document.querySelector("#logo-intro-overlay")).not.toBeNull();
     expect(document.querySelector("#intro-title")).toHaveTextContent("COD YOU");
     expect(document.querySelector("#intro-subtitle")).toHaveTextContent(
-      "58 Wilayas · Smart COD Platform",
+      "69 Wilayas · Smart COD Platform",
     );
     const badge = document.querySelector("#top-brand-badge");
     expect(badge).not.toBeNull();
@@ -155,7 +155,7 @@ describe("AuthPage Stitch design", () => {
     expect(screen.getAllByText("248,900 DA").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("1,420,000 DA")).toBeInTheDocument();
     expect(screen.getByText("+34.6% Growth")).toBeInTheDocument();
-    expect(screen.getAllByText(/58 Wilayas/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/69 Wilayas/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("replays the logo intro when the brand badge is clicked", () => {

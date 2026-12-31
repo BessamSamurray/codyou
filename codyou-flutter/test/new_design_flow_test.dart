@@ -49,7 +49,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pump(const Duration(milliseconds: 120));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Ship to all 58 wilayas'), findsOneWidget);
+    expect(find.text('Ship to all 69 wilayas'), findsOneWidget);
   });
 
   testWidgets('questionnaire walks Q1-Q4 and reports answers on Skip', (

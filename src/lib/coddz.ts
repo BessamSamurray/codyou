@@ -177,6 +177,23 @@ export const WILAYAS: readonly Wilaya[] = [
   { code: "56", ar: "جانت", latin: "Djanet", lat: 24.55, lng: 9.5 },
   { code: "57", ar: "المغير", latin: "El M'Ghair", lat: 33.7, lng: 5.9 },
   { code: "58", ar: "المنيعة", latin: "El Meniaa", lat: 30.5833, lng: 2.8667 },
+  { code: "59", ar: "آفلو", latin: "Aflou", lat: 33.9931, lng: 2.1 },
+  { code: "60", ar: "بريكة", latin: "Barika", lat: 35.4022, lng: 5.3669 },
+  { code: "61", ar: "القنطرة", latin: "El Kantara", lat: 35.22, lng: 5.72 },
+  { code: "62", ar: "بئر العاتر", latin: "Bir El Ater", lat: 34.7481, lng: 8.0497 },
+  { code: "63", ar: "العريشة", latin: "El Aricha", lat: 34.9333, lng: -0.9833 },
+  { code: "64", ar: "قصر الشلالة", latin: "Ksar Chellala", lat: 35.2, lng: 2.3167 },
+  { code: "65", ar: "عين وسارة", latin: "Aïn Oussera", lat: 35.45, lng: 2.9 },
+  { code: "66", ar: "مسعد", latin: "Messaad", lat: 33.6833, lng: 3.5 },
+  { code: "67", ar: "قصر البخاري", latin: "Ksar El Boukhari", lat: 36.1833, lng: 2.7667 },
+  { code: "68", ar: "بوسعادة", latin: "Bousaâda", lat: 35.2139, lng: 4.1833 },
+  {
+    code: "69",
+    ar: "الأبيض سيدي الشيخ",
+    latin: "El Abiodh Sidi Cheikh",
+    lat: 32.8969,
+    lng: -0.5331,
+  },
 ] as const;
 
 export type Lang3 = "ar" | "fr" | "en";

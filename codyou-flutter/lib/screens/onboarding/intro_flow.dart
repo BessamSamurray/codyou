@@ -54,7 +54,7 @@ TextStyle _mono({
   );
 }
 
-/// Carrier marks shown in the "58 wilayas" card.
+/// Carrier marks shown in the "69 wilayas" card.
 const _carriers = <String>[
   'assets/onboarding/carrier_zr_express.png',
   'assets/onboarding/carrier_yalidine.png',
@@ -138,7 +138,7 @@ const _slides = <_IntroSlide>[
   ),
   _IntroSlide(
     illustration: 'assets/onboarding/intro_deliver.png',
-    title: 'Ship to all 58 wilayas',
+    title: 'Ship to all 69 wilayas',
     body: 'Dispatch parcels to 8 Algerian carriers in bulk and track every delivery live.',
     cta: 'Continue',
     card: _DeliverCard(),
@@ -587,7 +587,7 @@ class _DeliverCard extends StatelessWidget {
           ),
           const _DashedLine(width: 48, color: BrandColors.primary),
           Text(
-            '58 Wilayas',
+            '69 Wilayas',
             style: _mono(
               size: 13,
               weight: FontWeight.w600,

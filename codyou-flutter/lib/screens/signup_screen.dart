@@ -68,6 +68,17 @@ const kWilayasEn = <String, String>{
   '56': 'Djanet',
   '57': "El M'Ghair",
   '58': 'El Meniaa',
+  '59': 'Aflou',
+  '60': 'Barika',
+  '61': 'El Kantara',
+  '62': 'Bir El Ater',
+  '63': 'El Aricha',
+  '64': 'Ksar Chellala',
+  '65': 'Aïn Oussera',
+  '66': 'Messaad',
+  '67': 'Ksar El Boukhari',
+  '68': 'Bousaâda',
+  '69': 'El Abiodh Sidi Cheikh',
 };
 
 /// Four-step sign-up wizard from the Stitch designs (English LTR):
