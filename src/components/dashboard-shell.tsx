@@ -124,7 +124,7 @@ interface ShellHeaderControls {
 interface DashboardShellProps {
   children?: React.ReactNode;
   /** Overrides the store label shown at the top of the sidebar. */
-  storeLabel?: string;
+  storeLabel?: string | undefined;
   /** Replaces the desktop header while keeping shared live/theme controls. */
   renderDesktopHeader?: (controls: ShellHeaderControls) => React.ReactNode;
   /** Optional unread notification count for the mobile header bell. */

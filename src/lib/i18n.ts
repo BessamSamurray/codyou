@@ -415,6 +415,21 @@ export interface TranslationBundle {
       returnedShipments: string;
       markAllRead: string;
       openNotificationCenter: string;
+      syncEyebrow: string;
+      syncTitle: string;
+      syncDesc: string;
+      manageAutoSync: string;
+      syncMetaLabel: string;
+      syncSheetsLabel: string;
+      ordersAwaitingCall: string;
+      attentionPendingDesc: string;
+      attentionStuck: string;
+      attentionStuckDesc: string;
+      attentionLowStockDesc: string;
+      afterCarrierAd: string;
+      targetConfirm: string;
+      acrossWilayas: string;
+      lowReturnRisk: string;
     };
     dailySummary: {
       button: string;
