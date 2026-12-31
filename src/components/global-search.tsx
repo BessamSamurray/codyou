@@ -10,6 +10,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const deferredQuery = useDeferredValue(query.trim());
   const { data: ordersData } = useOrders({ search: deferredQuery });
@@ -25,6 +26,20 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  // Cmd/Ctrl+K focuses the desktop search (the ⌘K chip in the design).
+  useEffect(() => {
+    if (compact) return;
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [compact]);
 
   const q = query.trim().toLowerCase();
 
@@ -52,7 +67,16 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
         <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">
           search
         </span>
+        {!compact && (
+          <span
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 rounded-md border border-black/[0.08] bg-white px-1.5 py-0.5 font-mono text-[10px] text-on-surface-variant"
+            aria-hidden="true"
+          >
+            ⌘K
+          </span>
+        )}
         <input
+          ref={inputRef}
           type="search"
           value={query}
           onChange={(e) => {
@@ -62,10 +86,10 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
           onFocus={() => setOpen(true)}
           data-mobile-search={compact ? "" : undefined}
           placeholder={compact ? t.search.compactPlaceholder : t.search.placeholder}
-          className={`w-full border border-black/[0.06] bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none ${
+          className={`w-full border border-black/[0.06] bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25 ${
             compact
               ? "rounded-full py-2 pl-3 pr-9 text-[13px]"
-              : "rounded-full py-2 pl-3 pr-10 text-[13px]"
+              : "rounded-full py-2 pl-11 pr-10 text-[13px]"
           }`}
         />
       </div>

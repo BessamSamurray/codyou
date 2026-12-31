@@ -252,77 +252,81 @@ export function DashboardShell({
   // order with Settings pinned to the foot; the remaining pages (inventory,
   // carriers, profit calculator, heatmap, expenses) stay reachable from the
   // mobile drawer (NavLinks) and in-page links.
-  const RailLinks = () => {
-    const railOrder = [
-      "/dashboard",
-      "/orders",
-      "/confirmation",
-      "/customers",
-      "/notifications",
-      "/delivery",
-      "/shipments",
-      "/payouts",
-      "/products",
-      "/analytics",
-      "/integrations",
-      "/team",
-    ] as const;
-    const railItems = railOrder
-      .map((to) => NAV.find((item) => item.to === to))
-      .filter((item): item is NavItem => Boolean(item));
-    const settingsItem = NAV.find((item) => item.to === "/settings");
-    const renderItem = (item: NavItem, pinned = false) => {
-      const active = pathname === item.to;
-      return (
-        <Link
-          key={item.to}
-          to={item.to}
-          title={labelFor(item)}
-          aria-current={active ? "page" : undefined}
-          className={`${
-            active
-              ? "flex flex-col items-center gap-1 rounded-2xl bg-[#064E3B] px-1 py-2.5 text-white shadow-sm transition-colors duration-state-change"
-              : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
-          } ${pinned ? "mt-auto w-full" : "w-full"}`}
-        >
-          <span
-            className="material-symbols-outlined text-[20px]"
-            style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
-          >
-            {item.icon}
-          </span>
-          <span
-            className={
-              active
-                ? "text-center font-body text-[10px] font-semibold leading-tight"
-                : "text-center font-body text-[10px] font-medium leading-tight"
-            }
-          >
-            {labelFor(item)}
-          </span>
-        </Link>
-      );
-    };
+  const railOrder = [
+    "/dashboard",
+    "/orders",
+    "/confirmation",
+    "/customers",
+    "/notifications",
+    "/delivery",
+    "/shipments",
+    "/payouts",
+    "/products",
+    "/analytics",
+    "/integrations",
+    "/team",
+  ] as const;
+  const railItems = railOrder
+    .map((to) => NAV.find((item) => item.to === to))
+    .filter((item): item is NavItem => Boolean(item));
+  const settingsItem = NAV.find((item) => item.to === "/settings");
+  const renderItem = (item: NavItem, pinned = false) => {
+    const active = pathname === item.to;
     return (
-      <nav aria-label={t.nav.home} className="flex h-full w-full flex-col items-center gap-1">
-        {railItems.map((item) => renderItem(item))}
-        {settingsItem ? renderItem(settingsItem, true) : null}
-      </nav>
+      <Link
+        key={item.to}
+        to={item.to}
+        title={labelFor(item)}
+        aria-current={active ? "page" : undefined}
+        className={`${
+          active
+            ? "flex flex-col items-center gap-1 rounded-2xl bg-[#064E3B] px-1 py-2.5 text-white shadow-sm transition-colors duration-state-change"
+            : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
+        } ${pinned ? "mt-auto w-full" : "w-full"}`}
+      >
+        <span
+          className="material-symbols-outlined text-[20px]"
+          style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+        >
+          {item.icon}
+        </span>
+        <span
+          className={
+            active
+              ? "text-center font-body text-[10px] font-semibold leading-tight"
+              : "text-center font-body text-[10px] font-medium leading-tight"
+          }
+        >
+          {labelFor(item)}
+        </span>
+      </Link>
     );
   };
+  const RailLinks = () => (
+    <nav aria-label={t.nav.home} className="flex w-full flex-col items-center gap-1">
+      {railItems.map((item) => renderItem(item))}
+    </nav>
+  );
+
+  // Rendered outside the rail's scroll area so Settings stays pinned to the
+  // foot of the rail even when the destinations overflow the viewport height.
+  const SettingsRailLink = () => (settingsItem ? renderItem(settingsItem, true) : null);
 
   const LiveBadge = ({ compact = false }: { compact?: boolean }) => (
     <span
-      className={`${compact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1.5 rounded-full px-2.5 py-1 font-body text-label-sm ${
+      className={`${compact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] ${
         status === "live"
-          ? "border border-[#A7F3D0] bg-[#ECFDF5] font-semibold text-[#065F46]"
+          ? "border border-[#10B981]/25 bg-[#ECFDF5] font-semibold text-[#065F46]"
           : "bg-surface-container-low text-on-surface-variant"
       }`}
     >
       {status === "live" ? (
         <span className="relative flex h-2 w-2" aria-hidden="true">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
+          <span
+            className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75"
+            style={{ animationDuration: "1.8s" }}
+          />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#047857]" />
         </span>
       ) : (
         <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
@@ -332,16 +336,24 @@ export function DashboardShell({
   );
 
   const LanguageSelect = () => (
-    <select
-      value={lang}
-      onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
-      aria-label="Language"
-      className="rounded-full border border-black/[0.08] bg-white px-3 py-1.5 font-body text-[12px] font-medium text-on-surface focus:border-primary focus:outline-none"
-    >
-      <option value="ar">{t.common.languageArabic}</option>
-      <option value="fr">{t.common.languageFrench}</option>
-      <option value="en">{t.common.languageEnglish}</option>
-    </select>
+    <span className="relative inline-flex items-center">
+      <select
+        value={lang}
+        onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
+        aria-label="Language"
+        className="appearance-none rounded-full border border-black/[0.06] bg-surface-container-low py-1.5 ps-3.5 pe-8 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container focus:outline-none"
+      >
+        <option value="ar">{t.common.languageArabic}</option>
+        <option value="fr">{t.common.languageFrench}</option>
+        <option value="en">{t.common.languageEnglish}</option>
+      </select>
+      <span
+        className="material-symbols-outlined pointer-events-none absolute end-2.5 text-[15px] text-on-surface-variant"
+        aria-hidden="true"
+      >
+        expand_more
+      </span>
+    </span>
   );
 
   const UserCard = ({ onNavigate }: { onNavigate?: () => void }) => (
@@ -387,6 +399,9 @@ export function DashboardShell({
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] flex-col border-e border-black/[0.06] bg-white/90 px-2 py-4 lg:col-start-1 lg:row-start-2 lg:flex">
           <div className="min-h-0 w-full flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <RailLinks />
+          </div>
+          <div className="w-full pt-1">
+            <SettingsRailLink />
           </div>
         </aside>
 

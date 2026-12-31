@@ -28,11 +28,11 @@ export function StatusFlowCard({
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <article className="flex h-full flex-col gap-gutter-lg apple-card rounded-2xl p-5">
-      <h2 className="font-headline text-title-lg text-on-surface">{copy.orderFlow}</h2>
+    <article className="flex h-full flex-col gap-4 apple-card rounded-3xl p-5">
+      <h2 className="font-headline text-[15px] font-bold text-on-surface">{copy.orderFlow}</h2>
       <div
         dir="ltr"
-        className="flex h-3 w-full overflow-hidden rounded-full bg-surface-container-low"
+        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-container-low"
         aria-label={copy.orderFlow}
       >
         {total > 0 ? (
@@ -52,19 +52,17 @@ export function StatusFlowCard({
           <span className="w-full bg-surface-container" />
         )}
       </div>
-      <ul className="grid grid-cols-2 gap-gutter-sm">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[12px]">
         {items.map((item) => (
-          <li key={item.key} className="flex items-center justify-between gap-gutter-sm">
-            <span className="flex min-w-0 items-center gap-gutter-sm">
+          <li key={item.key} className="flex items-center justify-between gap-2">
+            <span className="inline-flex min-w-0 items-center gap-2 text-on-surface-variant">
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: FLOW_COLORS[item.key] }}
               />
-              <span className="truncate font-body text-label-md text-on-surface-variant">
-                {item.label}
-              </span>
+              <span className="truncate">{item.label}</span>
             </span>
-            <span dir="ltr" className="font-headline text-label-md text-on-surface tabular-nums">
+            <span dir="ltr" className="font-mono font-bold text-on-surface tabular-nums">
               {item.count}
             </span>
           </li>

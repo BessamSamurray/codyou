@@ -188,22 +188,20 @@ function IntegrationsPage() {
   return (
     <DashboardShell
       renderDesktopHeader={({ liveBadge }) => (
-        <div className="flex min-w-0 items-center justify-between gap-gutter-md">
+        <div className="flex min-w-0 items-center justify-between gap-2.5">
           <div className="min-w-0">
-            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+            <h1 className="font-headline text-[16px] font-bold text-on-surface">
               {t.integrations.designTitle}
             </h1>
-            <p className="font-body text-body-md text-on-surface-variant">
-              {t.integrations.designSubtitle}
-            </p>
+            <p className="text-[12px] text-on-surface-variant">{t.integrations.designSubtitle}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-gutter-md">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               aria-label={t.dashboard.morning.notifications}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low shrink-0"
+              className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container"
             >
-              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              <span className="material-symbols-outlined text-[19px]">notifications</span>
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-accent" />
             </button>
             {liveBadge}
@@ -213,7 +211,7 @@ function IntegrationsPage() {
     >
       <div className="flex flex-col gap-gutter-xl">
         {/* Stitch design — App integrations hero */}
-        <section className="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-6 shadow-sm grid grid-cols-1 gap-6 items-center lg:grid-cols-12">
+        <section className="apple-card grid grid-cols-1 items-center gap-6 rounded-3xl p-4 sm:p-6 lg:grid-cols-12">
           <div className="flex flex-col gap-4 min-w-0 lg:col-span-7">
             <div className="inline-flex items-center gap-2 self-start rounded-full bg-accent-container text-on-accent-container px-3 py-1">
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
