@@ -744,7 +744,7 @@ function DeliveryPage() {
             <div className="mt-5 flex flex-col gap-4">
               {(connectCarrierName ? (CONNECTABLE[connectCarrierName]?.fields ?? []) : []).map(
                 (field) => (
-                  <label key={field.id} className="flex flex-col gap-1.5" data-clarity-mask="true">
+                  <label key={field.id} className="flex flex-col gap-1.5">
                     <span className="font-headline text-label-md text-on-surface">
                       {t.delivery[field.labelKey]}
                     </span>

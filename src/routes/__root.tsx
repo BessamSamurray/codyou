@@ -307,24 +307,6 @@ function RootComponent() {
   useEffect(() => {
     void initSentry();
     void registerServiceWorker();
-    // Microsoft Clarity: client-only (this effect never runs on the server),
-    // initialized once, in production only. Project ID comes from hosting
-    // env (VITE_CLARITY_ID). Dynamic import keeps the package out of the
-    // SSR bundle and out of dev builds entirely.
-    if (import.meta.env.PROD) {
-      const clarityId = import.meta.env["VITE_CLARITY_ID"] as string | undefined;
-      if (clarityId) {
-        void import("@microsoft/clarity")
-          .then((mod) => {
-            try {
-              mod.default.init(clarityId);
-            } catch {
-              // Analytics must never break the app.
-            }
-          })
-          .catch(() => {});
-      }
-    }
   }, []);
 
   useEffect(() => {

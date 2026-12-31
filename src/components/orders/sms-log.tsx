@@ -61,7 +61,7 @@ export function SmsNotificationLog({ storeId }: { storeId: string | null }) {
               key={row.id}
               className="flex flex-col gap-2 rounded-lg border border-outline-variant p-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex flex-col gap-1 min-w-0" data-clarity-mask="true">
+              <div className="flex flex-col gap-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-mono-md text-on-surface">{row.phone}</span>
                   <span

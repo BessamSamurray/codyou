@@ -52,7 +52,7 @@ export function BulkWhatsAppDialog({
               key={o.id}
               className="flex items-center justify-between gap-gutter-md rounded-lg border border-outline-variant bg-surface p-3"
             >
-              <div className="min-w-0" data-clarity-mask="true">
+              <div className="min-w-0">
                 <span className="font-headline text-label-md text-on-surface">
                   #{o.number || "-"} · {o.name}
                 </span>

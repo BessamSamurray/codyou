@@ -336,10 +336,7 @@ export function CheckoutPage() {
         {/* Right column (RTL): buyer + delivery — second on mobile */}
         <div className="order-2 flex flex-col gap-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
           {/* Buyer information */}
-          <section
-            className="flex flex-col gap-3 lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-6 lg:shadow-sm"
-            data-clarity-mask="true"
-          >
+          <section className="flex flex-col gap-3 lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-6 lg:shadow-sm">
             <h2 className="font-headline text-title-lg text-on-surface">{t.checkout.receiver}</h2>
 
             <label className="flex w-full flex-col gap-1.5">

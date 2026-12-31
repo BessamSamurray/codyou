@@ -1884,9 +1884,6 @@ const frExtras = {
     termsTitle: "Conditions d'utilisation",
     draftNote:
       "Cette page est un brouillon en préparation. Le texte complet sera publié prochainement.",
-    clarityTitle: "Analyses Microsoft Clarity",
-    clarityBody:
-      "Nous utilisons Microsoft Clarity pour comprendre comment les visiteurs et les marchands utilisent notre site (clics, défilement, sessions enregistrées et cartes de chaleur). Clarity masque automatiquement les contenus sensibles — noms de clients, numéros de téléphone, adresses et clés API — via le masquage de contenu (data-clarity-mask), et les mots de passe ou champs sensibles ne sont jamais enregistrés. Ces données servent uniquement à améliorer l'expérience et à corriger les problèmes, jamais à des fins publicitaires.",
   },
 } satisfies DeepPartial<TranslationBundle>;
 

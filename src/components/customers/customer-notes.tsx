@@ -116,7 +116,6 @@ export function CustomerNotes({ phone }: { phone: string }) {
                 return (
                   <li
                     key={note.id}
-                    data-clarity-mask="true"
                     className="rounded-md border border-outline-variant bg-surface p-3"
                   >
                     {editingId === note.id ? (

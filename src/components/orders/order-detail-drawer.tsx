@@ -248,7 +248,7 @@ export function OrderDetailDrawer({
                   <span className="w-11 h-11 rounded-full bg-primary text-on-primary ring-4 ring-primary-container/60 flex items-center justify-center font-headline text-title-md shrink-0">
                     {(order.name || "?").trim().charAt(0) || "?"}
                   </span>
-                  <div className="flex flex-col min-w-0" data-clarity-mask="true">
+                  <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-1.5">
                       <h2
                         id="orders-detail-title"
@@ -291,10 +291,7 @@ export function OrderDetailDrawer({
                   )}
                 </div>
               </div>
-              <div
-                className="rounded-md bg-primary-container/40 border border-primary/15 px-3.5 py-2.5 flex flex-col gap-2"
-                data-clarity-mask="true"
-              >
+              <div className="rounded-md bg-primary-container/40 border border-primary/15 px-3.5 py-2.5 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-2">
                     <span
@@ -332,10 +329,7 @@ export function OrderDetailDrawer({
               )}
             </div>
 
-            <div
-              className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col gap-3.5"
-              data-clarity-mask="true"
-            >
+            <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col gap-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-headline text-title-md text-on-surface">
                   <span className="material-symbols-outlined text-[19px] text-primary">

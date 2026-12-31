@@ -1673,8 +1673,6 @@ export interface TranslationBundle {
     privacyTitle: string;
     termsTitle: string;
     draftNote: string;
-    clarityTitle: string;
-    clarityBody: string;
   };
   oauth: {
     heading: string;
