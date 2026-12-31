@@ -270,6 +270,15 @@ export function DashboardShell({
     .map((to) => NAV.find((item) => item.to === to))
     .filter((item): item is NavItem => Boolean(item));
   const settingsItem = NAV.find((item) => item.to === "/settings");
+  // Icon set from the Apple sidebar design (desktop rail only; the mobile
+  // drawer and bottom bar keep the NAV icons).
+  const railIcons: Partial<Record<string, string>> = {
+    "/dashboard": "home",
+    "/orders": "inventory_2",
+    "/confirmation": "call",
+    "/customers": "group",
+    "/team": "badge",
+  };
   const renderItem = (item: NavItem, pinned = false) => {
     const active = pathname === item.to;
     return (
@@ -280,15 +289,15 @@ export function DashboardShell({
         aria-current={active ? "page" : undefined}
         className={`${
           active
-            ? "flex flex-col items-center gap-1 rounded-2xl bg-[#064E3B] px-1 py-2.5 text-white shadow-sm transition-colors duration-state-change"
-            : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
+            ? "flex flex-col items-center gap-1 rounded-2xl bg-[#064E3B] px-1 py-2.5 text-white shadow-sm transition-all duration-200"
+            : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-on-surface-variant transition-all duration-200 hover:bg-surface-container-low hover:text-on-surface"
         } ${pinned ? "mt-auto w-full" : "w-full"}`}
       >
         <span
-          className="material-symbols-outlined text-[20px]"
+          className={`material-symbols-outlined ${active ? "text-[20px]" : "text-[19px]"}`}
           style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
         >
-          {item.icon}
+          {railIcons[item.to] ?? item.icon}
         </span>
         <span
           className={
@@ -396,7 +405,7 @@ export function DashboardShell({
     <div className="min-h-screen bg-[#F5F5F7] font-body text-on-surface">
       <div className="grid w-full grid-cols-1 lg:grid-cols-[96px_minmax(0,1fr)]">
         {/* Desktop sidebar: Stitch compact icon rail */}
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] flex-col border-e border-black/[0.06] bg-white/90 px-2 py-4 lg:col-start-1 lg:row-start-2 lg:flex">
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] flex-col border-e border-black/[0.06] bg-white/95 px-2 py-4 lg:col-start-1 lg:row-start-2 lg:flex">
           <div className="min-h-0 w-full flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <RailLinks />
           </div>
