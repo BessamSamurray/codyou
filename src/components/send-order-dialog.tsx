@@ -330,7 +330,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="send-order-title"

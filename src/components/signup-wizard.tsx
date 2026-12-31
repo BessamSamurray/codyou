@@ -501,10 +501,7 @@ export function SignupWizard() {
 
         <main className="mx-auto flex w-full max-w-xl flex-col gap-5 py-5">
           {/* Progress */}
-          <nav
-            aria-label={t.signup.progressAria}
-            className="min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-sm"
-          >
+          <nav aria-label={t.signup.progressAria} className="min-w-0 apple-card rounded-2xl p-3">
             <ol className="grid grid-cols-5 gap-2">
               {steps.map((item) => {
                 const isCurrent = item.number === step;

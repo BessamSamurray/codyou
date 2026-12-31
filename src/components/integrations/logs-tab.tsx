@@ -47,7 +47,7 @@ export function LogsTab({ storeId }: { storeId: string }) {
 
   return (
     <div className="flex flex-col gap-gutter-xl">
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.intakeLogs}</h2>
         {isLoading ? (
           <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
@@ -134,7 +134,7 @@ export function LogsTab({ storeId }: { storeId: string }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="integration-payload-title"
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
           >
             <div className="flex items-center justify-between">
               <h2

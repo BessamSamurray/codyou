@@ -281,8 +281,8 @@ export function DashboardShell({
           aria-current={active ? "page" : undefined}
           className={`${
             active
-              ? "flex flex-col items-center gap-1 rounded-xl bg-primary px-1 py-2.5 text-on-primary shadow-sm transition-colors duration-state-change"
-              : "flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+              ? "flex flex-col items-center gap-1 rounded-2xl bg-[#064E3B] px-1 py-2.5 text-white shadow-sm transition-colors duration-state-change"
+              : "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
           } ${pinned ? "mt-auto w-full" : "w-full"}`}
         >
           <span
@@ -294,8 +294,8 @@ export function DashboardShell({
           <span
             className={
               active
-                ? "text-center font-headline text-[11px] leading-tight"
-                : "text-center font-body text-[11px] leading-tight"
+                ? "text-center font-body text-[10px] font-semibold leading-tight"
+                : "text-center font-body text-[10px] font-medium leading-tight"
             }
           >
             {labelFor(item)}
@@ -304,7 +304,7 @@ export function DashboardShell({
       );
     };
     return (
-      <nav aria-label={t.nav.home} className="flex h-full w-full flex-col items-center gap-1.5">
+      <nav aria-label={t.nav.home} className="flex h-full w-full flex-col items-center gap-1">
         {railItems.map((item) => renderItem(item))}
         {settingsItem ? renderItem(settingsItem, true) : null}
       </nav>
@@ -336,7 +336,7 @@ export function DashboardShell({
       value={lang}
       onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
       aria-label="Language"
-      className="rounded-md border cod-glass px-2 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
+      className="rounded-full border border-black/[0.08] bg-white px-3 py-1.5 font-body text-[12px] font-medium text-on-surface focus:border-primary focus:outline-none"
     >
       <option value="ar">{t.common.languageArabic}</option>
       <option value="fr">{t.common.languageFrench}</option>
@@ -381,52 +381,20 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen bg-surface font-body text-on-surface">
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 lg:grid-cols-[92px_minmax(0,1fr)]">
+    <div className="min-h-screen bg-[#F5F5F7] font-body text-on-surface">
+      <div className="grid w-full grid-cols-1 lg:grid-cols-[96px_minmax(0,1fr)]">
         {/* Desktop sidebar: Stitch compact icon rail */}
-        <aside className="sticky top-0 hidden h-screen flex-col justify-between gap-4 border-l cod-glass px-2.5 py-5 lg:flex">
-          <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-5">
-            <Link
-              to="/dashboard"
-              title={`${brand} — ${displayName}`}
-              aria-label={brand}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-outline-variant bg-primary-container/50 p-1.5"
-            >
-              <BrandMark size={32} />
-            </Link>
-            <div className="min-h-0 w-full flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <RailLinks />
-            </div>
-          </div>
-
-          {/* Avatar & logout, pinned to the rail foot */}
-          <div className="flex w-full flex-col items-center gap-2 border-t border-outline-variant pt-3">
-            <span
-              title={user?.email ?? displayName}
-              aria-label={user?.email ?? displayName}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-headline text-label-md text-on-primary"
-            >
-              {(user?.email?.[0] ?? t.common.unknownInitial).toUpperCase()}
-            </span>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              aria-label={t.nav.signOut}
-              title={t.nav.signOut}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low text-error transition-colors duration-state-change hover:bg-error-container"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                logout
-              </span>
-            </button>
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] flex-col border-e border-black/[0.06] bg-white/90 px-2 py-4 lg:col-start-1 lg:row-start-2 lg:flex">
+          <div className="min-h-0 w-full flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <RailLinks />
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">
           {/* Mobile header: title row + compact search, both sticky */}
           <header
             data-mobile-header
-            className="sticky top-0 z-30 border-b border-outline-variant bg-surface px-page-margin pb-2.5 pt-3 lg:hidden"
+            className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/85 px-page-margin pb-2.5 pt-3 backdrop-blur-xl lg:hidden"
           >
             <div className="flex items-center justify-between gap-gutter-sm">
               <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
@@ -482,44 +450,45 @@ export function DashboardShell({
 
           {/* Desktop header */}
           {renderDesktopHeader ? (
-            <header className="sticky top-0 z-30 hidden border-b border-outline-variant bg-surface px-6 py-4 lg:block">
+            <header className="sticky top-0 z-40 hidden h-16 border-b border-black/[0.06] bg-white/85 px-5 backdrop-blur-xl lg:col-span-2 lg:row-start-1 lg:block">
               {renderDesktopHeader({
                 liveBadge: <LiveBadge />,
               })}
             </header>
           ) : (
-            <header className="sticky top-0 z-30 hidden items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-6 py-4 lg:flex">
-              <div className="min-w-0">
-                <HeaderTips className="font-body text-label-sm text-on-surface-variant" />
-                <div className="flex items-center gap-2">
-                  <h1 className="truncate font-headline text-title-md text-on-surface">
-                    {displayName}
-                  </h1>
-                  {storeWilaya ? (
-                    <span className="shrink-0 rounded-full bg-primary-container px-2 py-0.5 font-body text-label-sm font-semibold text-on-primary-container">
-                      {wilayaBadge}
+            <header className="sticky top-0 z-40 hidden h-16 items-center justify-between gap-4 border-b border-black/[0.06] bg-white/85 px-5 backdrop-blur-xl lg:col-span-2 lg:row-start-1 lg:flex">
+              <div className="flex min-w-0 items-center gap-4">
+                <Link to="/dashboard" aria-label={brand} className="shrink-0">
+                  <BrandMark size={32} />
+                </Link>
+                <div className="h-5 w-px bg-black/[0.08]" aria-hidden="true" />
+                <div className="flex min-w-0 flex-col">
+                  <HeaderTips className="text-[11px] text-on-surface-variant" />
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-headline text-[13px] font-bold text-on-surface">
+                      {displayName}
                     </span>
-                  ) : null}
+                    {storeWilaya ? (
+                      <span className="shrink-0 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#065F46]">
+                        {wilayaBadge}
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
-                {!storeLabel && (
-                  <p className="font-body text-body-md text-on-surface-variant">
-                    {brand} • {displayWilaya}
-                  </p>
-                )}
               </div>
-              <div className="flex-1 max-w-md mx-6">
+              <div className="mx-4 w-full max-w-[380px] flex-1">
                 <GlobalSearch />
               </div>
-              <div className="flex items-center gap-gutter-md">
+              <div className="flex shrink-0 items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleNotificationsOpen}
                   aria-label={t.dashboard.morning.notifications}
-                  className="relative inline-flex h-11 w-11 items-center justify-center rounded-full cod-glass text-on-surface border hover:bg-surface-container-low shrink-0"
+                  className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container"
                 >
-                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  <span className="material-symbols-outlined text-[19px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
-                    <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 font-body text-[10px] text-on-error tabular-nums">
+                    <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 font-body text-[10px] text-on-error tabular-nums">
                       {resolvedNotificationCount}
                     </span>
                   )}
@@ -529,7 +498,7 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 rounded-md border cod-glass px-3.5 py-2.5 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-surface-container-low"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 font-headline text-[12px] font-semibold text-primary transition-colors duration-state-change hover:bg-surface-container-low"
                 >
                   <span className="material-symbols-outlined text-[18px]">logout</span>
                   {t.nav.signOut}
@@ -560,7 +529,7 @@ export function DashboardShell({
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 px-page-margin py-5 pb-36 outline-none lg:px-6 lg:py-6 lg:pb-6"
+            className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-5 pb-36 outline-none sm:px-6 lg:p-6 lg:pb-6"
           >
             {children}
           </main>
@@ -585,7 +554,7 @@ export function DashboardShell({
       <nav
         data-mobile-bottom-nav
         aria-label={t.nav.bottomNav}
-        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t border-outline-variant bg-surface px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t border-black/[0.06] bg-white/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl pt-2 lg:hidden"
       >
         {NAV.filter((item) => item.mobile).map((item) => {
           const active = pathname === item.to;

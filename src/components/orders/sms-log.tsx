@@ -48,7 +48,7 @@ export function SmsNotificationLog({ storeId }: { storeId: string | null }) {
   const rows = (data ?? []).slice(0, 20);
 
   return (
-    <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+    <section className="apple-card rounded-2xl p-4">
       <h2 className="font-headline text-title-md text-on-surface mb-3">SMS delivery log</h2>
       {isLoading ? (
         <div className="text-center text-on-surface-variant">{t.common.loading}</div>

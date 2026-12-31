@@ -195,7 +195,7 @@ export function CreateOrderDialog({
       aria-labelledby="orders-create-title"
     >
       <div
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl"
         ref={dialogRef}
         data-clarity-mask="true"
       >

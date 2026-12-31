@@ -344,7 +344,7 @@ function SettingsPage() {
             </div>
           </header>
 
-          <section className="flex items-center justify-between gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+          <section className="flex items-center justify-between gap-gutter-lg apple-card rounded-2xl p-5 sm:p-6">
             <div className="flex min-w-0 items-center gap-gutter-md">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary">
                 <span className="material-symbols-outlined text-[28px]">store</span>
@@ -366,7 +366,7 @@ function SettingsPage() {
           </section>
 
           <section className="grid grid-cols-1 gap-gutter-lg items-stretch lg:grid-cols-2">
-            <article className="flex h-full flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+            <article className="flex h-full flex-col gap-gutter-md apple-card rounded-2xl p-6">
               <h3 className="font-headline text-title-lg text-on-surface">
                 {t.settings.basicData}
               </h3>
@@ -428,7 +428,7 @@ function SettingsPage() {
               </div>
             </article>
 
-            <article className="flex h-full flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+            <article className="flex h-full flex-col gap-gutter-md apple-card rounded-2xl p-6">
               <h3 className="font-headline text-title-lg text-on-surface">
                 {t.settings.preferences}
               </h3>
@@ -488,7 +488,7 @@ function SettingsPage() {
             </article>
           </section>
 
-          <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+          <section className="apple-card rounded-2xl p-6">
             <div className="flex flex-col gap-1">
               <h3 className="font-headline text-title-lg text-on-surface">
                 {t.settings.whatsappTemplates}
@@ -602,7 +602,7 @@ function SettingsPage() {
               {t.settings.dailyAutoNotConfigured}
             </div>
           )}
-          <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+          <section className="apple-card rounded-2xl p-6">
             <div className="flex flex-col gap-1">
               <h3 className="font-headline text-title-lg text-on-surface">
                 {t.settings.dailyAutoTitle}
@@ -697,7 +697,7 @@ function SettingsPage() {
             </div>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
+          <section className="flex flex-col gap-3 apple-card rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
             <div className="flex min-w-0 flex-col gap-0.5">
               <h3 className="font-headline text-title-md text-error">{t.settings.accountMgmt}</h3>
               <p className="font-body text-body-md text-on-surface-variant">

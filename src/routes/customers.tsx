@@ -256,10 +256,7 @@ function CustomersPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-28 animate-pulse rounded-xl border border-outline-variant bg-surface-container-lowest"
-              />
+              <div key={i} className="h-28 animate-pulse apple-card rounded-2xl" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -277,7 +274,7 @@ function CustomersPage() {
                   key={c.key}
                   type="button"
                   onClick={() => setSelectedKey(c.key)}
-                  className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-start shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex flex-col gap-gutter-sm apple-card rounded-2xl p-4 text-start transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <div className="flex items-center justify-between gap-gutter-md">
                     <div className="flex min-w-0 items-center gap-gutter-md">

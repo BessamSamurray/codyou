@@ -165,7 +165,7 @@ function InventoryPage() {
         {tab === "products" && (
           <>
             <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-3 items-stretch">
-              <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+              <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
                 <div className="flex flex-col gap-1">
                   <span className="font-body text-label-md text-on-surface-variant">
                     {t.inventory.totalProducts}
@@ -178,7 +178,7 @@ function InventoryPage() {
                   <span className="material-symbols-outlined text-[20px]">inventory_2</span>
                 </span>
               </article>
-              <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+              <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
                 <div className="flex flex-col gap-1">
                   <span className="font-body text-label-md text-on-surface-variant">
                     {t.inventory.lowStock}
@@ -191,7 +191,7 @@ function InventoryPage() {
                   <span className="material-symbols-outlined text-[20px]">warning</span>
                 </span>
               </article>
-              <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+              <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
                 <div className="flex flex-col gap-1">
                   <span className="font-body text-label-md text-on-surface-variant">
                     {t.inventory.stockValue}
@@ -258,7 +258,7 @@ function InventoryPage() {
             </section>
 
             {productsLoading ? (
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+              <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
                 {t.common.loading}
               </div>
             ) : productsError ? (
@@ -276,7 +276,7 @@ function InventoryPage() {
               </div>
             ) : filtered.length === 0 ? (
               <div className="flex flex-col gap-gutter-md">
-                <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+                <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
                   {t.inventory.noProducts}
                 </div>
                 {hasNextPage && (
@@ -291,7 +291,7 @@ function InventoryPage() {
                 )}
               </div>
             ) : (
-              <section className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+              <section className="overflow-x-auto apple-card rounded-2xl">
                 <table className="min-w-[720px] w-full table-fixed border-collapse text-start">
                   <thead>
                     <tr className="border-b border-outline-variant bg-surface-container-low">
@@ -398,7 +398,7 @@ function InventoryPage() {
 
         {tab === "movements" &&
           (movementsLoading ? (
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+            <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
               {t.common.loading}
             </div>
           ) : movementsError ? (
@@ -415,11 +415,11 @@ function InventoryPage() {
               </button>
             </div>
           ) : movements.length === 0 ? (
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+            <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
               {t.inventory.noMovements}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+            <div className="overflow-x-auto apple-card rounded-2xl">
               <table className="w-full border-collapse text-right">
                 <thead className="border-b border-outline-variant bg-surface-container-low">
                   <tr>
@@ -473,7 +473,7 @@ function InventoryPage() {
               role="dialog"
               aria-modal="true"
               aria-label={t.inventory.adjustTitle}
-              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
             >
               <h2 className="font-headline text-title-lg text-on-surface">
                 {t.inventory.adjustTitle} — {adjustProduct.name}

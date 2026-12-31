@@ -83,7 +83,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
   return (
     <div className="flex flex-col gap-gutter-xl">
       {/* endpoint + docs */}
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.endpoint}</h2>
         <div className="mt-3 flex flex-col gap-gutter-sm sm:flex-row sm:items-center">
           <code
@@ -103,7 +103,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
       </section>
 
       {/* keys list */}
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <div className="flex flex-col gap-gutter-sm sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.apiKeys}</h2>
           <button
@@ -230,7 +230,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
       </section>
 
       {/* docs */}
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.docs}</h2>
         <p className="mt-2 font-body text-body-md text-on-surface-variant">
           {t.integrations.docsIntro}
@@ -307,7 +307,7 @@ export function ApiTab({ storeId }: { storeId: string }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="integration-create-title"
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
           >
             <h2
               id="integration-create-title"

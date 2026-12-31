@@ -245,7 +245,7 @@ function ProductsPage() {
         </div>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : isError ? (
@@ -284,10 +284,7 @@ function ProductsPage() {
         ) : (
           <div className="grid gap-gutter-lg sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((product) => (
-              <article
-                key={product.id}
-                className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm"
-              >
+              <article key={product.id} className="overflow-hidden apple-card rounded-2xl">
                 <div className="aspect-video bg-surface-container-low">
                   <img
                     src={getProductImage(product.image)}
@@ -399,7 +396,7 @@ function ProductsPage() {
           <div
             ref={editDialogRef}
             tabIndex={-1}
-            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xl outline-none sm:p-6"
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-4 shadow-xl outline-none sm:p-6"
           >
             {/* header */}
             <div className="flex items-center justify-between gap-3">

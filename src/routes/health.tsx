@@ -106,10 +106,7 @@ function HealthPage() {
         <h1 className="font-headline text-headline-lg text-on-surface">System health</h1>
         <div className="grid gap-gutter-md md:grid-cols-3">
           {checks.map((check) => (
-            <article
-              key={check.label}
-              className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
-            >
+            <article key={check.label} className="apple-card rounded-2xl p-5">
               <div className="flex items-center justify-between gap-gutter-sm">
                 <h2 className="font-headline text-title-md text-on-surface">{check.label}</h2>
                 <span

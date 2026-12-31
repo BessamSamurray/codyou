@@ -67,7 +67,7 @@ export function PendingInvites() {
           key={invite.id}
           role="status"
           aria-live="polite"
-          className="pointer-events-auto w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-xl"
+          className="pointer-events-auto w-full max-w-sm apple-card rounded-2xl p-4 shadow-xl"
         >
           <div className="flex items-start gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">

@@ -111,7 +111,7 @@ export function WebhookTab({
 
   return (
     <div className="flex flex-col gap-gutter-xl">
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.webhookUrl}</h2>
         <div className="mt-3 flex flex-col gap-gutter-sm sm:flex-row sm:items-center">
           <code
@@ -133,7 +133,7 @@ export function WebhookTab({
       {loadError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 font-body text-body-md text-error"
+          className="flex flex-wrap items-center justify-between gap-2 apple-card rounded-2xl px-4 py-3 font-body text-body-md text-error"
         >
           <span>{t.integrations.loadError}</span>
           <button
@@ -146,7 +146,7 @@ export function WebhookTab({
         </div>
       )}
 
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <div className="flex flex-col gap-gutter-sm sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.state}</h2>
           <button
@@ -187,7 +187,7 @@ export function WebhookTab({
         </div>
       </section>
 
-      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <section className="apple-card rounded-2xl p-5">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.setupSteps}</h2>
         <ol className="mt-3 list-decimal space-y-2 ps-5 font-body text-body-md text-on-surface">
           {steps.map((s, i) => (

@@ -26,7 +26,7 @@ export function BulkWhatsAppDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="bulk-whatsapp-title"
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
       >
         <div className="flex items-start justify-between gap-gutter-md">
           <div>

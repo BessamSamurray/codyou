@@ -419,7 +419,7 @@ function DeliveryPage() {
   return (
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
-        <section className="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+        <section className="flex flex-col gap-5 apple-card rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-container/50 text-primary">
@@ -572,7 +572,7 @@ function DeliveryPage() {
         </section>
 
         {hasData && (
-          <section className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <section className="overflow-x-auto apple-card rounded-2xl p-5">
             <h2 className="font-headline text-title-lg text-on-surface">{t.shipments.cod}</h2>
             <table className="mt-4 w-full min-w-[560px] border-collapse text-start">
               <thead>
@@ -719,7 +719,7 @@ function DeliveryPage() {
             onSubmit={submitConnect}
             ref={connectDialogRef}
             tabIndex={-1}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-lg outline-none"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-6 shadow-lg outline-none"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

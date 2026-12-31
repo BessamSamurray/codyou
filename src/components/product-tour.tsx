@@ -125,7 +125,7 @@ export function ProductTour({ steps, labels, storageKey, onComplete }: ProductTo
       {/* Card: bottom sheet on phones, anchored near the target on larger screens */}
       <div
         className={cn(
-          "rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl",
+          "apple-card rounded-2xl p-5 shadow-xl",
           "transition-all duration-300",
           compact
             ? `fixed inset-x-3 ${cardOnTop ? "top-3" : "bottom-3"}`

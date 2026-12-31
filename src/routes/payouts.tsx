@@ -276,7 +276,7 @@ function PayoutsPage() {
           {kpis.map((kpi) => (
             <article
               key={kpi.key}
-              className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
+              className="flex flex-col gap-gutter-sm apple-card rounded-2xl p-4"
             >
               <h3
                 title={kpi.hint}
@@ -297,7 +297,7 @@ function PayoutsPage() {
         <section className="flex flex-col gap-gutter-md">
           <h2 className="font-headline text-title-lg text-on-surface">{t.payouts.awaitingList}</h2>
           {isLoading ? (
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+            <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
               {t.common.loading}
             </div>
           ) : tableMissing ? null : awaiting.length === 0 ? (
@@ -306,10 +306,7 @@ function PayoutsPage() {
             <>
               <div className="flex flex-col gap-gutter-md md:hidden">
                 {awaiting.map((s) => (
-                  <article
-                    key={String(s.id)}
-                    className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
-                  >
+                  <article key={String(s.id)} className="apple-card rounded-2xl p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 font-body text-body-md text-on-surface">
@@ -342,7 +339,7 @@ function PayoutsPage() {
                   </article>
                 ))}
               </div>
-              <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+              <div className="hidden md:block overflow-x-auto apple-card rounded-2xl">
                 <table className="w-full min-w-[560px] border-collapse text-start">
                   <thead className="border-b border-outline-variant bg-surface-container-low">
                     <tr>
@@ -405,7 +402,7 @@ function PayoutsPage() {
         <section className="flex flex-col gap-gutter-md">
           <h2 className="font-headline text-title-lg text-on-surface">{t.payouts.history}</h2>
           {isLoading ? (
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+            <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
               {t.common.loading}
             </div>
           ) : tableMissing ? null : payouts.length === 0 ? (
@@ -417,10 +414,7 @@ function PayoutsPage() {
                   const exp = payoutExpected(String(p.id), shipments);
                   const diff = exp - Number(p.amount ?? 0);
                   return (
-                    <article
-                      key={String(p.id)}
-                      className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
-                    >
+                    <article key={String(p.id)} className="apple-card rounded-2xl p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 font-body text-body-md text-on-surface">
@@ -477,7 +471,7 @@ function PayoutsPage() {
                   );
                 })}
               </div>
-              <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+              <div className="hidden md:block overflow-x-auto apple-card rounded-2xl">
                 <table className="w-full min-w-[640px] border-collapse text-start">
                   <thead className="border-b border-outline-variant bg-surface-container-low">
                     <tr>
@@ -556,7 +550,7 @@ function PayoutsPage() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="payout-dialog-title"
-              className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+              className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
             >
               <h2 id="payout-dialog-title" className="font-headline text-title-lg text-on-surface">
                 {t.payouts.dialogTitle}

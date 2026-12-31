@@ -261,7 +261,7 @@ function AnalyticsPage() {
           </button>
         </div>
         <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-5 items-stretch">
-          <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full flex-col gap-2 apple-card rounded-2xl p-5">
             <span className="font-body text-label-md text-on-surface-variant">
               {t.analytics.netRevenue}
             </span>
@@ -278,7 +278,7 @@ function AnalyticsPage() {
               {t.analytics.comparedLastMonth}
             </span>
           </article>
-          <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full flex-col gap-2 apple-card rounded-2xl p-5">
             <span className="font-body text-label-md text-on-surface-variant">
               {t.analytics.deliveryRate}
             </span>
@@ -295,7 +295,7 @@ function AnalyticsPage() {
               {t.analytics.improvement}
             </span>
           </article>
-          <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full flex-col gap-2 apple-card rounded-2xl p-5">
             <span className="font-body text-label-md text-on-surface-variant">
               {t.analytics.returnRate}
             </span>
@@ -306,7 +306,7 @@ function AnalyticsPage() {
               {t.analytics.belowAverage}
             </span>
           </article>
-          <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full flex-col gap-2 apple-card rounded-2xl p-5">
             <span className="font-body text-label-md text-on-surface-variant">
               {t.analytics.avgOrder}
             </span>
@@ -317,7 +317,7 @@ function AnalyticsPage() {
               {t.analytics.acrossWilayas.replace("{count}", String(wilayaCount || 0))}
             </span>
           </article>
-          <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full flex-col gap-2 apple-card rounded-2xl p-5">
             <span className="font-body text-label-md text-on-surface-variant">
               {t.analytics.netProfit}
             </span>
@@ -333,11 +333,11 @@ function AnalyticsPage() {
         </section>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : orders.length === 0 ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.analytics.noData}
           </div>
         ) : (
@@ -352,7 +352,7 @@ function AnalyticsPage() {
         )}
 
         <section className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2 items-stretch">
-          <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="apple-card rounded-2xl p-5">
             <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.netProfit}</h2>
             <p className="font-body text-body-md text-on-surface-variant">
               {t.analytics.profitBreakdown}
@@ -396,7 +396,7 @@ function AnalyticsPage() {
             </div>
           </article>
 
-          <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="apple-card rounded-2xl p-5">
             <h2 className="font-headline text-title-lg text-on-surface">
               {t.analytics.topProducts}
             </h2>
@@ -433,7 +433,7 @@ function AnalyticsPage() {
           </article>
         </section>
 
-        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+        <section className="apple-card rounded-2xl p-5">
           <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.returns}</h2>
           <p className="font-body text-body-md text-on-surface-variant">
             {t.analytics.returnsCount.replace(
