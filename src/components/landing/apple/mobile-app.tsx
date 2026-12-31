@@ -103,9 +103,9 @@ export function LandingMobileApp() {
         </div>
 
         {/* Visual column: green card + tilted phone (decorative) */}
-        <div aria-hidden="true" className="relative h-[400px] sm:h-[460px] lg:h-[540px]">
+        <div aria-hidden="true" dir="ltr" className="relative h-[400px] sm:h-[460px] lg:h-[540px]">
           <div className="absolute right-[-18px] bottom-[-36px] h-[760px] w-[760px] origin-bottom-right scale-[0.42] sm:scale-[0.55] lg:scale-[0.76]">
-            <div className="absolute top-[156px] left-[84px] z-[5] flex h-64 w-64 flex-col justify-between bg-[#9CEB83] p-[22px_24px]">
+            <div className="absolute top-[156px] left-[84px] z-[5] flex h-64 w-64 flex-col justify-between overflow-visible bg-[#9CEB83] p-[22px_24px]">
               <BrandMark size={56} />
               <div className="flex flex-col leading-[1.04] tracking-[-0.03em] [font-family:'Plus_Jakarta_Sans',sans-serif]">
                 <span className="text-[31px] font-extrabold text-[#466E3B]">{c.confirmLine1}</span>
