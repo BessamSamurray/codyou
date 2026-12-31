@@ -74,8 +74,7 @@ export function KpiCard({
     </>
   );
 
-  const className =
-    "flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-4 transition-colors hover:bg-surface-container-low";
+  const className = "apple-card apple-card-hover flex flex-col gap-gutter-sm rounded-2xl p-4";
   if (to) {
     return (
       <Link to={to} onClick={onClick} className={className}>

@@ -2,7 +2,7 @@ import type { MorningCopy, TopProductRow } from "@/lib/dashboard-morning";
 
 export function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: MorningCopy }) {
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
+    <article className="flex flex-col gap-gutter-md apple-card rounded-2xl p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.topProducts}</h2>
       {rows.length ? (
         <ul className="flex flex-col gap-gutter-md">

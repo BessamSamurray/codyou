@@ -96,7 +96,7 @@ export function MarketplaceImportCard({
     "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none";
 
   return (
-    <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <section className="apple-card rounded-2xl p-5">
       <h2 className="font-headline text-title-lg text-on-surface">
         {t.integrations.importApiTitle}
       </h2>

@@ -11,7 +11,7 @@ export function CollectionCard({
 }) {
   const carriers: CarrierPending[] = summary.carriers.slice(0, 4);
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
+    <article className="flex flex-col gap-gutter-md apple-card rounded-2xl p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.collection}</h2>
       <div className="flex items-center justify-between gap-gutter-md">
         <span className="font-body text-label-md text-on-surface-variant">{copy.collected}</span>

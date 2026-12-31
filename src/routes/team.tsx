@@ -212,7 +212,7 @@ export function TeamPage() {
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
         <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-3 items-stretch">
-          <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.team.totalMembers}
@@ -225,7 +225,7 @@ export function TeamPage() {
               <span className="material-symbols-outlined text-[20px]">group</span>
             </span>
           </article>
-          <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.team.activeAgents}
@@ -238,7 +238,7 @@ export function TeamPage() {
               <span className="material-symbols-outlined text-[20px]">support_agent</span>
             </span>
           </article>
-          <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.team.pendingInvites}
@@ -294,7 +294,7 @@ export function TeamPage() {
           {visibleMembers.map((m) => (
             <article
               key={m.id}
-              className="flex h-full items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
+              className="flex h-full items-center justify-between gap-gutter-md apple-card rounded-2xl p-5"
             >
               <div className="flex items-center gap-gutter-md">
                 <span
@@ -362,7 +362,7 @@ export function TeamPage() {
           <div
             ref={inviteDialogRef}
             tabIndex={-1}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl outline-none"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-6 shadow-xl outline-none"
           >
             <div className="flex items-start justify-between gap-gutter-md">
               <div className="flex flex-col gap-1">

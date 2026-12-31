@@ -129,7 +129,7 @@ function ProfitCalculatorPage() {
         </div>
 
         <section className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <div className="apple-card rounded-2xl p-5">
             <h2 className="font-headline text-title-lg text-on-surface">{copy.inputs}</h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[
@@ -161,10 +161,7 @@ function ProfitCalculatorPage() {
           <div className="flex flex-col gap-gutter-lg">
             <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
               {cards.map((card) => (
-                <article
-                  key={card.label}
-                  className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
-                >
+                <article key={card.label} className="apple-card rounded-2xl p-5">
                   <p className="font-body text-label-md text-on-surface-variant">{card.label}</p>
                   <p className={`mt-2 font-headline text-headline-md tabular-nums ${card.tone}`}>
                     {card.value}
@@ -173,7 +170,7 @@ function ProfitCalculatorPage() {
               ))}
             </div>
 
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <div className="apple-card rounded-2xl p-5">
               <h2 className="font-headline text-title-lg text-on-surface">{copy.breakdown}</h2>
               <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {[

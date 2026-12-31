@@ -39,7 +39,7 @@ export function OrdersTable({
 }) {
   const { t, lang } = useLanguage();
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+    <div className="w-full overflow-x-auto apple-card rounded-2xl">
       <table className="w-full min-w-[760px] border-collapse text-start">
         <thead className="border-b border-outline-variant bg-surface-container-low">
           <tr>

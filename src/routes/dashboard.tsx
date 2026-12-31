@@ -528,10 +528,10 @@ function DashboardPage() {
       <>
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="min-w-0">
-            <h1 className="truncate font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+            <h1 className="truncate font-display text-[28px] font-bold leading-tight tracking-tight text-on-surface">
               {copy.greeting.replace("{name}", merchantName)}
             </h1>
-            <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
+            <bdi dir="ltr" className="font-mono text-[12px] tabular-nums text-on-surface-variant">
               {formatDate(now, lang)}
               {storeName ? ` · ${storeName}` : ""}
             </bdi>
@@ -542,16 +542,16 @@ function DashboardPage() {
               onClick={() => setSummaryOpen(true)}
               aria-label={t.dashboard.dailySummary.button}
               title={t.dashboard.dailySummary.button}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-[12px] font-semibold text-on-surface shadow-2xs transition-colors hover:bg-surface-container"
             >
-              <span className="material-symbols-outlined text-[18px]">summarize</span>
+              <span className="material-symbols-outlined text-[16px] text-primary">summarize</span>
               <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
             </button>
             <PeriodSelector value={period} onChange={setPeriod} />
             <Link
               to="/orders"
               hash="new-order"
-              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-[#064E3B] px-4 py-2 text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-[#065F46]"
             >
               <span aria-hidden="true">+</span>
               {t.orders.newOrder}
@@ -622,7 +622,7 @@ function DashboardPage() {
                 <Link
                   key={item.label}
                   to={item.to}
-                  className="flex items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low"
+                  className="apple-card apple-card-hover flex items-center justify-between gap-4 rounded-2xl p-4"
                 >
                   <div className="flex flex-col gap-1">
                     <span className="font-display text-[24px] leading-none font-bold text-on-surface tabular-nums">
@@ -685,7 +685,7 @@ function DashboardPage() {
                 </Link>
               </div>
               {ordersLoading ? (
-                <div className="rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-6 text-center font-body text-body-md text-on-surface-variant">
+                <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
                   {t.common.loading}
                 </div>
               ) : pendingOrders.length ? (

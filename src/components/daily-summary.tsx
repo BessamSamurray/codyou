@@ -71,7 +71,7 @@ export function DailySummaryDialog({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl outline-none"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto apple-card rounded-2xl p-6 shadow-xl outline-none"
       >
         <div className="flex items-start justify-between gap-gutter-md">
           <div className="flex flex-col gap-1">

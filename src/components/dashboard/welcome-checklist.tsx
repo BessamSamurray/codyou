@@ -117,10 +117,7 @@ export function WelcomeChecklist({
   };
 
   return (
-    <section
-      aria-label={t.dashboard.welcomeTasks}
-      className="rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5"
-    >
+    <section aria-label={t.dashboard.welcomeTasks} className="apple-card rounded-2xl p-5">
       <div className="flex flex-col gap-gutter-lg sm:flex-row sm:items-start">
         {showIllustration && (
           <Illustration

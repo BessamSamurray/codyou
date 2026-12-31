@@ -19,7 +19,7 @@ export function TodaysTasksCard({
 }) {
   const pending = tasks.filter((task) => task.count > 0);
   return (
-    <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="apple-card rounded-2xl p-5">
       <div className="flex items-start justify-between gap-gutter-md">
         <div>
           <h2 className="font-headline text-title-lg text-on-surface">{t.dashboard.todayTasks}</h2>

@@ -118,7 +118,7 @@ function ScorecardTable({
   ];
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+    <div className="overflow-x-auto apple-card rounded-2xl">
       <table className="w-full min-w-[760px] border-collapse text-start" aria-label={label}>
         <thead className="border-b border-outline-variant bg-surface-container-low">
           <tr>
@@ -283,7 +283,7 @@ function CarriersPage() {
         </div>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : orders.length === 0 ? (
@@ -298,7 +298,7 @@ function CarriersPage() {
               {kpis.map((kpi) => (
                 <article
                   key={kpi.key}
-                  className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
+                  className="flex flex-col gap-gutter-sm apple-card rounded-2xl p-4"
                 >
                   <h2
                     title={kpi.hint}
@@ -317,7 +317,7 @@ function CarriersPage() {
             </section>
 
             {!hasRows ? (
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+              <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
                 {t.scorecard.noDataInPeriod}
               </div>
             ) : (

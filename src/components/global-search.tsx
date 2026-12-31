@@ -62,15 +62,15 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
           onFocus={() => setOpen(true)}
           data-mobile-search={compact ? "" : undefined}
           placeholder={compact ? t.search.compactPlaceholder : t.search.placeholder}
-          className={`w-full border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary ${
+          className={`w-full border border-black/[0.06] bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none ${
             compact
-              ? "rounded-full py-2 pl-3 pr-9 font-body text-label-md"
-              : "rounded-md py-2 pl-3 pr-10 font-body text-body-md"
+              ? "rounded-full py-2 pl-3 pr-9 text-[13px]"
+              : "rounded-full py-2 pl-3 pr-10 text-[13px]"
           }`}
         />
       </div>
       {open && q && (
-        <div className="absolute z-50 mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg">
+        <div className="apple-card absolute z-50 mt-1.5 w-full rounded-2xl shadow-xl">
           {!hasResults && (
             <p className="p-4 text-center font-body text-body-md text-on-surface-variant">
               {t.search.noResults}

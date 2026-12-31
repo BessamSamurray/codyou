@@ -53,19 +53,19 @@ function NotificationsPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-gutter-md lg:grid-cols-3">
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+          <div className="apple-card rounded-2xl p-4">
             <p className="font-body text-body-sm text-on-surface-variant">{copy.needsAction}</p>
             <p className="mt-1 font-headline text-display-sm text-on-surface tabular-nums">
               {alerts.length}
             </p>
           </div>
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+          <div className="apple-card rounded-2xl p-4">
             <p className="font-body text-body-sm text-on-surface-variant">{copy.unread}</p>
             <p className="mt-1 font-headline text-display-sm text-warning tabular-nums">
               {unreadCount}
             </p>
           </div>
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm col-span-2 lg:col-span-1">
+          <div className="apple-card rounded-2xl p-4 col-span-2 lg:col-span-1">
             <p className="font-body text-body-sm text-on-surface-variant">{copy.all}</p>
             <div className="mt-2 flex gap-2">
               <button
@@ -87,11 +87,11 @@ function NotificationsPage() {
         </div>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : visible.length === 0 ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center">
+          <div className="apple-card rounded-2xl p-8 text-center">
             <p className="font-headline text-title-lg text-on-surface">{copy.allClear}</p>
           </div>
         ) : (

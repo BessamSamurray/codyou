@@ -11,7 +11,7 @@ export function MonthlySalesChart({
   const { t, lang } = useLanguage();
   return (
     <>
-      <article className="flex h-full flex-col justify-between gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+      <article className="flex h-full flex-col justify-between gap-gutter-lg apple-card rounded-2xl p-6">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-headline text-title-lg text-on-surface">
@@ -85,7 +85,7 @@ export function TopWilayasChart({
   const { t } = useLanguage();
   return (
     <>
-      <article className="flex h-full flex-col justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+      <article className="flex h-full flex-col justify-between gap-gutter-md apple-card rounded-2xl p-6">
         <div>
           <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.topWilayas}</h2>
           <p className="font-body text-body-md text-on-surface-variant">

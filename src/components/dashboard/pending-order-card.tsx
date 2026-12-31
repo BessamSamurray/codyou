@@ -46,7 +46,7 @@ export function PendingOrderCard({
   const phone = String(order.phone ?? "").trim();
 
   return (
-    <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-4">
+    <article className="flex flex-col gap-gutter-sm apple-card rounded-2xl p-4">
       <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
         <div className="flex flex-wrap items-center gap-gutter-sm">
           <span dir="ltr" className="font-mono text-mono-md text-on-surface tabular-nums">

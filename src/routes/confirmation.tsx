@@ -169,7 +169,7 @@ function ConfirmationPage() {
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
         <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-3 items-stretch">
-          <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.confirmation.pendingCalls}
@@ -182,7 +182,7 @@ function ConfirmationPage() {
               <span className="material-symbols-outlined text-[20px]">phone_callback</span>
             </span>
           </article>
-          <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.confirmation.confirmedToday}
@@ -195,7 +195,7 @@ function ConfirmationPage() {
               <span className="material-symbols-outlined text-[20px]">check_circle</span>
             </span>
           </article>
-          <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex h-full items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.confirmation.confirmRate}
@@ -211,16 +211,16 @@ function ConfirmationPage() {
         </section>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : pending.length === 0 ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.empty}
           </div>
         ) : (
           <div className="flex flex-col gap-gutter-lg">
-            <div className="flex flex-wrap items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-md apple-card rounded-2xl p-4">
               <div className="flex flex-wrap items-center gap-gutter-sm">
                 <label className="inline-flex items-center gap-2 font-body text-body-md text-on-surface">
                   <input

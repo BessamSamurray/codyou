@@ -17,7 +17,7 @@ export function AttentionCard({ item }: { item: AttentionItem }) {
   return (
     <article
       data-tone={item.tone}
-      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-4 ${isZero ? "opacity-70 text-on-surface-variant" : ""}`}
+      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm apple-card rounded-2xl p-4 ${isZero ? "opacity-70 text-on-surface-variant" : ""}`}
     >
       <div className="flex items-start justify-between gap-gutter-sm">
         <div className="min-w-0">

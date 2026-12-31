@@ -294,7 +294,7 @@ function ShipmentsPage() {
         </div>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : filteredShipments.length === 0 ? (
@@ -309,10 +309,7 @@ function ShipmentsPage() {
           <>
             <div className="flex flex-col gap-gutter-md md:hidden">
               {filteredShipments.map((s) => (
-                <article
-                  key={s.id}
-                  className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
-                >
+                <article key={s.id} className="apple-card rounded-2xl p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-mono text-mono-md tabular-nums text-on-surface">
@@ -425,7 +422,7 @@ function ShipmentsPage() {
                 </article>
               ))}
             </div>
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+            <div className="hidden md:block overflow-x-auto apple-card rounded-2xl">
               <table className="w-full min-w-[640px] border-collapse text-start">
                 <thead className="border-b border-outline-variant bg-surface-container-low">
                   <tr>
@@ -571,7 +568,7 @@ function ShipmentsPage() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="shipment-new-title"
-              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto apple-card rounded-2xl p-5 shadow-xl outline-none"
             >
               <h2 id="shipment-new-title" className="font-headline text-title-lg text-on-surface">
                 {t.shipments.new}

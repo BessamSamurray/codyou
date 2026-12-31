@@ -8,7 +8,7 @@ export function ActivityTimeline({
   copy: MorningCopy;
 }) {
   return (
-    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
+    <article className="flex flex-col gap-gutter-md apple-card rounded-2xl p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.latestActivity}</h2>
       {activities.length ? (
         <ol className="flex flex-col gap-gutter-md">

@@ -28,7 +28,7 @@ export function StatusFlowCard({
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm p-5">
+    <article className="flex h-full flex-col gap-gutter-lg apple-card rounded-2xl p-5">
       <h2 className="font-headline text-title-lg text-on-surface">{copy.orderFlow}</h2>
       <div
         dir="ltr"

@@ -99,16 +99,16 @@ function WilayaHeatmapPage() {
         </div>
 
         {isLoading ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
         ) : totalOrders === 0 ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+          <div className="apple-card rounded-2xl p-6 text-center font-body text-body-md text-on-surface-variant">
             {copy.noData}
           </div>
         ) : (
           <>
-            <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm lg:p-6">
+            <section className="apple-card rounded-2xl p-4 lg:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-gutter-sm">
                 <h2 className="font-headline text-title-lg text-on-surface">{copy.title}</h2>
                 <div className="flex flex-wrap items-center gap-2">
@@ -158,7 +158,7 @@ function WilayaHeatmapPage() {
                 </section>
 
                 <section className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
-                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+                  <div className="apple-card rounded-2xl p-5">
                     <h2 className="font-headline text-title-lg text-on-surface">{copy.top}</h2>
                     <ul className="mt-4 flex flex-col gap-2">
                       {top.map((row) => (
@@ -182,7 +182,7 @@ function WilayaHeatmapPage() {
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+                  <div className="apple-card rounded-2xl p-5">
                     <h2 className="font-headline text-title-lg text-on-surface">{copy.risk}</h2>
                     <ul className="mt-4 flex flex-col gap-2">
                       {risk.map((row) => (

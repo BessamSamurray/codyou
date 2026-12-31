@@ -20,7 +20,7 @@ export function PeriodSelector({
     <div
       role="group"
       aria-label={copy.periodLabel}
-      className="inline-flex shrink-0 items-center rounded-full bg-surface-container-low p-1"
+      className="inline-flex shrink-0 items-center rounded-full border border-black/[0.05] bg-surface-container p-1"
     >
       {options.map((option) => (
         <button
@@ -28,10 +28,10 @@ export function PeriodSelector({
           type="button"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`rounded-full px-3 py-1.5 font-body text-label-sm transition-colors duration-state-change ${
+          className={`rounded-full px-3.5 py-1 text-[12px] transition-all ${
             value === option.value
-              ? "bg-surface-container-lowest font-headline text-label-md text-primary shadow-sm"
-              : "text-on-surface-variant hover:text-on-surface"
+              ? "bg-white font-semibold text-on-surface shadow-xs"
+              : "font-medium text-[#424245] hover:text-on-surface"
           }`}
         >
           {option.label}

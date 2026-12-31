@@ -93,7 +93,7 @@ export function SalesChartCard({
   const visible = useMemo(() => data.slice(-days), [data, days]);
 
   return (
-    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="flex h-full flex-col gap-gutter-lg apple-card rounded-2xl p-5">
       <header className="flex flex-wrap items-start justify-between gap-gutter-md">
         <div>
           <h2 className="font-headline text-title-lg text-on-surface">{copy.salesAndProfits}</h2>

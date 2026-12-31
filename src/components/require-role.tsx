@@ -91,7 +91,7 @@ export function RequireRole({ children, role, roles, permission, permissions }: 
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div className="max-w-md w-full">
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center shadow-sm">
+          <div className="apple-card rounded-2xl p-8 text-center">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-error-container text-on-error-container mx-auto mb-4">
               <span className="material-symbols-outlined text-[32px]">error</span>
             </span>

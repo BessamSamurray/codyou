@@ -77,7 +77,7 @@ function ExpensesPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2">
-          <article className="flex items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.expenses.totalExpenses}
@@ -90,7 +90,7 @@ function ExpensesPage() {
               <span className="material-symbols-outlined text-[20px]">receipt</span>
             </span>
           </article>
-          <article className="flex items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+          <article className="flex items-center justify-between apple-card rounded-2xl p-5">
             <div className="flex flex-col gap-1">
               <span className="font-body text-label-md text-on-surface-variant">
                 {t.expenses.totalAds}
@@ -124,7 +124,7 @@ function ExpensesPage() {
 
         {tab === "expenses" && (
           <div className="flex flex-col gap-gutter-xl">
-            <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <section className="apple-card rounded-2xl p-5">
               <h2 className="font-headline text-title-lg text-on-surface">
                 {t.expenses.addExpense}
               </h2>
@@ -166,7 +166,7 @@ function ExpensesPage() {
                 {addExpense.isPending ? "..." : t.expenses.add}
               </button>
             </section>
-            <section className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+            <section className="overflow-x-auto apple-card rounded-2xl">
               {expLoading ? (
                 <p className="p-6 text-center font-body text-body-md text-on-surface-variant">
                   {t.common.loading}
@@ -220,7 +220,7 @@ function ExpensesPage() {
 
         {tab === "ads" && (
           <div className="flex flex-col gap-gutter-xl">
-            <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <section className="apple-card rounded-2xl p-5">
               <h2 className="font-headline text-title-lg text-on-surface">
                 {t.expenses.addCampaign}
               </h2>
@@ -253,7 +253,7 @@ function ExpensesPage() {
                 </button>
               </div>
             </section>
-            <section className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+            <section className="overflow-x-auto apple-card rounded-2xl">
               {adLoading ? (
                 <p className="p-6 text-center font-body text-body-md text-on-surface-variant">
                   {t.common.loading}
