@@ -326,6 +326,18 @@
       "wght" 400,
       "GRAD" 0,
       "opsz" 24;
+    /* Safety net (from the Stitch designs): clip the glyph to a 1em box so
+       ligature text can never spill across the UI if an icon is missing
+       from the font subset in __root.tsx. */
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
   }
 
   /* Hide Lovable badge */
