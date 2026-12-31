@@ -18,6 +18,7 @@ import { LandingHero } from "./landing/apple/hero";
 import { IntegrationsModal } from "./landing/apple/integrations-modal";
 import { LandingMcpOnboarding } from "./landing/apple/mcp-onboarding";
 import { LandingMetrics } from "./landing/apple/metrics";
+import { LandingMobileApp } from "./landing/apple/mobile-app";
 import { LandingPricing } from "./landing/apple/pricing";
 import { LandingPromos } from "./landing/apple/promos";
 import { LandingRibbon } from "./landing/apple/ribbon";
@@ -188,6 +189,7 @@ export function LandingPage() {
           <LandingConnectedTools />
           <LandingCarriers />
           <LandingWilayaMap />
+          <LandingMobileApp />
           <LandingCalculator />
           <LandingPricing />
         </main>
