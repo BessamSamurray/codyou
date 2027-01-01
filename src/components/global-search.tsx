@@ -69,6 +69,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
         </span>
         {!compact && (
           <span
+            dir="ltr"
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 rounded-md border border-black/[0.08] bg-white px-1.5 py-0.5 font-mono text-[10px] text-on-surface-variant"
             aria-hidden="true"
           >
@@ -86,7 +87,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean } = {}) {
           onFocus={() => setOpen(true)}
           data-mobile-search={compact ? "" : undefined}
           placeholder={compact ? t.search.compactPlaceholder : t.search.placeholder}
-          className={`w-full border border-black/[0.06] bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25 ${
+          className={`w-full min-w-0 border border-black/[0.06] bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25 ${
             compact
               ? "rounded-full py-2 pl-3 pr-9 text-[13px]"
               : "rounded-full py-2 pl-11 pr-10 text-[13px]"

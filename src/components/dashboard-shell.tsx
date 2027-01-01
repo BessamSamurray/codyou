@@ -514,7 +514,7 @@ export function DashboardShell({
                   </div>
                 </div>
               </div>
-              <div className="w-full max-w-[380px] flex-1">
+              <div className="min-w-0 w-full max-w-[380px] flex-1">
                 <GlobalSearch />
               </div>
               <div className="flex shrink-0 items-center gap-2.5">
@@ -536,12 +536,14 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+                  aria-label={t.nav.signOut}
+                  title={t.nav.signOut}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
                 >
                   <span className="material-symbols-outlined text-[15px] text-on-surface-variant">
                     logout
                   </span>
-                  {t.nav.signOut}
+                  <span className="hidden xl:inline">{t.nav.signOut}</span>
                 </button>
               </div>
             </header>
