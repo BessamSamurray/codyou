@@ -159,11 +159,12 @@ export function DashboardShell({
   const wilayaBadge = (() => {
     const raw = (storeWilaya ?? "").trim();
     if (!raw) return "";
-    // Already formatted ("16 - Alger") — keep as stored.
-    if (/^\d{1,2}\s*-\s*\S+/.test(raw)) return raw;
+    // Already formatted ("16 - Alger") — restyle the separator to the
+    // design's pill format ("16 · Alger").
+    if (/^\d{1,2}\s*-\s*\S+/.test(raw)) return raw.replace(/\s*-\s*/, " · ");
     const code = /^\d{1,2}/.exec(raw)?.[0]?.padStart(2, "0");
     const name = wilayaLabel(raw, lang);
-    return code && name ? `${code} - ${name}` : name || raw;
+    return code && name ? `${code} · ${name}` : name || raw;
   })();
 
   const labelFor = (item: NavItem) => t.nav[item.labelKey];
@@ -461,7 +462,7 @@ export function DashboardShell({
                 >
                   <span className="material-symbols-outlined text-[20px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
-                    <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
+                    <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1 font-body text-label-sm font-bold text-white tabular-nums">
                       {resolvedNotificationCount}
                     </span>
                   )}
@@ -513,7 +514,7 @@ export function DashboardShell({
                   </div>
                 </div>
               </div>
-              <div className="mx-4 w-full max-w-[380px] flex-1">
+              <div className="w-full max-w-[380px] flex-1">
                 <GlobalSearch />
               </div>
               <div className="flex shrink-0 items-center gap-2.5">
@@ -525,7 +526,7 @@ export function DashboardShell({
                 >
                   <span className="material-symbols-outlined text-[19px]">notifications</span>
                   {resolvedNotificationCount > 0 && (
-                    <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 font-body text-[10px] text-on-error tabular-nums">
+                    <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white tabular-nums">
                       {resolvedNotificationCount}
                     </span>
                   )}
@@ -535,9 +536,11 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 font-headline text-[12px] font-semibold text-primary transition-colors duration-state-change hover:bg-surface-container-low"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
                 >
-                  <span className="material-symbols-outlined text-[18px]">logout</span>
+                  <span className="material-symbols-outlined text-[15px] text-on-surface-variant">
+                    logout
+                  </span>
                   {t.nav.signOut}
                 </button>
               </div>

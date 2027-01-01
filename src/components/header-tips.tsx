@@ -31,9 +31,9 @@ export function HeaderTips({ className }: HeaderTipsProps) {
   const tip = tips[index] ?? tips[0] ?? "";
 
   return (
-    <span className={cn("flex min-w-0 items-center gap-2", className)}>
+    <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
       <span
-        className="material-symbols-outlined shrink-0 text-[18px] text-primary"
+        className="material-symbols-outlined shrink-0 text-[13px] text-primary"
         aria-hidden="true"
       >
         lightbulb

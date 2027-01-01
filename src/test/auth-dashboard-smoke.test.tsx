@@ -157,7 +157,7 @@ describe("Auth redirect and dashboard render smoke tests", () => {
 
     await waitFor(() => {
       expect(container.textContent).toContain("متجر رمان");
-      expect(container.textContent).toContain("16 - Alger");
+      expect(container.textContent).toContain("16 · Alger");
       expect(container.textContent).toContain("صباح الخير أمينة");
     });
     expect(container.textContent).not.toContain("متجر النخيل");
@@ -271,7 +271,7 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     );
     await waitFor(() => {
       expect(container.textContent).toContain("متجر رمان");
-      expect(container.textContent).toContain("16 - Alger");
+      expect(container.textContent).toContain("16 · Alger");
       expect(container.textContent).toContain("صباح الخير أمينة");
     });
     const bell = screen.getAllByRole("button", { name: /الإشعارات/ })[0] as HTMLButtonElement;
