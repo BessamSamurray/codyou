@@ -397,11 +397,12 @@
   }
 }
 
-/* Compact rail on short viewports: the 13-item rail needs ~700px at full
+/* Compact rail on short viewports: the 17-item rail needs ~950px at full
    size, which overflows (with its scrollbar hidden) on typical laptop
    heights. Tightening item padding/gaps lets every item fit without
-   scrolling. Unlayered on purpose so it beats the py-2/gap utilities. */
-@media (max-height: 820px) {
+   scrolling on most screens. Unlayered on purpose so it beats the
+   py-2/gap utilities. */
+@media (max-height: 1000px) {
   .cod-rail-item {
     padding-top: 6px;
     padding-bottom: 6px;

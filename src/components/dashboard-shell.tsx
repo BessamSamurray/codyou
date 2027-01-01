@@ -249,9 +249,11 @@ export function DashboardShell({
   };
 
   // Compact icon rail (Stitch dashboard design): the design's destination
-  // order with Settings pinned to the foot; the remaining pages (inventory,
-  // carriers, profit calculator, heatmap, expenses) stay reachable from the
-  // mobile drawer (NavLinks) and in-page links.
+  // order with Settings pinned to the foot. Every NAV destination is in
+  // the rail (including inventory, carriers, profit calculator, heatmap
+  // and expenses, which the original 13-item design left to the drawer);
+  // the compact-rail media query in styles.css keeps them all visible on
+  // short viewports.
   const railOrder = [
     "/dashboard",
     "/orders",
@@ -262,7 +264,12 @@ export function DashboardShell({
     "/shipments",
     "/payouts",
     "/products",
+    "/inventory",
     "/analytics",
+    "/carriers",
+    "/profit-calculator",
+    "/wilaya-heatmap",
+    "/expenses",
     "/integrations",
     "/team",
   ] as const;
@@ -278,6 +285,9 @@ export function DashboardShell({
     "/confirmation": "call",
     "/customers": "group",
     "/team": "badge",
+    // Orders already uses inventory_2 in the rail (per the design), so the
+    // Inventory page gets the sibling box glyph to tell them apart.
+    "/inventory": "inventory",
   };
   const renderItem = (item: NavItem, pinned = false) => {
     const active = pathname === item.to;
