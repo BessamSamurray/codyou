@@ -429,7 +429,7 @@ export function DashboardShell({
           {/* Mobile header: title row + compact search, both sticky */}
           <header
             data-mobile-header
-            className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/85 px-page-margin pb-2.5 pt-3 backdrop-blur-xl lg:hidden me-[calc(-1*(100vw_-_100%))]"
+            className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/85 px-page-margin pb-2.5 pt-3 backdrop-blur-xl md:hidden me-[calc(-1*(100vw_-_100%))]"
           >
             <div className="flex items-center justify-between gap-gutter-sm">
               <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
@@ -488,13 +488,13 @@ export function DashboardShell({
               (scrollbar-gutter: stable in styles.css), so no empty strip
               shows between the header edge and the scrollbar. */}
           {renderDesktopHeader ? (
-            <header className="sticky top-0 z-40 hidden h-16 border-b border-black/[0.06] bg-white/85 px-5 backdrop-blur-xl lg:col-span-2 lg:row-start-1 lg:block me-[calc(-1*(100vw_-_100%))]">
+            <header className="sticky top-0 z-40 hidden h-16 border-b border-black/[0.06] bg-white/85 px-5 backdrop-blur-xl lg:col-span-2 lg:row-start-1 md:block me-[calc(-1*(100vw_-_100%))]">
               {renderDesktopHeader({
                 liveBadge: <LiveBadge />,
               })}
             </header>
           ) : (
-            <header className="sticky top-0 z-40 hidden h-16 items-center justify-between gap-4 border-b border-black/[0.06] bg-white/85 px-5 backdrop-blur-xl lg:col-span-2 lg:row-start-1 lg:flex me-[calc(-1*(100vw_-_100%))]">
+            <header className="sticky top-0 z-40 hidden h-16 items-center justify-between gap-4 border-b border-black/[0.06] bg-white/85 px-5 backdrop-blur-xl lg:col-span-2 lg:row-start-1 md:flex me-[calc(-1*(100vw_-_100%))]">
               <div className="flex min-w-0 items-center gap-4">
                 <Link to="/dashboard" aria-label={brand} className="shrink-0">
                   <BrandMark size={32} />
