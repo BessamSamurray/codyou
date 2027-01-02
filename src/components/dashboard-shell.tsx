@@ -351,17 +351,17 @@ export function DashboardShell({
       ) : (
         <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
       )}
-      {liveLabel}
+      <span className="hidden lg:inline">{liveLabel}</span>
     </span>
   );
 
   const LanguageSelect = () => (
-    <span className="relative inline-flex items-center">
+    <span className="relative inline-flex min-w-0 items-center">
       <select
         value={lang}
         onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
         aria-label="Language"
-        className="appearance-none rounded-full border border-black/[0.06] bg-surface-container-low py-1.5 ps-3.5 pe-8 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container focus:outline-none"
+        className="appearance-none rounded-full border border-black/[0.06] bg-surface-container-low py-1.5 ps-3.5 pe-8 text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container focus:outline-none min-w-0 max-w-full"
       >
         <option value="ar">{t.common.languageArabic}</option>
         <option value="fr">{t.common.languageFrench}</option>
@@ -501,7 +501,9 @@ export function DashboardShell({
                 </Link>
                 <div className="h-5 w-px bg-black/[0.08]" aria-hidden="true" />
                 <div className="flex min-w-0 flex-col">
-                  <HeaderTips className="text-[11px] text-on-surface-variant" />
+                  <span className="hidden lg:block">
+                    <HeaderTips className="text-[11px] text-on-surface-variant" />
+                  </span>
                   <div className="flex items-center gap-2">
                     <span className="truncate font-headline text-[13px] font-bold text-on-surface">
                       {displayName}
@@ -514,10 +516,10 @@ export function DashboardShell({
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 w-full max-w-[380px] flex-1">
+              <div className="min-w-0 w-full max-w-[220px] flex-1 lg:max-w-[380px]">
                 <GlobalSearch />
               </div>
-              <div className="flex shrink-0 items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleNotificationsOpen}
