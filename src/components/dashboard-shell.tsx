@@ -413,7 +413,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] font-body text-on-surface">
+    <div className="min-h-screen bg-white font-body text-on-surface">
       <div className="grid w-full grid-cols-1 lg:grid-cols-[96px_minmax(0,1fr)]">
         {/* Desktop sidebar: Stitch compact icon rail */}
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] flex-col border-e border-black/[0.06] bg-white/95 px-2 py-4 lg:col-start-1 lg:row-start-2 lg:flex">
